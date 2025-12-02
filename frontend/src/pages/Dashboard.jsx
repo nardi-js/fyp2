@@ -4,6 +4,7 @@ import { Trophy, Flame, Zap, Heart, TrendingUp, Target } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import api from '../lib/api';
 import { Link } from 'react-router-dom';
+import { InlineMascot } from '../components/Mascot';
 
 const Dashboard = () => {
   const user = useAuthStore((state) => state.user);
@@ -40,10 +41,19 @@ const Dashboard = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
-          Welcome back, {user?.username}!
-        </h1>
-        <p className="text-gray-400">Continue your learning journey</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
+              Welcome back, {user?.username}!
+            </h1>
+            <p className="text-gray-400">Continue your learning journey</p>
+          </div>
+          <div className="hidden lg:flex items-center gap-4">
+            <InlineMascot type="fox" message="Let's go! 🚀" size="sm" />
+            <InlineMascot type="dragon" message="Fight! ⚔️" size="sm" />
+            <InlineMascot type="wizard" message="Learn! 📚" size="sm" />
+          </div>
+        </div>
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

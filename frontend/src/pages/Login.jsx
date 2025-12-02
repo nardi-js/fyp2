@@ -23,7 +23,7 @@ const Login = () => {
       const { data } = await api.post('/auth/signin', formData);
       setAuth(data.user, data.token);
       toast.success('Welcome back!');
-      navigate('/');
+      navigate('/dashboard');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Login failed');
     } finally {

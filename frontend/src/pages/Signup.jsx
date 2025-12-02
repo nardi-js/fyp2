@@ -24,7 +24,7 @@ const Signup = () => {
       const { data } = await api.post('/auth/signup', formData);
       setAuth(data.user, data.token);
       toast.success('Account created successfully!');
-      navigate('/');
+      navigate('/dashboard');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Signup failed');
     } finally {

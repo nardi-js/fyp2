@@ -1,48 +1,67 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { User, Mail, Trophy, Zap, Flame, Heart, Edit2, Save } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { Trophy, Zap, Heart, Shield, Sword, Crown, Award, Star, Target, Flame, Medal, Gem } from 'lucide-react';
 import api from '../lib/api';
-import { useAuthStore } from '../store/authStore';
+
+// Badge definitions - Duolingo style
+const allBadges = [
+  { id: 'first_mission', name: 'First Steps', icon: '🎯', description: 'Complete your first mission', color: 'from-green-500 to-emerald-600', requirement: { type: 'missions', count: 1 } },
+  { id: 'mission_master', name: 'Mission Master', icon: '⚔️', description: 'Complete 10 missions', color: 'from-blue-500 to-cyan-600', requirement: { type: 'missions', count: 10 } },
+  { id: 'skill_starter', name: 'Skill Starter', icon: '📚', description: 'Start your first skill', color: 'from-purple-500 to-pink-600', requirement: { type: 'skills', count: 1 } },
+  { id: 'skill_master', name: 'Skill Master', icon: '🏆', description: 'Complete a skill', color: 'from-yellow-500 to-orange-600', requirement: { type: 'completed_skills', count: 1 } },
+  { id: 'xp_hunter', name: 'XP Hunter', icon: '⭐', description: 'Earn 500 XP', color: 'from-amber-500 to-yellow-600', requirement: { type: 'xp', count: 500 } },
+  { id: 'xp_legend', name: 'XP Legend', icon: '💫', description: 'Earn 2000 XP', color: 'from-orange-500 to-red-600', requirement: { type: 'xp', count: 2000 } },
+  { id: 'streak_starter', name: 'On Fire', icon: '🔥', description: '3 day streak', color: 'from-red-500 to-orange-600', requirement: { type: 'streak', count: 3 } },
+  { id: 'streak_master', name: 'Unstoppable', icon: '💪', description: '7 day streak', color: 'from-pink-500 to-rose-600', requirement: { type: 'streak', count: 7 } },
+  { id: 'level_5', name: 'Rising Hero', icon: '🌟', description: 'Reach level 5', color: 'from-indigo-500 to-purple-600', requirement: { type: 'level', count: 5 } },
+  { id: 'level_10', name: 'Champion', icon: '👑', description: 'Reach level 10', color: 'from-yellow-400 to-amber-600', requirement: { type: 'level', count: 10 } },
+  { id: 'monster_slayer', name: 'Monster Slayer', icon: '🐉', description: 'Defeat 5 monsters', color: 'from-emerald-500 to-teal-600', requirement: { type: 'monsters', count: 5 } },
+  { id: 'perfectionist', name: 'Perfectionist', icon: '💎', description: 'Get 100% on a mission', color: 'from-cyan-400 to-blue-600', requirement: { type: 'perfect', count: 1 } },
+];
 
 const Profile = () => {
-  const { user, updateUser } = useAuthStore();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    username: '',
-    bio: ''
-  });
 
   useEffect(() => {
     fetchProfile();
   }, []);
 
+  // Check if a badge is earned based on profile stats
+  const isBadgeEarned = (badge) => {
+    if (!profile) return false;
+    
+    const { type, count } = badge.requirement;
+    switch (type) {
+      case 'missions':
+        return (profile.completedMissions || 0) >= count;
+      case 'skills':
+        return (profile.activeSkills?.length || 0) >= count;
+      case 'completed_skills':
+        return (profile.completedSkills?.length || 0) >= count;
+      case 'xp':
+        return (profile.totalXP || 0) >= count;
+      case 'streak':
+        return (profile.streak || 0) >= count;
+      case 'level':
+        return (profile.level || 1) >= count;
+      case 'monsters':
+        return (profile.monstersDefeated || 0) >= count;
+      case 'perfect':
+        return (profile.perfectMissions || 0) >= count;
+      default:
+        return false;
+    }
+  };
+
   const fetchProfile = async () => {
     try {
       const { data } = await api.get('/user/profile');
       setProfile(data.user);
-      setFormData({
-        username: data.user.username,
-        bio: data.user.bio || ''
-      });
     } catch (error) {
       console.error('Error fetching profile:', error);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleSave = async () => {
-    try {
-      const { data } = await api.put('/user/profile', formData);
-      updateUser(data.user);
-      setProfile({ ...profile, ...data.user });
-      setEditing(false);
-      toast.success('Profile updated successfully');
-    } catch (error) {
-      toast.error('Failed to update profile');
     }
   };
 
@@ -64,38 +83,64 @@ const Profile = () => {
         <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
           Profile
         </h1>
-        <p className="text-gray-400">Manage your account and view your stats</p>
+        <p className="text-gray-400">View your stats and achievements</p>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="lg:col-span-1"
+          className="lg:col-span-1 h-full"
         >
-          <div className="game-card p-6 rounded-xl text-center">
-            <div className="w-32 h-32 bg-gradient-to-br from-game-cyan to-game-purple rounded-full flex items-center justify-center text-5xl font-bold mx-auto mb-4">
-              {profile?.username?.charAt(0).toUpperCase()}
+          <div className="game-card p-6 rounded-xl h-full flex flex-col">
+            {/* Title Header with RPG Icons */}
+            <div className="flex items-center gap-2 mb-6">
+              <Shield className="w-5 h-5 text-game-cyan" />
+              <h3 className="text-xl font-bold">Hero Profile</h3>
+              <Sword className="w-5 h-5 text-game-pink" />
             </div>
-            <h2 className="text-2xl font-bold mb-1">{profile?.username}</h2>
-            <p className="text-gray-400 text-sm mb-4">{profile?.email}</p>
+
+            {/* Avatar Section */}
+            <div className="text-center mb-6">
+              <div className="relative inline-block">
+                <div className="w-28 h-28 bg-gradient-to-br from-game-cyan to-game-purple rounded-full flex items-center justify-center text-4xl font-bold mx-auto">
+                  {profile?.username?.charAt(0).toUpperCase()}
+                </div>
+                {/* Crown for high level */}
+                {profile?.level >= 5 && (
+                  <Crown className="w-6 h-6 text-game-gold absolute -top-2 left-1/2 -translate-x-1/2" />
+                )}
+              </div>
+              <h2 className="text-xl font-bold mt-3 mb-1">{profile?.username}</h2>
+              <p className="text-gray-400 text-sm">{profile?.email}</p>
+            </div>
             
-            <div className="space-y-3">
+            {/* Stats */}
+            <div className="space-y-3 flex-grow flex flex-col justify-end">
               <div className="p-3 bg-white/5 rounded-lg">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-400">Level</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg">⚔️</span>
+                    <span className="text-gray-400">Level</span>
+                  </div>
                   <span className="font-bold text-game-purple">{profile?.level}</span>
                 </div>
               </div>
               <div className="p-3 bg-white/5 rounded-lg">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-400">Total XP</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg">⭐</span>
+                    <span className="text-gray-400">Total XP</span>
+                  </div>
                   <span className="font-bold text-game-gold">{profile?.totalXP}</span>
                 </div>
               </div>
               <div className="p-3 bg-white/5 rounded-lg">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-400">Streak</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg">🔥</span>
+                    <span className="text-gray-400">Streak</span>
+                  </div>
                   <span className="font-bold text-orange-500">{profile?.streak} days</span>
                 </div>
               </div>
@@ -106,74 +151,15 @@ const Profile = () => {
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="lg:col-span-2 space-y-6"
+          className="lg:col-span-2 h-full"
         >
-          <div className="game-card p-6 rounded-xl">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-bold">Personal Information</h3>
-              {!editing ? (
-                <button
-                  onClick={() => setEditing(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-game-purple/20 hover:bg-game-purple/30 rounded-lg transition-colors"
-                >
-                  <Edit2 className="w-4 h-4" />
-                  Edit
-                </button>
-              ) : (
-                <button
-                  onClick={handleSave}
-                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-game-purple to-game-pink rounded-lg hover:shadow-lg transition-all"
-                >
-                  <Save className="w-4 h-4" />
-                  Save
-                </button>
-              )}
+          <div className="game-card p-6 rounded-xl h-full">
+            {/* Title Header with RPG Icons */}
+            <div className="flex items-center gap-2 mb-6">
+              <Trophy className="w-5 h-5 text-game-gold" />
+              <h3 className="text-xl font-bold">Statistics</h3>
+              <Zap className="w-5 h-5 text-game-purple" />
             </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Username
-                </label>
-                <input
-                  type="text"
-                  value={formData.username}
-                  onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                  disabled={!editing}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white disabled:opacity-50"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={profile?.email}
-                  disabled
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white opacity-50"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Bio
-                </label>
-                <textarea
-                  value={formData.bio}
-                  onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                  disabled={!editing}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white disabled:opacity-50 resize-none"
-                  rows="4"
-                  placeholder="Tell us about yourself..."
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="game-card p-6 rounded-xl">
-            <h3 className="text-xl font-bold mb-6">Statistics</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-white/5 rounded-lg">
                 <div className="flex items-center gap-3 mb-2">
@@ -202,6 +188,60 @@ const Profile = () => {
                   <span className="text-gray-400">Health</span>
                 </div>
                 <p className="text-2xl font-bold">{profile?.darah}/{profile?.maxDarah}</p>
+              </div>
+            </div>
+
+            {/* Badges Section - Duolingo Style */}
+            <div className="mt-6 pt-6 border-t border-white/10">
+              <div className="flex items-center gap-2 mb-4">
+                <Medal className="w-5 h-5 text-game-gold" />
+                <h4 className="text-lg font-bold">Badges</h4>
+                <span className="text-sm text-gray-400">
+                  ({allBadges.filter(b => isBadgeEarned(b)).length}/{allBadges.length})
+                </span>
+              </div>
+              
+              <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
+                {allBadges.map((badge) => {
+                  const earned = isBadgeEarned(badge);
+                  return (
+                    <motion.div
+                      key={badge.id}
+                      whileHover={{ scale: 1.1 }}
+                      className="relative group"
+                    >
+                      <div
+                        className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl transition-all ${
+                          earned
+                            ? `bg-gradient-to-br ${badge.color} shadow-lg`
+                            : 'bg-white/5 grayscale opacity-40'
+                        }`}
+                      >
+                        {badge.icon}
+                      </div>
+                      
+                      {/* Tooltip */}
+                      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-game-dark border border-white/20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 whitespace-nowrap">
+                        <p className="text-sm font-semibold text-white">{badge.name}</p>
+                        <p className="text-xs text-gray-400">{badge.description}</p>
+                        {!earned && (
+                          <p className="text-xs text-game-pink mt-1">🔒 Locked</p>
+                        )}
+                      </div>
+
+                      {/* Earned indicator */}
+                      {earned && (
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center"
+                        >
+                          <span className="text-xs">✓</span>
+                        </motion.div>
+                      )}
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
           </div>

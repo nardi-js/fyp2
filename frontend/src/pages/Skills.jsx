@@ -80,13 +80,14 @@ const Skills = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
+            className="h-full"
           >
-            <Link to={`/skills/${skill._id}`} className="block">
-              <div className="game-card p-6 rounded-xl h-full">
+            <Link to={`/skills/${skill._id}`} className="block h-full">
+              <div className="game-card p-6 rounded-xl h-full min-h-[280px] flex flex-col">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div 
-                      className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl"
+                      className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl flex-shrink-0"
                       style={{ backgroundColor: `${skill.color}20` }}
                     >
                       {skill.icon}
@@ -99,54 +100,63 @@ const Skills = () => {
                     </div>
                   </div>
                   {skill.isCompleted && (
-                    <CheckCircle className="w-6 h-6 text-green-400" />
+                    <CheckCircle className="w-6 h-6 text-green-400 flex-shrink-0" />
                   )}
                   {skill.isActive && !skill.isCompleted && (
-                    <Play className="w-6 h-6 text-game-cyan" />
+                    <Play className="w-6 h-6 text-game-cyan flex-shrink-0" />
                   )}
                 </div>
 
-                <p className="text-gray-400 text-sm mb-4 line-clamp-2">
+                <p className="text-gray-400 text-sm mb-4 line-clamp-2 flex-grow">
                   {skill.description}
                 </p>
 
-                {skill.progress > 0 && (
-                  <div className="mb-4">
-                    <div className="flex justify-between text-xs text-gray-400 mb-1">
-                      <span>Progress</span>
-                      <span>{Math.round(skill.progress)}%</span>
+                {/* Progress section - fixed height */}
+                <div className="h-12 mb-2">
+                  {skill.progress > 0 ? (
+                    <div>
+                      <div className="flex justify-between text-xs text-gray-400 mb-1">
+                        <span>Progress</span>
+                        <span>{Math.round(skill.progress)}%</span>
+                      </div>
+                      <div className="w-full bg-white/10 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-game-purple to-game-pink h-2 rounded-full transition-all"
+                          style={{ width: `${skill.progress}%` }}
+                        ></div>
+                      </div>
                     </div>
-                    <div className="w-full bg-white/10 rounded-full h-2">
-                      <div
-                        className="bg-gradient-to-r from-game-purple to-game-pink h-2 rounded-full transition-all"
-                        style={{ width: `${skill.progress}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-4 text-sm text-gray-400">
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" />
-                    <span>{skill.duration} min</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Zap className="w-4 h-4 text-game-gold" />
-                    <span>{skill.xpReward} XP</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span>{skill.totalMissions} missions</span>
-                  </div>
+                  ) : null}
                 </div>
 
-                {skill.prerequisites?.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-white/10">
-                    <div className="flex items-center gap-2 text-xs text-gray-400">
-                      <Lock className="w-3 h-3" />
-                      <span>Requires: {skill.prerequisites.map(p => p.title).join(', ')}</span>
+                {/* Stats section - always at bottom */}
+                <div className="mt-auto">
+                  <div className="flex items-center gap-4 text-sm text-gray-400">
+                    <div className="flex items-center gap-1">
+                      <Clock className="w-4 h-4" />
+                      <span>{skill.duration} min</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Zap className="w-4 h-4 text-game-gold" />
+                      <span>{skill.xpReward} XP</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span>{skill.totalMissions} missions</span>
                     </div>
                   </div>
-                )}
+
+                  {/* Prerequisites section - fixed height */}
+                  <div className="h-10 mt-2">
+                    {skill.prerequisites?.length > 0 && (
+                      <div className="pt-2 border-t border-white/10">
+                        <div className="flex items-center gap-2 text-xs text-gray-400">
+                          <Lock className="w-3 h-3 flex-shrink-0" />
+                          <span className="truncate">Requires: {skill.prerequisites.map(p => p.title).join(', ')}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </Link>
           </motion.div>

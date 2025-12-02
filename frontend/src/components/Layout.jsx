@@ -1,22 +1,23 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
-import { Home, Sword, Briefcase, User, LogOut } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { Home, Sword, Briefcase, User, LogOut, Settings, ChevronUp } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import api from '../lib/api';
-import MusicPlayer from './MusicPlayer';
 
 const Layout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, updateUser } = useAuthStore();
   const [userStats, setUserStats] = useState(null);
+  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const menuRef = useRef(null);
 
   const navItems = [
-    { path: '/', icon: Home, label: 'Dashboard' },
-    { path: '/skills', icon: Sword, label: 'Skills' },
-    { path: '/jobs', icon: Briefcase, label: 'Jobs' },
-    { path: '/profile', icon: User, label: 'Profile' },
+    { path: '/dashboard', icon: Home, label: 'Dashboard' },
+    { path: '/dashboard/skills', icon: Sword, label: 'Skills' },
+    { path: '/dashboard/jobs', icon: Briefcase, label: 'Jobs' },
+    { path: '/dashboard/profile', icon: User, label: 'Profile' },
   ];
 
   // Fetch latest user stats to keep sidebar in sync
@@ -43,9 +44,26 @@ const Layout = () => {
     return () => clearInterval(interval);
   }, [location.pathname]); // Refresh when navigating
 
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowSettingsMenu(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate('/welcome');
+  };
+
+  const handleSettingsClick = () => {
+    setShowSettingsMenu(false);
+    navigate('/dashboard/settings');
   };
 
   // Use synced stats from API, fallback to user store
@@ -98,13 +116,48 @@ const Layout = () => {
           })}
         </nav>
 
-        <div className="p-4 border-t border-game-purple/30">
+        <div className="p-4 border-t border-game-purple/30 relative" ref={menuRef}>
+          {/* Settings Dropdown Menu */}
+          <AnimatePresence>
+            {showSettingsMenu && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 10 }}
+                className="absolute bottom-full left-4 right-4 mb-2 bg-game-dark border border-game-purple/30 rounded-lg overflow-hidden shadow-xl"
+              >
+                <button
+                  onClick={handleSettingsClick}
+                  className="flex items-center gap-3 px-4 py-3 text-gray-300 hover:text-white hover:bg-white/5 transition-all w-full"
+                >
+                  <Settings className="w-5 h-5" />
+                  <span className="hidden lg:block font-medium">Settings</span>
+                </button>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-3 px-4 py-3 text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all w-full border-t border-white/10"
+                >
+                  <LogOut className="w-5 h-5" />
+                  <span className="hidden lg:block font-medium">Logout</span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Settings Gear Button */}
           <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all w-full"
+            onClick={() => setShowSettingsMenu(!showSettingsMenu)}
+            className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-all w-full ${
+              showSettingsMenu 
+                ? 'bg-game-purple/20 text-white' 
+                : 'text-gray-400 hover:text-white hover:bg-white/5'
+            }`}
           >
-            <LogOut className="w-5 h-5" />
-            <span className="hidden lg:block font-medium">Logout</span>
+            <div className="flex items-center gap-3">
+              <Settings className="w-5 h-5" />
+              <span className="hidden lg:block font-medium">Settings</span>
+            </div>
+            <ChevronUp className={`w-4 h-4 hidden lg:block transition-transform ${showSettingsMenu ? '' : 'rotate-180'}`} />
           </button>
         </div>
       </motion.aside>
@@ -114,9 +167,6 @@ const Layout = () => {
           <Outlet />
         </div>
       </main>
-
-      {/* Music Player */}
-      <MusicPlayer />
     </div>
   );
 };
