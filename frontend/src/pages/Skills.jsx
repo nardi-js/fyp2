@@ -1,0 +1,165 @@
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Search, Clock, Zap, Lock, CheckCircle, Play } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import api from '../lib/api';
+
+const Skills = () => {
+  const [skills, setSkills] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    fetchSkills();
+  }, [search]);
+
+  const fetchSkills = async () => {
+    try {
+      const { data } = await api.get('/skills', {
+        params: { search }
+      });
+      setSkills(data.skills);
+    } catch (error) {
+      console.error('Error fetching skills:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getDifficultyColor = (difficulty) => {
+    switch (difficulty) {
+      case 'beginner':
+        return 'text-green-400 bg-green-400/20';
+      case 'intermediate':
+        return 'text-yellow-400 bg-yellow-400/20';
+      case 'advanced':
+        return 'text-red-400 bg-red-400/20';
+      default:
+        return 'text-gray-400 bg-gray-400/20';
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-game-purple"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-8"
+      >
+        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
+          Skill Library
+        </h1>
+        <p className="text-gray-400">Choose your path and master new skills</p>
+      </motion.div>
+
+      <div className="mb-8">
+        <div className="relative max-w-xl">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search skills..."
+            className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {skills.map((skill, index) => (
+          <motion.div
+            key={skill._id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
+          >
+            <Link to={`/skills/${skill._id}`} className="block">
+              <div className="game-card p-6 rounded-xl h-full">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div 
+                      className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl"
+                      style={{ backgroundColor: `${skill.color}20` }}
+                    >
+                      {skill.icon}
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-lg">{skill.title}</h3>
+                      <span className={`text-xs px-2 py-1 rounded ${getDifficultyColor(skill.difficulty)}`}>
+                        {skill.difficulty}
+                      </span>
+                    </div>
+                  </div>
+                  {skill.isCompleted && (
+                    <CheckCircle className="w-6 h-6 text-green-400" />
+                  )}
+                  {skill.isActive && !skill.isCompleted && (
+                    <Play className="w-6 h-6 text-game-cyan" />
+                  )}
+                </div>
+
+                <p className="text-gray-400 text-sm mb-4 line-clamp-2">
+                  {skill.description}
+                </p>
+
+                {skill.progress > 0 && (
+                  <div className="mb-4">
+                    <div className="flex justify-between text-xs text-gray-400 mb-1">
+                      <span>Progress</span>
+                      <span>{Math.round(skill.progress)}%</span>
+                    </div>
+                    <div className="w-full bg-white/10 rounded-full h-2">
+                      <div
+                        className="bg-gradient-to-r from-game-purple to-game-pink h-2 rounded-full transition-all"
+                        style={{ width: `${skill.progress}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-4 text-sm text-gray-400">
+                  <div className="flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    <span>{skill.duration} min</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Zap className="w-4 h-4 text-game-gold" />
+                    <span>{skill.xpReward} XP</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span>{skill.totalMissions} missions</span>
+                  </div>
+                </div>
+
+                {skill.prerequisites?.length > 0 && (
+                  <div className="mt-4 pt-4 border-t border-white/10">
+                    <div className="flex items-center gap-2 text-xs text-gray-400">
+                      <Lock className="w-3 h-3" />
+                      <span>Requires: {skill.prerequisites.map(p => p.title).join(', ')}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </Link>
+          </motion.div>
+        ))}
+      </div>
+
+      {skills.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-gray-400 text-lg">No skills found</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Skills;

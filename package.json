@@ -1,0 +1,25 @@
+{
+  "name": "skill-quest",
+  "version": "1.0.0",
+  "description": "Gamified Learning Platform with Job Recommendations",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "cd backend && npm run dev",
+    "client": "cd frontend && npm run dev",
+    "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install"
+  },
+  "keywords": [
+    "learning",
+    "gamification",
+    "jobs"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "dependencies": {
+    "install-all": "^1.1.0"
+  }
+}

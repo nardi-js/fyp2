@@ -1,0 +1,200 @@
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Clock, Zap, Target, Play, CheckCircle } from 'lucide-react';
+import toast from 'react-hot-toast';
+import api from '../lib/api';
+
+const SkillDetail = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [skill, setSkill] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchSkill();
+  }, [id]);
+
+  const fetchSkill = async () => {
+    try {
+      const { data } = await api.get(`/skills/${id}`);
+      setSkill(data.skill);
+    } catch (error) {
+      console.error('Error fetching skill:', error);
+      toast.error('Failed to load skill');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTakeSkill = async () => {
+    try {
+      await api.post(`/skills/${id}/take`);
+      toast.success('Skill activated! Start your missions now.');
+      navigate(`/missions/${id}`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to activate skill');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-game-purple"></div>
+      </div>
+    );
+  }
+
+  if (!skill) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p className="text-gray-400">Skill not found</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 lg:p-8 max-w-5xl mx-auto">
+      <button
+        onClick={() => navigate('/skills')}
+        className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
+      >
+        <ArrowLeft className="w-5 h-5" />
+        Back to Skills
+      </button>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="game-card p-8 rounded-xl mb-6"
+      >
+        <div className="flex items-start gap-6 mb-6">
+          <div 
+            className="w-20 h-20 rounded-xl flex items-center justify-center text-4xl flex-shrink-0"
+            style={{ backgroundColor: `${skill.color}20` }}
+          >
+            {skill.icon}
+          </div>
+          <div className="flex-1">
+            <h1 className="text-3xl font-bold mb-2">{skill.title}</h1>
+            <p className="text-gray-400 mb-4">{skill.description}</p>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-game-cyan" />
+                <span>{skill.duration} minutes</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-game-gold" />
+                <span>{skill.xpReward} XP reward</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Target className="w-4 h-4 text-game-purple" />
+                <span>{skill.missions?.length || 0} missions</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {skill.progress > 0 && (
+          <div className="mb-6">
+            <div className="flex justify-between text-sm text-gray-400 mb-2">
+              <span>Your Progress</span>
+              <span>{Math.round(skill.progress)}%</span>
+            </div>
+            <div className="w-full bg-white/10 rounded-full h-3">
+              <div
+                className="bg-gradient-to-r from-game-purple to-game-pink h-3 rounded-full transition-all"
+                style={{ width: `${skill.progress}%` }}
+              ></div>
+            </div>
+          </div>
+        )}
+
+        <div className="flex gap-4">
+          {!skill.isActive && !skill.isCompleted && (
+            <button
+              onClick={handleTakeSkill}
+              className="px-6 py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all flex items-center gap-2"
+            >
+              <Play className="w-5 h-5" />
+              Take Skill
+            </button>
+          )}
+          {skill.isActive && (
+            <Link
+              to={`/missions/${id}`}
+              className="px-6 py-3 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all flex items-center gap-2"
+            >
+              <Target className="w-5 h-5" />
+              Continue Missions
+            </Link>
+          )}
+          {skill.isCompleted && (
+            <div className="px-6 py-3 bg-green-500/20 border border-green-500/30 rounded-lg font-semibold flex items-center gap-2 text-green-400">
+              <CheckCircle className="w-5 h-5" />
+              Completed
+            </div>
+          )}
+        </div>
+      </motion.div>
+
+      {skill.prerequisites?.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="game-card p-6 rounded-xl mb-6"
+        >
+          <h2 className="text-xl font-bold mb-4">Prerequisites</h2>
+          <div className="space-y-3">
+            {skill.prerequisites.map((prereq) => (
+              <Link
+                key={prereq._id}
+                to={`/skills/${prereq._id}`}
+                className="block p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors border border-white/10"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{prereq.icon}</span>
+                  <div>
+                    <h3 className="font-semibold">{prereq.title}</h3>
+                    <p className="text-sm text-gray-400">{prereq.category}</p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </motion.div>
+      )}
+
+      {skill.relatedSkills?.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="game-card p-6 rounded-xl"
+        >
+          <h2 className="text-xl font-bold mb-4">Related Skills</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {skill.relatedSkills.map((related) => (
+              <Link
+                key={related._id}
+                to={`/skills/${related._id}`}
+                className="block p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors border border-white/10"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{related.icon}</span>
+                  <div>
+                    <h3 className="font-semibold">{related.title}</h3>
+                    <p className="text-sm text-gray-400">{related.category}</p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </motion.div>
+      )}
+    </div>
+  );
+};
+
+export default SkillDetail;
