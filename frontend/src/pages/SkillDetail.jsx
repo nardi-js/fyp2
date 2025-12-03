@@ -20,7 +20,6 @@ const SkillDetail = () => {
       const { data } = await api.get(`/skills/${id}`);
       setSkill(data.skill);
     } catch (error) {
-      console.error('Error fetching skill:', error);
       toast.error('Failed to load skill');
     } finally {
       setLoading(false);
@@ -54,7 +53,7 @@ const SkillDetail = () => {
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-5xl mx-auto">
+    <div className="p-4 md:p-6 lg:p-8 max-w-5xl mx-auto">
       <button
         onClick={() => navigate('/dashboard/skills')}
         className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
@@ -66,18 +65,18 @@ const SkillDetail = () => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="game-card p-8 rounded-xl mb-6"
+        className="game-card p-4 md:p-6 lg:p-8 rounded-xl mb-6"
       >
-        <div className="flex items-start gap-6 mb-6">
+        <div className="flex flex-col sm:flex-row items-start gap-4 md:gap-6 mb-6">
           <div 
-            className="w-20 h-20 rounded-xl flex items-center justify-center text-4xl flex-shrink-0"
+            className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center text-3xl sm:text-4xl flex-shrink-0"
             style={{ backgroundColor: `${skill.color}20` }}
           >
             {skill.icon}
           </div>
           <div className="flex-1">
-            <h1 className="text-3xl font-bold mb-2">{skill.title}</h1>
-            <p className="text-gray-400 mb-4">{skill.description}</p>
+            <h1 className="text-2xl md:text-3xl font-bold mb-2">{skill.title}</h1>
+            <p className="text-sm md:text-base text-gray-400 mb-4">{skill.description}</p>
             <div className="flex flex-wrap gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-game-cyan" />
@@ -110,11 +109,11 @@ const SkillDetail = () => {
           </div>
         )}
 
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
           {!skill.isActive && !skill.isCompleted && (
             <button
               onClick={handleTakeSkill}
-              className="px-6 py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all flex items-center gap-2"
+              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all flex items-center justify-center gap-2"
             >
               <Play className="w-5 h-5" />
               Take Skill
@@ -123,14 +122,14 @@ const SkillDetail = () => {
           {skill.isActive && (
             <Link
               to={`/dashboard/missions/${id}`}
-              className="px-6 py-3 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all flex items-center gap-2"
+              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all flex items-center justify-center gap-2"
             >
               <Target className="w-5 h-5" />
               Continue Missions
             </Link>
           )}
           {skill.isCompleted && (
-            <div className="px-6 py-3 bg-green-500/20 border border-green-500/30 rounded-lg font-semibold flex items-center gap-2 text-green-400">
+            <div className="w-full sm:w-auto px-6 py-3 bg-green-500/20 border border-green-500/30 rounded-lg font-semibold flex items-center justify-center gap-2 text-green-400">
               <CheckCircle className="w-5 h-5" />
               Completed
             </div>
@@ -145,7 +144,7 @@ const SkillDetail = () => {
           transition={{ delay: 0.1 }}
           className="game-card p-6 rounded-xl mb-6"
         >
-          <h2 className="text-xl font-bold mb-4">Prerequisites</h2>
+          <h2 className="text-lg md:text-xl font-bold mb-4">Prerequisites</h2>
           <div className="space-y-3">
             {skill.prerequisites.map((prereq) => (
               <Link
@@ -173,7 +172,7 @@ const SkillDetail = () => {
           transition={{ delay: 0.2 }}
           className="game-card p-6 rounded-xl"
         >
-          <h2 className="text-xl font-bold mb-4">Related Skills</h2>
+          <h2 className="text-lg md:text-xl font-bold mb-4">Related Skills</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {skill.relatedSkills.map((related) => (
               <Link

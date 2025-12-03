@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Briefcase, MapPin, Clock, TrendingUp, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../lib/api';
+import toast from 'react-hot-toast';
 
 const Jobs = () => {
   const [jobs, setJobs] = useState([]);
@@ -17,7 +18,7 @@ const Jobs = () => {
       const { data } = await api.get('/jobs/recommendations');
       setJobs(data.jobs);
     } catch (error) {
-      console.error('Error fetching jobs:', error);
+      toast.error('Failed to load jobs');
     } finally {
       setLoading(false);
     }

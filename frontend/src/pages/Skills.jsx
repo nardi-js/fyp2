@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Search, Clock, Zap, Lock, CheckCircle, Play, Sword, Shield, Scroll, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../lib/api';
+import toast from 'react-hot-toast';
 
 const Skills = () => {
   const [skills, setSkills] = useState([]);
@@ -21,7 +22,7 @@ const Skills = () => {
       });
       setSkills(data.skills);
     } catch (error) {
-      console.error('Error fetching skills:', error);
+      toast.error('Failed to load skills');
     } finally {
       setLoading(false);
     }
@@ -62,10 +63,10 @@ const Skills = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
+        <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
           Skill Library
         </h1>
-        <p className="text-gray-400">Choose your path and master new skills</p>
+        <p className="text-sm md:text-base text-gray-400">Choose your path and master new skills</p>
       </motion.div>
 
       <div className="flex flex-col md:flex-row gap-6 mb-8">
@@ -90,14 +91,14 @@ const Skills = () => {
             <button
               key={cat.id}
               onClick={() => setCategory(cat.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition-all ${
+              className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg whitespace-nowrap transition-all ${
                 category === cat.id
                   ? 'bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg shadow-game-purple/20'
                   : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
               }`}
             >
               <cat.icon className="w-4 h-4" />
-              {cat.label}
+              <span className="hidden sm:inline">{cat.label}</span>
             </button>
           ))}
         </div>

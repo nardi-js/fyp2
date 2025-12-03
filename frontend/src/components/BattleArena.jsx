@@ -1,10 +1,12 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, Zap, Skull, Sword, Shield } from 'lucide-react';
+import { Heart, Skull } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
-const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, showVictory, showDefeat }) => {
+const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, monsterAttack, showVictory, showDefeat }) => {
   const [attackEffect, setAttackEffect] = useState(false);
+  const [monsterAttackEffect, setMonsterAttackEffect] = useState(false);
   const [damageNumbers, setDamageNumbers] = useState([]);
+  const [playerDamageNumbers, setPlayerDamageNumbers] = useState([]);
 
   useEffect(() => {
     if (isAttacking) {
@@ -19,18 +21,31 @@ const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, showVi
     }
   }, [isAttacking]);
 
+  useEffect(() => {
+    if (monsterAttack) {
+      setMonsterAttackEffect(true);
+      const damage = 20; // Fixed damage for wrong answers
+      setPlayerDamageNumbers([...playerDamageNumbers, { id: Date.now(), value: damage }]);
+      
+      setTimeout(() => setMonsterAttackEffect(false), 500);
+      setTimeout(() => {
+        setPlayerDamageNumbers(prev => prev.filter(d => d.id !== playerDamageNumbers[playerDamageNumbers.length - 1]?.id));
+      }, 1000);
+    }
+  }, [monsterAttack]);
+
   return (
-    <div className="relative w-full h-[400px] bg-gradient-to-b from-purple-900/20 to-black/40 rounded-xl overflow-hidden border-2 border-purple-500/30">
+    <div className="relative w-full h-[200px] sm:h-[220px] md:h-[250px] bg-gradient-to-b from-purple-900/20 to-black/40 rounded-xl overflow-hidden border-2 border-purple-500/30">
       {/* Background effects */}
       <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDEwIEwgNDAgMTAgTSAxMCAwIEwgMTAgNDAgTSAwIDIwIEwgNDAgMjAgTSAyMCAwIEwgMjAgNDAgTSAwIDMwIEwgNDAgMzAgTSAzMCAwIEwgMzAgNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-20"></div>
       
       {/* Battle participants */}
-      <div className="relative h-full flex items-center justify-between px-12">
+      <div className="relative h-full flex items-center justify-between px-3 sm:px-6 md:px-8">
         {/* Player Character */}
-        <div className="flex flex-col items-center space-y-4">
+        <div className="flex flex-col items-center space-y-1 sm:space-y-2">
           <motion.div
             animate={{
-              x: attackEffect ? [0, 50, 0] : 0,
+              x: attackEffect ? [0, 50, 0] : monsterAttackEffect ? [-20, 0] : 0,
               scale: attackEffect ? [1, 1.2, 1] : 1,
             }}
             transition={{ duration: 0.5 }}
@@ -40,13 +55,19 @@ const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, showVi
             <motion.div
               animate={{
                 y: [0, -5, 0],
+                opacity: monsterAttackEffect ? [1, 0.5, 1] : 1,
               }}
               transition={{
-                repeat: Infinity,
-                duration: 2,
-                ease: "easeInOut"
+                y: {
+                  repeat: Infinity,
+                  duration: 2,
+                  ease: "easeInOut"
+                },
+                opacity: {
+                  duration: 0.3
+                }
               }}
-              className="text-8xl filter drop-shadow-2xl"
+              className="text-4xl sm:text-5xl md:text-6xl filter drop-shadow-2xl"
             >
               🧙‍♂️
             </motion.div>
@@ -59,24 +80,63 @@ const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, showVi
                   animate={{ opacity: 1, x: 100, scale: 1.5 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.5 }}
-                  className="absolute top-1/2 left-1/2 text-6xl"
+                  className="absolute top-1/2 left-1/2 text-2xl sm:text-3xl md:text-4xl"
                 >
                   ⚔️
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* Player damage numbers */}
+            <AnimatePresence>
+              {playerDamageNumbers.map((dmg) => (
+                <motion.div
+                  key={dmg.id}
+                  initial={{ opacity: 1, y: 0, scale: 1 }}
+                  animate={{ opacity: 0, y: -50, scale: 1.5 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 1 }}
+                  className="absolute top-0 left-1/2 -translate-x-1/2 text-lg sm:text-xl md:text-2xl font-bold text-red-500"
+                  style={{ textShadow: '0 0 10px rgba(255,0,0,0.8)' }}
+                >
+                  -{dmg.value}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+
+            {/* Hit effect when player takes damage */}
+            <AnimatePresence>
+              {monsterAttackEffect && (
+                <>
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0 }}
+                    animate={{ opacity: [0, 1, 0], scale: [0, 2, 3] }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="absolute inset-0 bg-red-500 rounded-full blur-xl"
+                  />
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: [0, 1, 0] }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3, repeat: 2 }}
+                    className="absolute inset-0 bg-white/30 rounded-lg"
+                  />
+                </>
+              )}
+            </AnimatePresence>
           </motion.div>
 
           {/* Player health bar */}
-          <div className="w-48 space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <Heart className="w-4 h-4 text-red-400" />
+          <div className="w-28 sm:w-36 md:w-40 space-y-1">
+            <div className="flex items-center justify-between text-[10px] sm:text-xs">
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Heart className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-red-400" />
                 <span className="font-bold text-cyan-400">You</span>
               </div>
-              <span className="text-cyan-400">{playerHealth}/100</span>
+              <span className="text-cyan-400">{Math.round(playerHealth)}/100</span>
             </div>
-            <div className="w-full bg-black/50 rounded-full h-4 border-2 border-cyan-500/50">
+            <div className="w-full bg-black/50 rounded-full h-2 sm:h-2.5 md:h-3 border border-cyan-500/50 sm:border-2">
               <motion.div
                 initial={{ width: '100%' }}
                 animate={{ width: `${playerHealth}%` }}
@@ -97,22 +157,36 @@ const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, showVi
             repeat: Infinity,
             duration: 2
           }}
-          className="text-4xl font-bold text-purple-400 bg-black/50 px-6 py-3 rounded-lg border-2 border-purple-500/50 shadow-lg shadow-purple-500/50"
+          className="text-lg sm:text-xl md:text-2xl font-bold text-purple-400 bg-black/50 px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-lg border border-purple-500/50 sm:border-2 shadow-lg shadow-purple-500/50"
         >
           VS
         </motion.div>
 
         {/* Monster */}
-        <div className="flex flex-col items-center space-y-4">
+        <div className="flex flex-col items-center space-y-1 sm:space-y-2">
           <motion.div
             animate={{
-              x: attackEffect ? [-20, 0] : 0,
+              x: attackEffect ? [-20, 0] : monsterAttackEffect ? [0, -50, 0] : 0,
               rotate: monsterHealth === 0 ? 180 : 0,
-              scale: monsterHealth === 0 ? 0.8 : 1,
+              scale: monsterHealth === 0 ? 0.8 : monsterAttackEffect ? [1, 1.2, 1] : 1,
             }}
             transition={{ duration: 0.5 }}
             className="relative"
           >
+            {/* Monster attack effect */}
+            <AnimatePresence>
+              {monsterAttackEffect && (
+                <motion.div
+                  initial={{ opacity: 0, x: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, x: -100, scale: 1.5 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.5 }}
+                  className="absolute top-1/2 right-1/2 text-2xl sm:text-3xl md:text-4xl"
+                >
+                  💥
+                </motion.div>
+              )}
+            </AnimatePresence>
             {/* Monster sprite */}
             <motion.div
               animate={{
@@ -126,7 +200,7 @@ const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, showVi
                   ease: "easeInOut"
                 }
               }}
-              className="text-8xl filter drop-shadow-2xl"
+              className="text-4xl sm:text-5xl md:text-6xl filter drop-shadow-2xl"
             >
               {monster?.image || '👾'}
             </motion.div>
@@ -140,7 +214,7 @@ const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, showVi
                   animate={{ opacity: 0, y: -50, scale: 1.5 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 1 }}
-                  className="absolute top-0 left-1/2 -translate-x-1/2 text-3xl font-bold text-red-500"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 text-lg sm:text-xl md:text-2xl font-bold text-red-500"
                   style={{ textShadow: '0 0 10px rgba(255,0,0,0.8)' }}
                 >
                   -{dmg.value}
@@ -172,15 +246,15 @@ const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, showVi
           </motion.div>
 
           {/* Monster health bar */}
-          <div className="w-48 space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <Skull className="w-4 h-4 text-red-400" />
+          <div className="w-28 sm:w-36 md:w-40 space-y-1">
+            <div className="flex items-center justify-between text-[10px] sm:text-xs">
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Skull className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-red-400" />
                 <span className="font-bold text-red-400">{monster?.name || 'Monster'}</span>
               </div>
-              <span className="text-red-400">{monsterHealth}/100</span>
+              <span className="text-red-400">{Math.round(monsterHealth)}/100</span>
             </div>
-            <div className="w-full bg-black/50 rounded-full h-4 border-2 border-red-500/50">
+            <div className="w-full bg-black/50 rounded-full h-2 sm:h-2.5 md:h-3 border border-red-500/50 sm:border-2">
               <motion.div
                 initial={{ width: '100%' }}
                 animate={{ width: `${monsterHealth}%` }}
@@ -210,14 +284,14 @@ const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, showVi
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                className="text-9xl mb-4"
+                className="text-6xl mb-2"
               >
                 🏆
               </motion.div>
-              <h2 className="text-5xl font-bold text-green-400 mb-2" style={{ textShadow: '0 0 20px rgba(74, 222, 128, 0.8)' }}>
+              <h2 className="text-3xl font-bold text-green-400 mb-1" style={{ textShadow: '0 0 20px rgba(74, 222, 128, 0.8)' }}>
                 VICTORY!
               </h2>
-              <p className="text-2xl text-emerald-300">Monster Defeated!</p>
+              <p className="text-lg text-emerald-300">Monster Defeated!</p>
             </motion.div>
           </motion.div>
         )}
@@ -238,11 +312,11 @@ const BattleArena = ({ monster, playerHealth, monsterHealth, isAttacking, showVi
               transition={{ type: "spring", duration: 0.8 }}
               className="text-center"
             >
-              <div className="text-9xl mb-4">💀</div>
-              <h2 className="text-5xl font-bold text-red-400 mb-2" style={{ textShadow: '0 0 20px rgba(248, 113, 113, 0.8)' }}>
+              <div className="text-6xl mb-2">💀</div>
+              <h2 className="text-3xl font-bold text-red-400 mb-1" style={{ textShadow: '0 0 20px rgba(248, 113, 113, 0.8)' }}>
                 DEFEATED
               </h2>
-              <p className="text-2xl text-red-300">Try Again!</p>
+              <p className="text-lg text-red-300">Try Again!</p>
             </motion.div>
           </motion.div>
         )}

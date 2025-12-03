@@ -56,12 +56,18 @@ function App() {
           <Route path="skills" element={<Skills />} />
           <Route path="skills/:id" element={<SkillDetail />} />
           <Route path="missions/:skillId" element={<Missions />} />
-          <Route path="mission/:id" element={<MissionPlay />} />
           <Route path="profile" element={<Profile />} />
           <Route path="jobs" element={<Jobs />} />
           <Route path="jobs/:id" element={<JobDetail />} />
           <Route path="settings" element={<Settings />} />
         </Route>
+        
+        {/* Mission Play - Full screen without sidebar */}
+        <Route path="/dashboard/mission/:id" element={
+          <PrivateRoute>
+            <MissionPlay />
+          </PrivateRoute>
+        } />
         
         {/* Redirect root to welcome or dashboard based on auth */}
         <Route path="/" element={<RootRedirect />} />

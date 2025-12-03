@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Zap, Heart, Shield, Sword, Crown, Award, Star, Target, Flame, Medal, Gem } from 'lucide-react';
 import api from '../lib/api';
+import toast from 'react-hot-toast';
 
 // Badge definitions - Duolingo style
 const allBadges = [
@@ -59,7 +60,7 @@ const Profile = () => {
       const { data } = await api.get('/user/profile');
       setProfile(data.user);
     } catch (error) {
-      console.error('Error fetching profile:', error);
+      toast.error('Failed to load profile');
     } finally {
       setLoading(false);
     }

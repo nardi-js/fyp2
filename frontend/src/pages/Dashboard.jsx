@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore';
 import api from '../lib/api';
 import { Link } from 'react-router-dom';
 import { InlineMascot } from '../components/Mascot';
+import toast from 'react-hot-toast';
 
 const Dashboard = () => {
   const user = useAuthStore((state) => state.user);
@@ -20,7 +21,7 @@ const Dashboard = () => {
       const { data } = await api.get('/user/dashboard');
       setDashboard(data);
     } catch (error) {
-      console.error('Error fetching dashboard:', error);
+      toast.error('Failed to load dashboard');
     } finally {
       setLoading(false);
     }
@@ -67,7 +68,7 @@ const Dashboard = () => {
             <div className="w-12 h-12 bg-game-purple/20 rounded-lg flex items-center justify-center">
               <TrendingUp className="w-6 h-6 text-game-purple" />
             </div>
-            <span className="text-2xl font-bold text-game-purple">Lv.{dashboard?.level}</span>
+            <span className="text-2xl font-bold text-game-purple">Lv.{dashboard?.level || 0}</span>
           </div>
           <h3 className="text-gray-400 text-sm mb-2">Current Level</h3>
           <div className="w-full bg-white/10 rounded-full h-2 mb-2">
@@ -77,7 +78,7 @@ const Dashboard = () => {
             ></div>
           </div>
           <p className="text-xs text-gray-400">
-            {dashboard?.xp} / {dashboard?.xpForNextLevel} XP
+            {dashboard?.xp || 0} / {dashboard?.xpForNextLevel || 0} XP
           </p>
         </motion.div>
 
@@ -91,7 +92,7 @@ const Dashboard = () => {
             <div className="w-12 h-12 bg-game-gold/20 rounded-lg flex items-center justify-center">
               <Zap className="w-6 h-6 text-game-gold" />
             </div>
-            <span className="text-2xl font-bold text-game-gold">{dashboard?.totalXP}</span>
+            <span className="text-2xl font-bold text-game-gold">{dashboard?.totalXP || 0}</span>
           </div>
           <h3 className="text-gray-400 text-sm">Total XP Earned</h3>
         </motion.div>
@@ -106,7 +107,7 @@ const Dashboard = () => {
             <div className="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center">
               <Flame className="w-6 h-6 text-orange-500" />
             </div>
-            <span className="text-2xl font-bold text-orange-500">{dashboard?.streak}</span>
+            <span className="text-2xl font-bold text-orange-500">{dashboard?.streak || 0}</span>
           </div>
           <h3 className="text-gray-400 text-sm">Day Streak</h3>
         </motion.div>
@@ -122,7 +123,7 @@ const Dashboard = () => {
               <Heart className="w-6 h-6 text-red-500" />
             </div>
             <span className="text-2xl font-bold text-red-500">
-              {dashboard?.darah}/{dashboard?.maxDarah}
+              {dashboard?.darah || 0}/{dashboard?.maxDarah || 0}
             </span>
           </div>
           <h3 className="text-gray-400 text-sm">Health Points</h3>
@@ -145,7 +146,7 @@ const Dashboard = () => {
               {dashboard.activeSkills.map((skill) => (
                 <Link
                   key={skill._id}
-                  to={`/skills/${skill._id}`}
+                  to={`/dashboard/skills/${skill._id}`}
                   className="block p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors border border-white/10"
                 >
                   <div className="flex items-center gap-3">
@@ -162,7 +163,7 @@ const Dashboard = () => {
             <div className="text-center py-8">
               <p className="text-gray-400 mb-4">No active skills yet</p>
               <Link
-                to="/skills"
+                to="/dashboard/skills"
                 className="inline-block px-6 py-2 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all"
               >
                 Browse Skills

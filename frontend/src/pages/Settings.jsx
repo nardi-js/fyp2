@@ -42,7 +42,6 @@ const Settings = () => {
         bio: data.user.bio || ''
       });
     } catch (error) {
-      console.error('Error fetching profile:', error);
       toast.error('Failed to load profile');
     } finally {
       setLoading(false);

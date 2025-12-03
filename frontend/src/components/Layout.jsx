@@ -48,7 +48,7 @@ const Layout = () => {
           totalXP: data.totalXP
         });
       } catch (error) {
-        console.error('Error fetching user stats:', error);
+        // Silently fail - stats will show default values
       }
     };
 

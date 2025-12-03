@@ -22,7 +22,6 @@ const JobDetail = () => {
       const { data } = await api.get(`/jobs/${id}`);
       setJob(data.job);
     } catch (error) {
-      console.error('Error fetching job:', error);
       toast.error('Failed to load job details');
     } finally {
       setLoading(false);

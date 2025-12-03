@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Zap, CheckCircle, BookOpen, Code, PenTool } from 'lucide-react';
 import toast from 'react-hot-toast';
+import ReactMarkdown from 'react-markdown';
 import api from '../lib/api';
 import { useAuthStore } from '../store/authStore';
 import BattleArena from '../components/BattleArena';
@@ -25,6 +26,7 @@ const MissionPlay = () => {
   const [showVictory, setShowVictory] = useState(false);
   const [showDefeat, setShowDefeat] = useState(false);
   const [isAttacking, setIsAttacking] = useState(false);
+  const [monsterAttack, setMonsterAttack] = useState(false);
   const [readingComplete, setReadingComplete] = useState(false);
 
   useEffect(() => {
@@ -45,7 +47,6 @@ const MissionPlay = () => {
         await api.post(`/missions/${id}/start`);
       }
     } catch (error) {
-      console.error('Error fetching mission:', error);
       toast.error('Failed to load mission');
     } finally {
       setLoading(false);
@@ -101,7 +102,6 @@ const MissionPlay = () => {
       }
     } catch (error) {
       toast.error('Failed to submit mission');
-      console.error('Submit error:', error);
     }
   };
 
@@ -109,14 +109,33 @@ const MissionPlay = () => {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-3 mb-4">
-          <BookOpen className="w-6 h-6 text-game-cyan" />
-          <h2 className="text-2xl font-bold">Reading Material</h2>
+          <BookOpen className="w-5 h-5 md:w-6 md:h-6 text-game-cyan" />
+          <h2 className="text-xl md:text-2xl font-bold">Reading Material</h2>
         </div>
         
-        <div className="prose prose-invert max-w-none">
-          <div className="text-gray-300 leading-relaxed whitespace-pre-wrap text-lg">
+        <div className="prose prose-invert prose-sm md:prose-base lg:prose-lg max-w-none text-gray-300 leading-relaxed">
+          <ReactMarkdown
+            components={{
+              h1: ({node, ...props}) => <h1 className="text-2xl md:text-3xl font-bold text-white mb-4 mt-6" {...props} />,
+              h2: ({node, ...props}) => <h2 className="text-xl md:text-2xl font-bold text-white mb-3 mt-5" {...props} />,
+              h3: ({node, ...props}) => <h3 className="text-lg md:text-xl font-bold text-white mb-2 mt-4" {...props} />,
+              p: ({node, ...props}) => <p className="text-sm md:text-base text-gray-300 mb-4 leading-relaxed" {...props} />,
+              ul: ({node, ...props}) => <ul className="list-disc list-inside mb-4 space-y-2 text-sm md:text-base" {...props} />,
+              ol: ({node, ...props}) => <ol className="list-decimal list-inside mb-4 space-y-2 text-sm md:text-base" {...props} />,
+              li: ({node, ...props}) => <li className="text-gray-300 ml-4" {...props} />,
+              code: ({node, inline, ...props}) => 
+                inline 
+                  ? <code className="bg-game-purple/30 text-game-cyan px-1.5 py-0.5 rounded text-sm" {...props} />
+                  : <code className="block bg-black/50 text-green-400 p-3 md:p-4 rounded-lg overflow-x-auto text-xs md:text-sm font-mono" {...props} />,
+              pre: ({node, ...props}) => <pre className="bg-black/50 p-3 md:p-4 rounded-lg overflow-x-auto mb-4" {...props} />,
+              blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-game-cyan pl-4 italic text-gray-400 my-4" {...props} />,
+              strong: ({node, ...props}) => <strong className="text-white font-bold" {...props} />,
+              em: ({node, ...props}) => <em className="text-game-cyan italic" {...props} />,
+              a: ({node, ...props}) => <a className="text-game-cyan hover:text-game-purple underline" {...props} />,
+            }}
+          >
             {mission.content.readingMaterial}
-          </div>
+          </ReactMarkdown>
         </div>
 
         <button
@@ -132,9 +151,9 @@ const MissionPlay = () => {
               handleMissionComplete(true);
             }, 1500);
           }}
-          className="w-full px-6 py-4 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all flex items-center justify-center gap-2"
+          className="w-full px-4 md:px-6 py-3 md:py-4 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all flex items-center justify-center gap-2 text-sm md:text-base"
         >
-          <CheckCircle className="w-5 h-5" />
+          <CheckCircle className="w-4 h-4 md:w-5 md:h-5" />
           I've Read This - Continue
         </button>
       </div>
@@ -183,6 +202,10 @@ const MissionPlay = () => {
         }, 800);
       }
     } else {
+      // Trigger monster attack animation
+      setMonsterAttack(true);
+      setTimeout(() => setMonsterAttack(false), 600);
+      
       const newPlayerHealth = Math.max(0, playerHealth - 20);
       setPlayerHealth(newPlayerHealth);
       toast.error('Wrong answer! You took damage!');
@@ -218,12 +241,12 @@ const MissionPlay = () => {
     return (
       <div className="space-y-6">
         <div className="mb-4">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-400">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2 gap-2">
+            <div className="flex items-center gap-2 md:gap-4">
+              <span className="text-xs md:text-sm text-gray-400">
                 Question {currentQuestionIndex + 1} of {questions.length}
               </span>
-              <span className="text-sm text-green-400 font-semibold">
+              <span className="text-xs md:text-sm text-green-400 font-semibold">
                 Score: {correctAnswers}/{questions.length}
               </span>
             </div>
@@ -250,7 +273,7 @@ const MissionPlay = () => {
           </div>
         </div>
 
-        <h2 className="text-2xl font-bold mb-6">{currentQuestion.question}</h2>
+        <h2 className="text-lg md:text-2xl font-bold mb-4 md:mb-6">{currentQuestion.question}</h2>
         
         <div className="space-y-3">
           {currentQuestion.options.map((option, index) => (
@@ -260,7 +283,7 @@ const MissionPlay = () => {
               whileTap={{ scale: 0.98 }}
               onClick={() => handleAnswerQuestion(option)}
               disabled={answers[currentQuestionIndex]}
-              className={`w-full p-4 rounded-lg text-left transition-all ${
+              className={`w-full p-3 md:p-4 rounded-lg text-left transition-all text-sm md:text-base ${
                 answers[currentQuestionIndex] === option
                   ? 'bg-gradient-to-r from-game-purple to-game-pink border-2 border-game-purple'
                   : 'bg-white/5 border-2 border-white/10 hover:border-game-purple/50'
@@ -322,6 +345,10 @@ const MissionPlay = () => {
          }, 800);
       }
     } else {
+      // Trigger monster attack
+      setMonsterAttack(true);
+      setTimeout(() => setMonsterAttack(false), 600);
+      
       const newPlayerHealth = Math.max(0, playerHealth - 20);
       setPlayerHealth(newPlayerHealth);
       toast.error('Wrong match! You took damage!');
@@ -636,7 +663,7 @@ const MissionPlay = () => {
 
   return (
     <div className="min-h-screen bg-game-darker pb-20">
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="p-4 pt-6 md:p-6 md:pt-8 lg:p-8 max-w-7xl mx-auto">
         <button
           onClick={() => navigate(`/dashboard/missions/${mission?.skillId}`)}
           className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
@@ -646,32 +673,31 @@ const MissionPlay = () => {
         </button>
 
         <div className="space-y-6">
-          {/* Sticky Container for Title and Battle Arena */}
-          <div className="sticky top-6 z-40 space-y-6 bg-game-darker/95 backdrop-blur-sm py-2 -my-2">
-            {/* Mission Title - Above Battle Arena */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="game-card p-4 rounded-xl shadow-lg"
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-2xl font-bold">{mission?.title}</h1>
-                  <p className="text-gray-400 text-sm">{mission?.description}</p>
+          {/* Mission Title - Not Sticky, Can Scroll */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="game-card p-3 md:p-4 rounded-xl shadow-lg"
+          >
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div>
+                <h1 className="text-xl md:text-2xl font-bold">{mission?.title}</h1>
+                <p className="text-gray-400 text-xs md:text-sm">{mission?.description}</p>
+              </div>
+              <div className="flex items-center gap-2 md:gap-4 flex-wrap">
+                <div className="flex items-center gap-1 md:gap-2 px-3 md:px-4 py-1.5 md:py-2 bg-game-gold/20 rounded-lg">
+                  <Zap className="w-4 h-4 md:w-5 md:h-5 text-game-gold" />
+                  <span className="font-bold text-game-gold text-sm md:text-base">+{mission?.xpReward} XP</span>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 px-4 py-2 bg-game-gold/20 rounded-lg">
-                    <Zap className="w-5 h-5 text-game-gold" />
-                    <span className="font-bold text-game-gold">+{mission?.xpReward} XP</span>
-                  </div>
-                  <div className="px-4 py-2 bg-purple-500/20 rounded-lg">
-                    <span className="font-bold text-purple-400 uppercase">{mission?.type}</span>
-                  </div>
+                <div className="px-3 md:px-4 py-1.5 md:py-2 bg-purple-500/20 rounded-lg">
+                  <span className="font-bold text-purple-400 uppercase text-xs md:text-sm">{mission?.type}</span>
                 </div>
               </div>
-            </motion.div>
+            </div>
+          </motion.div>
 
-            {/* Battle Arena */}
+          {/* Battle Arena - Sticky */}
+          <div className="sticky top-2 md:top-6 z-40 bg-game-darker/95 backdrop-blur-sm py-2 -my-2">
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -682,6 +708,7 @@ const MissionPlay = () => {
                 playerHealth={playerHealth}
                 monsterHealth={monsterHealth}
                 isAttacking={isAttacking}
+                monsterAttack={monsterAttack}
                 showVictory={showVictory}
                 showDefeat={showDefeat}
               />
@@ -693,7 +720,7 @@ const MissionPlay = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="game-card p-8 rounded-xl relative z-30"
+            className="game-card p-4 md:p-6 lg:p-8 rounded-xl relative z-30"
           >
             {renderMissionContent()}
           </motion.div>

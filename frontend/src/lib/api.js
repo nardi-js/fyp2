@@ -14,7 +14,7 @@ api.interceptors.request.use((config) => {
       config.headers.Authorization = `Bearer ${authData.token}`;
     }
   } catch (error) {
-    console.error('Error reading auth token:', error);
+    // Silently fail - request will proceed without auth
   }
   return config;
 });

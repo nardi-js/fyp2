@@ -13,7 +13,7 @@ export const useMusic = () => {
 export const MusicProvider = ({ children }) => {
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true); // Start muted to avoid autoplay warnings
   const [volume, setVolume] = useState(0.3);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [currentTrack, setCurrentTrack] = useState('/music/swordland.mp3');
@@ -24,6 +24,7 @@ export const MusicProvider = ({ children }) => {
       audioRef.current = new Audio(currentTrack);
       audioRef.current.loop = true;
       audioRef.current.volume = volume;
+      audioRef.current.muted = true; // Start muted to prevent autoplay warnings
     }
 
     return () => {
@@ -62,19 +63,26 @@ export const MusicProvider = ({ children }) => {
 
   // Auto-play on first user interaction
   useEffect(() => {
-    const handleFirstInteraction = () => {
+    const handleFirstInteraction = async () => {
       if (!hasInteracted) {
         setHasInteracted(true);
         if (audioRef.current) {
-          audioRef.current.play()
-            .then(() => setIsPlaying(true))
-            .catch((err) => console.log('Autoplay failed:', err));
+          try {
+            // Unmute and play on first interaction
+            audioRef.current.muted = false;
+            setIsMuted(false);
+            await audioRef.current.play();
+            setIsPlaying(true);
+          } catch (err) {
+            // Silently handle autoplay failure - user can manually play later
+            setIsPlaying(false);
+          }
         }
       }
     };
 
-    // Listen for any user interaction
-    const events = ['click', 'touchstart', 'keydown', 'scroll'];
+    // Listen for specific user interactions that allow audio
+    const events = ['click', 'touchstart', 'keydown', 'pointerdown'];
     events.forEach(event => {
       document.addEventListener(event, handleFirstInteraction, { once: true, passive: true });
     });
@@ -86,11 +94,16 @@ export const MusicProvider = ({ children }) => {
     };
   }, [hasInteracted]);
 
-  const play = () => {
+  const play = async () => {
     if (audioRef.current) {
-      audioRef.current.play()
-        .then(() => setIsPlaying(true))
-        .catch((err) => console.log('Play failed:', err));
+      try {
+        await audioRef.current.play();
+        setIsPlaying(true);
+        setHasInteracted(true);
+      } catch (err) {
+        // Silently handle play failure
+        setIsPlaying(false);
+      }
     }
   };
 
