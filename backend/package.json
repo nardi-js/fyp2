@@ -6,7 +6,9 @@
   "main": "server.js",
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "seed:react": "node seedReactCourse.js"
   },
   "dependencies": {
     "express": "^4.18.2",

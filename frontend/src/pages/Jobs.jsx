@@ -67,7 +67,7 @@ const Jobs = () => {
                         <h3 className="text-xl font-bold mb-1 truncate">{job.title}</h3>
                         <p className="text-gray-300 mb-2">{job.company}</p>
                         
-                        <div className="flex flex-wrap gap-3 text-xs text-gray-400">
+                        <div className="flex flex-wrap gap-3 text-xs text-gray-400 mb-3">
                           <div className="flex items-center gap-1">
                             <MapPin className="w-3 h-3" />
                             <span>{job.location}</span>
@@ -85,52 +85,49 @@ const Jobs = () => {
                             <span>{new Date(job.postedDate).toLocaleDateString()}</span>
                           </div>
                         </div>
+
+                        {/* Required Skills */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {job.requiredSkills.slice(0, 5).map((skill, idx) => {
+                            const isMatching = job.matchingSkills.includes(skill);
+                            return (
+                              <span
+                                key={idx}
+                                className={`px-2 py-0.5 rounded-full text-xs ${
+                                  isMatching
+                                    ? 'bg-green-500/20 text-green-400'
+                                    : 'bg-red-500/20 text-red-400'
+                                }`}
+                              >
+                                {skill}
+                              </span>
+                            );
+                          })}
+                          {job.requiredSkills.length > 5 && (
+                            <span className="px-2 py-0.5 rounded-full text-xs bg-white/10 text-gray-400">
+                              +{job.requiredSkills.length - 5}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Right Side - Skills & Actions */}
-                  <div className="lg:w-80 flex flex-col gap-3">
-                    {/* Required Skills */}
-                    <div>
-                      <p className="text-xs text-gray-400 mb-1.5">Required Skills:</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {job.requiredSkills.slice(0, 5).map((skill, idx) => {
-                          const isMatching = job.matchingSkills.includes(skill);
-                          return (
-                            <span
-                              key={idx}
-                              className={`px-2 py-0.5 rounded-full text-xs ${
-                                isMatching
-                                  ? 'bg-green-500/20 text-green-400'
-                                  : 'bg-red-500/20 text-red-400'
-                              }`}
-                            >
-                              {skill}
-                            </span>
-                          );
-                        })}
-                        {job.requiredSkills.length > 5 && (
-                          <span className="px-2 py-0.5 rounded-full text-xs bg-white/10 text-gray-400">
-                            +{job.requiredSkills.length - 5}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
+                  {/* Right Side - Actions */}
+                  <div className="flex flex-col justify-center gap-3 lg:w-48 lg:border-l lg:border-white/10 lg:pl-4">
                     {/* Missing Skills Warning */}
                     {job.missingSkills.length > 0 && (
                       <p className="text-xs text-yellow-400">
-                        ⚠️ Missing: {job.missingSkills.slice(0, 3).join(', ')}
-                        {job.missingSkills.length > 3 && ` +${job.missingSkills.length - 3} more`}
+                        ⚠️ Missing: {job.missingSkills.slice(0, 2).join(', ')}
+                        {job.missingSkills.length > 2 && ` +${job.missingSkills.length - 2}`}
                       </p>
                     )}
 
                     {/* Action Buttons */}
-                    <div className="flex gap-2">
+                    <div className="flex flex-col gap-2">
                       <Link
                         to={`/dashboard/jobs/${job.id}`}
-                        className="flex-1 px-4 py-2 bg-gradient-to-r from-game-purple to-game-pink rounded-lg text-sm font-semibold text-center hover:shadow-lg hover:shadow-game-purple/50 transition-all"
+                        className="w-full px-4 py-2 bg-gradient-to-r from-game-purple to-game-pink rounded-lg text-sm font-semibold text-center hover:shadow-lg hover:shadow-game-purple/50 transition-all"
                         onClick={(e) => e.stopPropagation()}
                       >
                         View Details
@@ -139,7 +136,7 @@ const Jobs = () => {
                         href={job.applyLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm font-semibold hover:bg-white/10 transition-all flex items-center gap-1"
+                        className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm font-semibold text-center hover:bg-white/10 transition-all flex items-center justify-center gap-1"
                         onClick={(e) => e.stopPropagation()}
                       >
                         Apply

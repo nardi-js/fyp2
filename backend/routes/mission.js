@@ -89,7 +89,7 @@ router.post('/:id/start', authenticate, async (req, res) => {
 
 router.post('/:id/submit', authenticate, async (req, res) => {
   try {
-    const { answer } = req.body;
+    const { answer, success, score: providedScore } = req.body;
     const mission = await Mission.findById(req.params.id);
     
     if (!mission) {
@@ -111,22 +111,41 @@ router.post('/:id/submit', authenticate, async (req, res) => {
     let isCorrect = false;
     let score = 0;
 
-    if (mission.type === 'mcq') {
-      isCorrect = answer === mission.content.correctAnswer;
-      score = isCorrect ? 100 : 0;
+    // Handle different mission types
+    if (mission.type === 'reading' || mission.type === 'coding') {
+      // Reading and coding missions are auto-success
+      isCorrect = success !== false;
+      score = 100;
+    } else if (mission.type === 'mcq') {
+      // Use provided score from frontend (calculated from correct answers)
+      if (providedScore !== undefined) {
+        score = providedScore;
+        isCorrect = score >= 70; // 70% threshold
+      } else {
+        // Fallback for old single-question format
+        isCorrect = answer === mission.content.correctAnswer;
+        score = isCorrect ? 100 : 0;
+      }
     } else if (mission.type === 'matching') {
-      const correctPairs = mission.content.pairs;
-      let correctMatches = 0;
-      
-      Object.keys(answer).forEach(key => {
-        const correctPair = correctPairs.find(p => p.left === key);
-        if (correctPair && correctPair.right === answer[key]) {
-          correctMatches++;
-        }
-      });
-      
-      score = (correctMatches / correctPairs.length) * 100;
-      isCorrect = score === 100;
+      // Use provided score from frontend if available
+      if (providedScore !== undefined) {
+        score = providedScore;
+        isCorrect = score >= 70; // 70% threshold
+      } else {
+        // Fallback calculation
+        const correctPairs = mission.content.pairs;
+        let correctMatches = 0;
+        
+        Object.keys(answer).forEach(key => {
+          const correctPair = correctPairs.find(p => p.left === key);
+          if (correctPair && correctPair.right === answer[key]) {
+            correctMatches++;
+          }
+        });
+        
+        score = (correctMatches / correctPairs.length) * 100;
+        isCorrect = score >= 70;
+      }
     } else if (mission.type === 'writing') {
       const wordCount = answer.trim().split(/\s+/).length;
       const minWords = mission.content.minWords || 50;

@@ -10,6 +10,11 @@ const monsterSchema = new mongoose.Schema({
 
 const contentSchema = new mongoose.Schema({
   question: { type: String },
+  questions: [{
+    question: { type: String },
+    options: [{ type: String }],
+    correctAnswer: { type: String }
+  }],
   options: [{ type: String }],
   correctAnswer: { type: mongoose.Schema.Types.Mixed },
   pairs: [{
@@ -17,7 +22,11 @@ const contentSchema = new mongoose.Schema({
     right: { type: String }
   }],
   prompt: { type: String },
-  minWords: { type: Number }
+  minWords: { type: Number },
+  readingMaterial: { type: String },
+  starterCode: { type: String },
+  solution: { type: String },
+  testCases: [{ type: String }]
 }, { _id: false });
 
 const missionSchema = new mongoose.Schema({
@@ -31,7 +40,7 @@ const missionSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['mcq', 'writing', 'matching', 'project'],
+    enum: ['mcq', 'writing', 'matching', 'project', 'reading', 'coding'],
     required: true
   },
   skillId: {
@@ -55,7 +64,7 @@ const missionSchema = new mongoose.Schema({
   },
   difficulty: {
     type: String,
-    enum: ['easy', 'medium', 'hard'],
+    enum: ['easy', 'medium', 'hard', 'advanced'],
     default: 'medium'
   }
 }, {

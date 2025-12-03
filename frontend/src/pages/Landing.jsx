@@ -63,13 +63,14 @@ const Landing = () => {
       {/* Main Content */}
       <div className="relative z-10 min-h-screen flex flex-col">
         {/* Hero Section */}
-        <div className="flex-1 flex items-center justify-center px-6 py-12">
+        <div className="flex-1 flex items-center justify-center px-6 py-12 pt-24 lg:pt-12">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
             {/* Left - Text Content */}
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8 }}
+              className="text-center lg:text-left order-2 lg:order-1"
             >
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -106,7 +107,7 @@ const Landing = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6 }}
-                className="flex flex-wrap gap-4"
+                className="flex flex-wrap gap-4 justify-center lg:justify-start"
               >
                 <Link
                   to="/signup"
@@ -129,7 +130,7 @@ const Landing = () => {
               initial={{ opacity: 0, scale: 0.5 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
-              className="relative flex items-center justify-center"
+              className="relative flex items-center justify-center order-1 lg:order-2"
             >
               {/* Glow Effect */}
               <motion.div

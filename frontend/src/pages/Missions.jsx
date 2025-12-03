@@ -64,7 +64,7 @@ const Missions = () => {
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto">
       <Link
-        to={`/skills/${skillId}`}
+        to={`/dashboard/skills/${skillId}`}
         className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
       >
         <ArrowLeft className="w-5 h-5" />
@@ -95,7 +95,7 @@ const Missions = () => {
               transition={{ delay: index * 0.1 }}
             >
               <Link
-                to={isLocked ? '#' : `/mission/${mission._id}`}
+                to={isLocked ? '#' : `/dashboard/mission/${mission._id}`}
                 className={`block ${isLocked ? 'cursor-not-allowed' : ''}`}
               >
                 <div className={`game-card p-6 rounded-xl border-2 ${getStatusColor(mission.status)} ${isLocked ? 'opacity-50' : 'hover:scale-[1.02]'} transition-all`}>

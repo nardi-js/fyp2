@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Clock, Zap, Lock, CheckCircle, Play } from 'lucide-react';
+import { Search, Clock, Zap, Lock, CheckCircle, Play, Sword, Shield, Scroll, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../lib/api';
 
@@ -8,6 +8,7 @@ const Skills = () => {
   const [skills, setSkills] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('all');
 
   useEffect(() => {
     fetchSkills();
@@ -25,6 +26,13 @@ const Skills = () => {
       setLoading(false);
     }
   };
+
+  const filteredSkills = skills.filter(skill => {
+    if (category === 'recommended') return !skill.isCompleted && !skill.isActive;
+    if (category === 'active') return skill.isActive && !skill.isCompleted;
+    if (category === 'completed') return skill.isCompleted;
+    return true;
+  });
 
   const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
@@ -60,8 +68,8 @@ const Skills = () => {
         <p className="text-gray-400">Choose your path and master new skills</p>
       </motion.div>
 
-      <div className="mb-8">
-        <div className="relative max-w-xl">
+      <div className="flex flex-col md:flex-row gap-6 mb-8">
+        <div className="relative flex-1">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
             type="text"
@@ -71,10 +79,32 @@ const Skills = () => {
             className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
           />
         </div>
+
+        <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0">
+          {[
+            { id: 'all', label: 'All Missions', icon: Scroll },
+            { id: 'recommended', label: 'Recommended', icon: Star },
+            { id: 'active', label: 'Active', icon: Sword },
+            { id: 'completed', label: 'Completed', icon: CheckCircle },
+          ].map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setCategory(cat.id)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition-all ${
+                category === cat.id
+                  ? 'bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg shadow-game-purple/20'
+                  : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <cat.icon className="w-4 h-4" />
+              {cat.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {skills.map((skill, index) => (
+        {filteredSkills.map((skill, index) => (
           <motion.div
             key={skill._id}
             initial={{ opacity: 0, y: 20 }}
@@ -82,21 +112,24 @@ const Skills = () => {
             transition={{ delay: index * 0.1 }}
             className="h-full"
           >
-            <Link to={`/skills/${skill._id}`} className="block h-full">
+            <Link to={`/dashboard/skills/${skill._id}`} className="block h-full">
               <div className="game-card p-6 rounded-xl h-full min-h-[280px] flex flex-col">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div 
-                      className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl flex-shrink-0"
-                      style={{ backgroundColor: `${skill.color}20` }}
+                      className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl flex-shrink-0 shadow-lg shadow-black/20"
+                      style={{ backgroundColor: `${skill.color}20`, border: `1px solid ${skill.color}40` }}
                     >
                       {skill.icon}
                     </div>
                     <div>
                       <h3 className="font-bold text-lg">{skill.title}</h3>
-                      <span className={`text-xs px-2 py-1 rounded ${getDifficultyColor(skill.difficulty)}`}>
-                        {skill.difficulty}
-                      </span>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className={`text-xs px-2 py-0.5 rounded flex items-center gap-1 ${getDifficultyColor(skill.difficulty)}`}>
+                          <Shield className="w-3 h-3" />
+                          {skill.difficulty}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   {skill.isCompleted && (

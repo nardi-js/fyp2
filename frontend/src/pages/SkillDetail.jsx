@@ -31,7 +31,7 @@ const SkillDetail = () => {
     try {
       await api.post(`/skills/${id}/take`);
       toast.success('Skill activated! Start your missions now.');
-      navigate(`/missions/${id}`);
+      navigate(`/dashboard/missions/${id}`);
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to activate skill');
     }
@@ -56,7 +56,7 @@ const SkillDetail = () => {
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto">
       <button
-        onClick={() => navigate('/skills')}
+        onClick={() => navigate('/dashboard/skills')}
         className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
       >
         <ArrowLeft className="w-5 h-5" />
@@ -122,7 +122,7 @@ const SkillDetail = () => {
           )}
           {skill.isActive && (
             <Link
-              to={`/missions/${id}`}
+              to={`/dashboard/missions/${id}`}
               className="px-6 py-3 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all flex items-center gap-2"
             >
               <Target className="w-5 h-5" />
@@ -150,7 +150,7 @@ const SkillDetail = () => {
             {skill.prerequisites.map((prereq) => (
               <Link
                 key={prereq._id}
-                to={`/skills/${prereq._id}`}
+                to={`/dashboard/skills/${prereq._id}`}
                 className="block p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors border border-white/10"
               >
                 <div className="flex items-center gap-3">
@@ -178,7 +178,7 @@ const SkillDetail = () => {
             {skill.relatedSkills.map((related) => (
               <Link
                 key={related._id}
-                to={`/skills/${related._id}`}
+                to={`/dashboard/skills/${related._id}`}
                 className="block p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors border border-white/10"
               >
                 <div className="flex items-center gap-3">

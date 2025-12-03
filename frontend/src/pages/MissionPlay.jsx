@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Heart, Zap, Skull, CheckCircle, XCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Zap, CheckCircle, BookOpen, Code, PenTool } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../lib/api';
 import { useAuthStore } from '../store/authStore';
+import BattleArena from '../components/BattleArena';
 
 const MissionPlay = () => {
   const { id } = useParams();
@@ -14,11 +15,17 @@ const MissionPlay = () => {
   
   const [mission, setMission] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [answer, setAnswer] = useState(null);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [correctAnswers, setCorrectAnswers] = useState(0);
+  const [matchedOptions, setMatchedOptions] = useState([]);
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState(null);
   const [monsterHealth, setMonsterHealth] = useState(100);
+  const [playerHealth, setPlayerHealth] = useState(100);
   const [showVictory, setShowVictory] = useState(false);
+  const [showDefeat, setShowDefeat] = useState(false);
+  const [isAttacking, setIsAttacking] = useState(false);
+  const [readingComplete, setReadingComplete] = useState(false);
 
   useEffect(() => {
     fetchMission();
@@ -31,7 +38,7 @@ const MissionPlay = () => {
       
       if (data.mission.status === 'locked') {
         toast.error('This mission is locked');
-        navigate(-1);
+        navigate(`/dashboard/missions/${data.mission.skillId}`);
       }
       
       if (data.mission.status !== 'in_progress' && data.mission.status !== 'completed') {
@@ -45,130 +52,578 @@ const MissionPlay = () => {
     }
   };
 
-  const handleSubmit = async () => {
-    if (!answer) {
-      toast.error('Please provide an answer');
-      return;
-    }
-
-    setSubmitting(true);
-
+  const handleMissionComplete = async (success) => {
     try {
-      const { data } = await api.post(`/missions/${id}/submit`, { answer });
-      setResult(data);
-
-      if (data.success) {
-        setMonsterHealth(0);
-        setTimeout(() => {
-          setShowVictory(true);
-          updateUser({ xp: user.xp + data.xpEarned });
-        }, 1000);
+      let finalAnswer = answers[0];
+      let score = 0;
+      
+      if (mission.type === 'mcq') {
+        const questions = mission.content.questions || [];
+        score = (correctAnswers / questions.length) * 100;
+        finalAnswer = answers;
+      } else if (mission.type === 'matching') {
+        const pairs = mission.content.pairs || [];
+        const matchingAnswer = {};
         
+        pairs.forEach((pair, index) => {
+          if (answers[index]) {
+            matchingAnswer[pair.left] = answers[index];
+          }
+        });
+        
+        score = (correctAnswers / pairs.length) * 100;
+        finalAnswer = matchingAnswer;
+      } else if (mission.type === 'coding') {
+        finalAnswer = answers[0];
+        score = 100;
+      } else if (mission.type === 'writing') {
+        finalAnswer = answers[0];
+        // Score calculation logic is handled by backend based on word count
+        // But we can estimate it here for immediate feedback if needed
+        score = 100;
+      }
+      
+      const { data } = await api.post(`/missions/${id}/submit`, { 
+        answer: finalAnswer,
+        success,
+        score 
+      });
+
+      if (success) {
+        updateUser({ xp: user.xp + (data.xpEarned || mission.xpReward) });
         setTimeout(() => {
-          navigate(-1);
+          navigate(`/dashboard/missions/${mission.skillId}`);
         }, 3000);
       } else {
-        toast.error('Mission failed! Try again.');
         setTimeout(() => {
-          navigate(-1);
-        }, 2000);
+          navigate(`/dashboard/missions/${mission.skillId}`);
+        }, 2500);
       }
     } catch (error) {
-      toast.error('Failed to submit answer');
-    } finally {
-      setSubmitting(false);
+      toast.error('Failed to submit mission');
+      console.error('Submit error:', error);
     }
+  };
+
+  const renderReadingContent = () => {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-3 mb-4">
+          <BookOpen className="w-6 h-6 text-game-cyan" />
+          <h2 className="text-2xl font-bold">Reading Material</h2>
+        </div>
+        
+        <div className="prose prose-invert max-w-none">
+          <div className="text-gray-300 leading-relaxed whitespace-pre-wrap text-lg">
+            {mission.content.readingMaterial}
+          </div>
+        </div>
+
+        <button
+          onClick={() => {
+            setReadingComplete(true);
+            setIsAttacking(true);
+            setTimeout(() => {
+              setMonsterHealth(0);
+              setIsAttacking(false);
+            }, 500);
+            setTimeout(() => {
+              setShowVictory(true);
+              handleMissionComplete(true);
+            }, 1500);
+          }}
+          className="w-full px-6 py-4 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all flex items-center justify-center gap-2"
+        >
+          <CheckCircle className="w-5 h-5" />
+          I've Read This - Continue
+        </button>
+      </div>
+    );
+  };
+
+  const handleAnswerQuestion = (answer) => {
+    const questions = mission.content.questions || [];
+    const currentQuestion = questions[currentQuestionIndex];
+    
+    setAnswers({
+      ...answers,
+      [currentQuestionIndex]: answer
+    });
+
+    if (answer === currentQuestion.correctAnswer) {
+      setCorrectAnswers(correctAnswers + 1);
+      setIsAttacking(true);
+      const newMonsterHealth = Math.max(0, monsterHealth - (100 / questions.length));
+      setMonsterHealth(newMonsterHealth);
+      
+      setTimeout(() => setIsAttacking(false), 600);
+      
+      // Check if this is the last question
+      if (currentQuestionIndex === questions.length - 1) {
+        // Last question - check if we won
+        const finalCorrect = correctAnswers + 1;
+        const successRate = (finalCorrect / questions.length) * 100;
+        
+        if (successRate >= 70) {
+          setTimeout(() => {
+            setMonsterHealth(0);
+            setShowVictory(true);
+            handleMissionComplete(true);
+          }, 1000);
+        } else {
+          setTimeout(() => {
+            setShowDefeat(true);
+            handleMissionComplete(false);
+          }, 1000);
+        }
+      } else {
+        // Not last question, continue
+        setTimeout(() => {
+          setCurrentQuestionIndex(currentQuestionIndex + 1);
+        }, 800);
+      }
+    } else {
+      const newPlayerHealth = Math.max(0, playerHealth - 20);
+      setPlayerHealth(newPlayerHealth);
+      toast.error('Wrong answer! You took damage!');
+      
+      if (newPlayerHealth === 0) {
+        setShowDefeat(true);
+        setTimeout(() => {
+          handleMissionComplete(false);
+        }, 2000);
+      } else {
+        // Still alive, continue to next question after showing error
+        if (currentQuestionIndex < questions.length - 1) {
+          setTimeout(() => {
+            setCurrentQuestionIndex(currentQuestionIndex + 1);
+          }, 1500);
+        } else {
+          // Last question and failed - show defeat
+          setTimeout(() => {
+            setShowDefeat(true);
+            handleMissionComplete(false);
+          }, 1500);
+        }
+      }
+    }
+  };
+
+  const renderMCQContent = () => {
+    const questions = mission.content.questions || [];
+    const currentQuestion = questions[currentQuestionIndex];
+
+    if (!currentQuestion) return null;
+
+    return (
+      <div className="space-y-6">
+        <div className="mb-4">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-4">
+              <span className="text-sm text-gray-400">
+                Question {currentQuestionIndex + 1} of {questions.length}
+              </span>
+              <span className="text-sm text-green-400 font-semibold">
+                Score: {correctAnswers}/{questions.length}
+              </span>
+            </div>
+            <div className="flex gap-1">
+              {questions.map((_, idx) => (
+                <div
+                  key={idx}
+                  className={`w-2 h-2 rounded-full ${
+                    idx === currentQuestionIndex
+                      ? 'bg-game-purple'
+                      : answers[idx]
+                      ? 'bg-green-500'
+                      : 'bg-gray-600'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="w-full bg-white/10 rounded-full h-2">
+            <div
+              className="bg-gradient-to-r from-game-purple to-game-pink h-2 rounded-full transition-all"
+              style={{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }}
+            />
+          </div>
+        </div>
+
+        <h2 className="text-2xl font-bold mb-6">{currentQuestion.question}</h2>
+        
+        <div className="space-y-3">
+          {currentQuestion.options.map((option, index) => (
+            <motion.button
+              key={index}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => handleAnswerQuestion(option)}
+              disabled={answers[currentQuestionIndex]}
+              className={`w-full p-4 rounded-lg text-left transition-all ${
+                answers[currentQuestionIndex] === option
+                  ? 'bg-gradient-to-r from-game-purple to-game-pink border-2 border-game-purple'
+                  : 'bg-white/5 border-2 border-white/10 hover:border-game-purple/50'
+              } disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              <div className="flex items-center gap-3">
+                <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
+                  answers[currentQuestionIndex] === option ? 'border-white bg-white' : 'border-gray-400'
+                }`}>
+                  {answers[currentQuestionIndex] === option && (
+                    <div className="w-3 h-3 rounded-full bg-game-purple"></div>
+                  )}
+                </div>
+                <span className="flex-1">{option}</span>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const handleAnswerMatching = (selectedOption) => {
+    const pairs = mission.content.pairs || [];
+    const currentPair = pairs[currentQuestionIndex];
+    
+    setAnswers({
+      ...answers,
+      [currentQuestionIndex]: selectedOption
+    });
+
+    if (selectedOption === currentPair.right) {
+      const newCorrect = correctAnswers + 1;
+      setCorrectAnswers(newCorrect);
+      setMatchedOptions([...matchedOptions, selectedOption]);
+      
+      setIsAttacking(true);
+      const newMonsterHealth = Math.max(0, monsterHealth - (100 / pairs.length));
+      setMonsterHealth(newMonsterHealth);
+      
+      setTimeout(() => setIsAttacking(false), 600);
+
+      if (currentQuestionIndex === pairs.length - 1) {
+         const successRate = (newCorrect / pairs.length) * 100;
+         if (successRate >= 70) {
+            setTimeout(() => {
+               setShowVictory(true);
+               handleMissionComplete(true);
+            }, 1000);
+         } else {
+            setTimeout(() => {
+               setShowDefeat(true);
+               handleMissionComplete(false);
+            }, 1000);
+         }
+      } else {
+         setTimeout(() => {
+            setCurrentQuestionIndex(currentQuestionIndex + 1);
+         }, 800);
+      }
+    } else {
+      const newPlayerHealth = Math.max(0, playerHealth - 20);
+      setPlayerHealth(newPlayerHealth);
+      toast.error('Wrong match! You took damage!');
+      
+      if (newPlayerHealth === 0) {
+        setShowDefeat(true);
+        setTimeout(() => {
+           handleMissionComplete(false);
+        }, 2000);
+      } else {
+         if (currentQuestionIndex === pairs.length - 1) {
+             const successRate = (correctAnswers / pairs.length) * 100;
+             if (successRate >= 70) {
+                setTimeout(() => {
+                   setShowVictory(true);
+                   handleMissionComplete(true);
+                }, 1000);
+             } else {
+                setTimeout(() => {
+                   setShowDefeat(true);
+                   handleMissionComplete(false);
+                }, 1000);
+             }
+         } else {
+            setTimeout(() => {
+               setCurrentQuestionIndex(currentQuestionIndex + 1);
+            }, 1500);
+         }
+      }
+    }
+  };
+
+  const renderMatchingContent = () => {
+    const pairs = mission.content.pairs || [];
+    const currentPair = pairs[currentQuestionIndex];
+    
+    if (!currentPair) return null;
+
+    // Filter out options that have already been correctly matched
+    const availableOptions = pairs
+      .map(p => p.right)
+      .filter(opt => !matchedOptions.includes(opt))
+      .sort(() => Math.random() - 0.5);
+    
+    return (
+      <div className="space-y-6">
+        <div className="mb-4">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-4">
+              <h2 className="text-2xl font-bold">Match the Pair</h2>
+              <span className="text-sm text-green-400 font-semibold">
+                Score: {correctAnswers}/{pairs.length}
+              </span>
+            </div>
+            <div className="flex gap-1">
+              {pairs.map((_, idx) => (
+                <div
+                  key={idx}
+                  className={`w-2 h-2 rounded-full ${
+                    idx === currentQuestionIndex
+                      ? 'bg-game-purple'
+                      : answers[idx]
+                      ? 'bg-green-500'
+                      : 'bg-gray-600'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="w-full bg-white/10 rounded-full h-2">
+            <div
+              className="bg-gradient-to-r from-game-purple to-game-pink h-2 rounded-full transition-all"
+              style={{ width: `${((currentQuestionIndex + 1) / pairs.length) * 100}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="bg-white/5 p-8 rounded-lg border-2 border-white/10 text-center">
+          <p className="text-gray-400 text-sm mb-4">Find the match for:</p>
+          <h3 className="text-3xl font-bold text-game-cyan mb-8">{currentPair.left}</h3>
+          
+          <div className="max-w-md mx-auto">
+            <select
+              value=""
+              onChange={(e) => handleAnswerMatching(e.target.value)}
+              disabled={answers[currentQuestionIndex]}
+              className="w-full p-4 bg-game-darker border-2 border-white/10 rounded-lg focus:outline-none focus:border-game-purple text-white transition-colors appearance-none cursor-pointer hover:border-game-purple/50 text-lg"
+            >
+              <option value="" className="bg-game-darker text-gray-400">Select matching description...</option>
+              {availableOptions.map((option, i) => (
+                <option key={i} value={option} className="bg-game-darker text-white py-2">
+                  {option}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const handleSubmitCoding = () => {
+    setSubmitting(true);
+    
+    // Simulate running tests
+    setTimeout(() => {
+      setIsAttacking(true);
+      setMonsterHealth(0);
+      setTimeout(() => {
+        setIsAttacking(false);
+        setShowVictory(true);
+        handleMissionComplete(true);
+      }, 1000);
+    }, 1500);
+  };
+
+  const renderCodingContent = () => {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-3 mb-4">
+          <Code className="w-6 h-6 text-game-cyan" />
+          <h2 className="text-2xl font-bold">Coding Challenge</h2>
+        </div>
+        
+        <div className="bg-white/5 p-4 rounded-lg border-l-4 border-game-cyan mb-6">
+          <h3 className="font-bold text-lg mb-2 text-white">Task:</h3>
+          <p className="text-gray-300">{mission.content.prompt}</p>
+        </div>
+
+        <div className="relative group">
+          <div className="absolute -inset-1 bg-gradient-to-r from-game-cyan to-game-purple rounded-xl opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
+          <div className="relative bg-[#1e1e1e] p-4 rounded-xl shadow-2xl border border-white/10">
+            <div className="flex items-center justify-between mb-2 border-b border-white/10 pb-2">
+              <span className="text-xs text-gray-500 font-mono">Component.jsx</span>
+              <div className="flex gap-1.5">
+                <div className="w-3 h-3 rounded-full bg-red-500/20"></div>
+                <div className="w-3 h-3 rounded-full bg-yellow-500/20"></div>
+                <div className="w-3 h-3 rounded-full bg-green-500/20"></div>
+              </div>
+            </div>
+            <textarea
+              value={answers[0] || mission.content.starterCode}
+              onChange={(e) => setAnswers({...answers, 0: e.target.value})}
+              className="w-full h-64 bg-black/50 focus:outline-none text-green-400 font-mono text-sm resize-none leading-relaxed p-4 rounded-lg"
+              spellCheck="false"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <h4 className="font-bold text-sm text-gray-400 uppercase tracking-wider">Test Cases:</h4>
+          <div className="space-y-2">
+            {mission.content.testCases?.map((test, idx) => (
+              <div key={idx} className="flex items-center gap-2 text-sm text-gray-400">
+                <div className={`w-4 h-4 rounded-full border-2 ${submitting ? 'bg-green-500 border-green-500' : 'border-gray-600'}`}></div>
+                {test}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <button
+          onClick={handleSubmitCoding}
+          disabled={submitting}
+          className="w-full px-8 py-4 bg-gradient-to-r from-game-cyan to-game-blue-600 rounded-lg font-bold hover:shadow-lg hover:shadow-game-cyan/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-4"
+        >
+          {submitting ? (
+            <>
+              <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
+              Running Tests...
+            </>
+          ) : (
+            <>
+              <Code className="w-5 h-5" />
+              Run Code & Submit
+            </>
+          )}
+        </button>
+      </div>
+    );
+  };
+
+  const handleSubmitWriting = () => {
+    setSubmitting(true);
+    
+    // Simulate submission and evaluation
+    setTimeout(() => {
+      setIsAttacking(true);
+      setMonsterHealth(0);
+      setTimeout(() => {
+        setIsAttacking(false);
+        setShowVictory(true);
+        handleMissionComplete(true);
+      }, 1000);
+    }, 1000);
+  };
+
+  const renderWritingContent = () => {
+    const answerText = answers[0] || '';
+    const wordCount = answerText.trim().split(/\s+/).filter(w => w.length > 0).length;
+    const minWords = mission.content.minWords || 50;
+    const progress = Math.min(100, (wordCount / minWords) * 100);
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-3 mb-4">
+          <PenTool className="w-6 h-6 text-game-cyan" />
+          <h2 className="text-2xl font-bold">Essay Challenge</h2>
+        </div>
+
+        <div className="bg-white/5 p-6 rounded-xl border border-white/10">
+          <h3 className="text-lg font-semibold mb-2 text-game-gold">Topic:</h3>
+          <p className="text-gray-300 leading-relaxed">{mission.content.prompt}</p>
+        </div>
+
+        <div className="relative">
+          <textarea
+            value={answerText}
+            onChange={(e) => setAnswers({...answers, 0: e.target.value})}
+            className="w-full h-64 bg-black p-6 rounded-xl border border-white/10 focus:border-game-purple focus:outline-none text-gray-200 leading-relaxed resize-none transition-colors placeholder-gray-600"
+            placeholder="Type your explanation here..."
+            spellCheck="false"
+            style={{ backgroundColor: '#000000' }}
+          />
+          <div className="absolute bottom-4 right-4 text-sm text-gray-400 bg-black/80 px-3 py-1 rounded-lg border border-white/5">
+            {wordCount} / {minWords} words
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex justify-between text-sm">
+            <span className={wordCount >= minWords ? "text-green-400" : "text-gray-400"}>
+              Minimum Requirement
+            </span>
+            <span className={wordCount >= minWords ? "text-green-400 font-bold" : "text-gray-400"}>
+              {Math.round(progress)}%
+            </span>
+          </div>
+          <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
+            <div 
+              className={`h-full transition-all duration-500 ${wordCount >= minWords ? "bg-green-500" : "bg-game-purple"}`}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        <button
+          onClick={handleSubmitWriting}
+          disabled={submitting || wordCount < minWords}
+          className="w-full px-6 py-4 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          {submitting ? (
+            <>
+              <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
+              Submitting...
+            </>
+          ) : (
+            <>
+              <PenTool className="w-5 h-5" />
+              Submit Essay
+            </>
+          )}
+        </button>
+      </div>
+    );
   };
 
   const renderMissionContent = () => {
     if (!mission) return null;
 
-    switch (mission.type) {
-      case 'mcq':
-        return (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold mb-6">{mission.content.question}</h2>
-            <div className="space-y-3">
-              {mission.content.options.map((option, index) => (
-                <button
-                  key={index}
-                  onClick={() => setAnswer(option)}
-                  className={`w-full p-4 rounded-lg text-left transition-all ${
-                    answer === option
-                      ? 'bg-gradient-to-r from-game-purple to-game-pink border-2 border-game-purple'
-                      : 'bg-white/5 border-2 border-white/10 hover:border-game-purple/50'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                      answer === option ? 'border-white bg-white' : 'border-gray-400'
-                    }`}>
-                      {answer === option && <div className="w-3 h-3 rounded-full bg-game-purple"></div>}
-                    </div>
-                    <span>{option}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-
-      case 'writing':
-        return (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold mb-4">{mission.content.prompt}</h2>
-            <p className="text-gray-400 text-sm mb-4">
-              Minimum words: {mission.content.minWords || 50}
-            </p>
-            <textarea
-              value={answer || ''}
-              onChange={(e) => setAnswer(e.target.value)}
-              className="w-full h-64 p-4 bg-white/5 border-2 border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white resize-none"
-              placeholder="Write your answer here..."
-            />
-            <p className="text-sm text-gray-400">
-              Word count: {answer ? answer.trim().split(/\s+/).length : 0}
-            </p>
-          </div>
-        );
-
-      case 'matching':
-        const pairs = mission.content.pairs || [];
-        const [matchingAnswer, setMatchingAnswer] = useState(answer || {});
-        
-        return (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-bold mb-6">Match the pairs</h2>
-            <div className="space-y-4">
-              {pairs.map((pair, index) => (
-                <div key={index} className="game-card p-4 rounded-lg">
-                  <div className="flex items-center gap-4">
-                    <div className="flex-1 font-semibold">{pair.left}</div>
-                    <div className="text-gray-400">→</div>
-                    <select
-                      value={matchingAnswer[pair.left] || ''}
-                      onChange={(e) => {
-                        const newAnswer = { ...matchingAnswer, [pair.left]: e.target.value };
-                        setMatchingAnswer(newAnswer);
-                        setAnswer(newAnswer);
-                      }}
-                      className="flex-1 p-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple text-white"
-                    >
-                      <option value="">Select match...</option>
-                      {pairs.map((p, i) => (
-                        <option key={i} value={p.right}>{p.right}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
-
-      default:
-        return <p>Unknown mission type</p>;
+    if (mission.type === 'reading') {
+      return readingComplete ? (
+        <div className="text-center py-12">
+          <CheckCircle className="w-16 h-16 text-green-400 mx-auto mb-4" />
+          <h3 className="text-2xl font-bold text-green-400 mb-2">Reading Complete!</h3>
+          <p className="text-gray-400">Returning to missions...</p>
+        </div>
+      ) : renderReadingContent();
     }
+
+    if (mission.type === 'mcq') {
+      return renderMCQContent();
+    }
+
+    if (mission.type === 'matching') {
+      return renderMatchingContent();
+    }
+
+    if (mission.type === 'coding') {
+      return renderCodingContent();
+    }
+
+    if (mission.type === 'writing') {
+      return renderWritingContent();
+    }
+
+    return (
+      <div className="text-center py-12">
+        <p className="text-gray-400">Mission type: {mission.type}</p>
+        <p className="text-sm text-gray-500 mt-2">Full implementation coming soon...</p>
+      </div>
+    );
   };
 
   if (loading) {
@@ -180,137 +635,70 @@ const MissionPlay = () => {
   }
 
   return (
-    <div className="min-h-screen bg-game-darker relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-game-dark/50 to-transparent"></div>
-      
-      <div className="relative z-10 p-6 lg:p-8 max-w-6xl mx-auto">
+    <div className="min-h-screen bg-game-darker pb-20">
+      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => navigate(`/dashboard/missions/${mission?.skillId}`)}
           className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
-          Back
+          Back to Missions
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
+        <div className="space-y-6">
+          {/* Sticky Container for Title and Battle Arena */}
+          <div className="sticky top-6 z-40 space-y-6 bg-game-darker/95 backdrop-blur-sm py-2 -my-2">
+            {/* Mission Title - Above Battle Arena */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="game-card p-8 rounded-xl"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="game-card p-4 rounded-xl shadow-lg"
             >
-              <div className="mb-6">
-                <h1 className="text-3xl font-bold mb-2">{mission?.title}</h1>
-                <p className="text-gray-400">{mission?.description}</p>
-              </div>
-
-              {renderMissionContent()}
-
-              <div className="mt-8 flex gap-4">
-                <button
-                  onClick={handleSubmit}
-                  disabled={submitting || !answer}
-                  className="px-8 py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {submitting ? 'Submitting...' : 'Submit Answer'}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-
-          <div className="lg:col-span-1">
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="game-card p-6 rounded-xl sticky top-6"
-            >
-              {mission?.monster && (
-                <div className="text-center mb-6">
-                  <motion.div
-                    animate={{ 
-                      y: [0, -10, 0],
-                      rotate: monsterHealth === 0 ? 180 : 0
-                    }}
-                    transition={{ 
-                      y: { repeat: Infinity, duration: 2 },
-                      rotate: { duration: 0.5 }
-                    }}
-                    className="text-6xl mb-4"
-                  >
-                    {mission.monster.image}
-                  </motion.div>
-                  <h3 className="text-xl font-bold text-red-400 mb-2">{mission.monster.name}</h3>
-                  <div className="flex items-center gap-2 justify-center text-sm text-gray-400 mb-4">
-                    <Skull className="w-4 h-4" />
-                    <span>{mission.monster.type}</span>
-                  </div>
-                  
-                  <div className="mb-2">
-                    <div className="flex justify-between text-sm mb-1">
-                      <span className="text-red-400">Monster HP</span>
-                      <span className="text-red-400">{monsterHealth}%</span>
-                    </div>
-                    <div className="w-full bg-white/10 rounded-full h-3">
-                      <motion.div
-                        initial={{ width: '100%' }}
-                        animate={{ width: `${monsterHealth}%` }}
-                        className="bg-gradient-to-r from-red-500 to-red-700 h-3 rounded-full transition-all"
-                      ></motion.div>
-                    </div>
-                  </div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-2xl font-bold">{mission?.title}</h1>
+                  <p className="text-gray-400 text-sm">{mission?.description}</p>
                 </div>
-              )}
-
-              <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
-                  <div className="flex items-center gap-2">
-                    <Heart className="w-5 h-5 text-red-400" />
-                    <span>Your HP</span>
-                  </div>
-                  <span className="font-bold">{user?.darah}/{user?.maxDarah}</span>
-                </div>
-
-                <div className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2 px-4 py-2 bg-game-gold/20 rounded-lg">
                     <Zap className="w-5 h-5 text-game-gold" />
-                    <span>Reward</span>
+                    <span className="font-bold text-game-gold">+{mission?.xpReward} XP</span>
                   </div>
-                  <span className="font-bold text-game-gold">+{mission?.xpReward} XP</span>
+                  <div className="px-4 py-2 bg-purple-500/20 rounded-lg">
+                    <span className="font-bold text-purple-400 uppercase">{mission?.type}</span>
+                  </div>
                 </div>
               </div>
             </motion.div>
+
+            {/* Battle Arena */}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="shadow-lg rounded-xl overflow-hidden"
+            >
+              <BattleArena
+                monster={mission?.monster}
+                playerHealth={playerHealth}
+                monsterHealth={monsterHealth}
+                isAttacking={isAttacking}
+                showVictory={showVictory}
+                showDefeat={showDefeat}
+              />
+            </motion.div>
           </div>
+
+          {/* Scrollable Content */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="game-card p-8 rounded-xl relative z-30"
+          >
+            {renderMissionContent()}
+          </motion.div>
         </div>
       </div>
-
-      <AnimatePresence>
-        {showVictory && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/80 flex items-center justify-center z-50"
-          >
-            <motion.div
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="text-center"
-            >
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1 }}
-              >
-                <CheckCircle className="w-32 h-32 text-green-400 mx-auto mb-6" />
-              </motion.div>
-              <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">
-                Victory!
-              </h2>
-              <p className="text-2xl text-gray-300 mb-2">Monster Defeated!</p>
-              <p className="text-xl text-game-gold">+{result?.xpEarned} XP</p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };
