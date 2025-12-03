@@ -2,6 +2,57 @@ import Skill from '../models/Skill.js';
 import User from '../models/User.js';
 import Mission from '../models/Mission.js';
 import UserMission from '../models/UserMission.js';
+import Achievement from '../models/Achievement.js';
+
+// Helper function to check and award achievements
+const checkAndAwardAchievements = async (user) => {
+  const allAchievements = await Achievement.find();
+  const newAchievements = [];
+
+  for (const achievement of allAchievements) {
+    if (user.achievements.some(a => a.toString() === achievement._id.toString())) {
+      continue;
+    }
+
+    let shouldAward = false;
+
+    switch (achievement.type) {
+      case 'mission_count':
+        shouldAward = user.completedMissionsCount >= achievement.requirement;
+        break;
+      case 'skill_completion':
+        shouldAward = user.completedSkills.length >= achievement.requirement;
+        break;
+      case 'xp_milestone':
+        shouldAward = user.totalXP >= achievement.requirement;
+        break;
+      case 'streak':
+        shouldAward = user.streak >= achievement.requirement;
+        break;
+      case 'level':
+        shouldAward = user.level >= achievement.requirement;
+        break;
+      case 'perfect_score':
+        shouldAward = user.perfectMissionsCount >= achievement.requirement;
+        break;
+      case 'special':
+        shouldAward = user.activeSkills.length >= achievement.requirement;
+        break;
+    }
+
+    if (shouldAward) {
+      user.achievements.push(achievement._id);
+      user.addXP(achievement.xpReward);
+      newAchievements.push(achievement);
+    }
+  }
+
+  if (newAchievements.length > 0) {
+    await user.save();
+  }
+
+  return newAchievements;
+};
 
 export const getAllSkills = async (req, res) => {
   try {
@@ -125,6 +176,9 @@ export const takeSkill = async (req, res) => {
     user.activeSkills.push(skill._id);
     await user.save();
 
+    // Check for "Skill Starter" achievement
+    const newAchievements = await checkAndAwardAchievements(user);
+
     const missions = await Mission.find({ skillId: skill._id }).sort('order');
     
     for (let i = 0; i < missions.length; i++) {
@@ -144,7 +198,8 @@ export const takeSkill = async (req, res) => {
 
     res.json({
       message: 'Skill activated successfully',
-      skill
+      skill,
+      newAchievements: newAchievements.length > 0 ? newAchievements : undefined
     });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });

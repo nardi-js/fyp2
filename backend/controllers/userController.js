@@ -1,11 +1,57 @@
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import Achievement from '../models/Achievement.js';
 
 export const getProfile = async (req, res) => {
   try {
     const user = await User.findById(req.userId)
       .populate('activeSkills')
-      .populate('completedSkills.skillId');
+      .populate('completedSkills.skillId')
+      .populate('achievements');
+
+    // Get all achievements to show progress
+    const allAchievements = await Achievement.find().sort({ requirement: 1 });
+
+    // Check which achievements are earned
+    const achievementsWithProgress = allAchievements.map(achievement => {
+      let currentValue = 0;
+      let isEarned = user.achievements.some(a => a._id.toString() === achievement._id.toString());
+
+      // Calculate current progress based on achievement type
+      switch (achievement.type) {
+        case 'mission_count':
+          currentValue = user.completedMissionsCount || 0;
+          break;
+        case 'skill_completion':
+          currentValue = user.completedSkills?.length || 0;
+          break;
+        case 'xp_milestone':
+          currentValue = user.totalXP || 0;
+          break;
+        case 'streak':
+          currentValue = user.streak || 0;
+          break;
+        case 'level':
+          currentValue = user.level || 1;
+          break;
+        case 'perfect_score':
+          currentValue = user.perfectMissionsCount || 0;
+          break;
+        case 'special':
+          // For special achievements like "Skill Starter"
+          currentValue = user.activeSkills?.length || 0;
+          break;
+        default:
+          currentValue = 0;
+      }
+
+      return {
+        ...achievement.toObject(),
+        isEarned,
+        currentValue,
+        progress: Math.min(100, (currentValue / achievement.requirement) * 100)
+      };
+    });
 
     res.json({
       user: {
@@ -19,7 +65,10 @@ export const getProfile = async (req, res) => {
         maxDarah: user.maxDarah,
         streak: user.streak,
         interests: user.interests,
-        achievements: [],
+        achievements: user.achievements || [],
+        allAchievements: achievementsWithProgress,
+        completedMissionsCount: user.completedMissionsCount || 0,
+        perfectMissionsCount: user.perfectMissionsCount || 0,
         activeSkills: user.activeSkills || [],
         completedSkills: user.completedSkills || [],
         profileImage: user.profileImage,
@@ -80,7 +129,8 @@ export const updateInterests = async (req, res) => {
 export const getDashboard = async (req, res) => {
   try {
     const user = await User.findById(req.userId)
-      .populate('activeSkills');
+      .populate('activeSkills')
+      .populate('achievements');
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
@@ -89,8 +139,8 @@ export const getDashboard = async (req, res) => {
     const xpForNextLevel = user.level * 100;
     const xpProgress = (user.xp / xpForNextLevel) * 100;
 
-    // Handle achievements safely - don't populate if empty
-    const recentAchievements = [];
+    // Get recent achievements (last 5)
+    const recentAchievements = user.achievements.slice(-5).reverse();
 
     res.json({
       level: user.level,

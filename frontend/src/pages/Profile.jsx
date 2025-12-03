@@ -4,22 +4,6 @@ import { Trophy, Zap, Heart, Shield, Sword, Crown, Award, Star, Target, Flame, M
 import api from '../lib/api';
 import toast from 'react-hot-toast';
 
-// Badge definitions - Duolingo style
-const allBadges = [
-  { id: 'first_mission', name: 'First Steps', icon: '🎯', description: 'Complete your first mission', color: 'from-green-500 to-emerald-600', requirement: { type: 'missions', count: 1 } },
-  { id: 'mission_master', name: 'Mission Master', icon: '⚔️', description: 'Complete 10 missions', color: 'from-blue-500 to-cyan-600', requirement: { type: 'missions', count: 10 } },
-  { id: 'skill_starter', name: 'Skill Starter', icon: '📚', description: 'Start your first skill', color: 'from-purple-500 to-pink-600', requirement: { type: 'skills', count: 1 } },
-  { id: 'skill_master', name: 'Skill Master', icon: '🏆', description: 'Complete a skill', color: 'from-yellow-500 to-orange-600', requirement: { type: 'completed_skills', count: 1 } },
-  { id: 'xp_hunter', name: 'XP Hunter', icon: '⭐', description: 'Earn 500 XP', color: 'from-amber-500 to-yellow-600', requirement: { type: 'xp', count: 500 } },
-  { id: 'xp_legend', name: 'XP Legend', icon: '💫', description: 'Earn 2000 XP', color: 'from-orange-500 to-red-600', requirement: { type: 'xp', count: 2000 } },
-  { id: 'streak_starter', name: 'On Fire', icon: '🔥', description: '3 day streak', color: 'from-red-500 to-orange-600', requirement: { type: 'streak', count: 3 } },
-  { id: 'streak_master', name: 'Unstoppable', icon: '💪', description: '7 day streak', color: 'from-pink-500 to-rose-600', requirement: { type: 'streak', count: 7 } },
-  { id: 'level_5', name: 'Rising Hero', icon: '🌟', description: 'Reach level 5', color: 'from-indigo-500 to-purple-600', requirement: { type: 'level', count: 5 } },
-  { id: 'level_10', name: 'Champion', icon: '👑', description: 'Reach level 10', color: 'from-yellow-400 to-amber-600', requirement: { type: 'level', count: 10 } },
-  { id: 'monster_slayer', name: 'Monster Slayer', icon: '🐉', description: 'Defeat 5 monsters', color: 'from-emerald-500 to-teal-600', requirement: { type: 'monsters', count: 5 } },
-  { id: 'perfectionist', name: 'Perfectionist', icon: '💎', description: 'Get 100% on a mission', color: 'from-cyan-400 to-blue-600', requirement: { type: 'perfect', count: 1 } },
-];
-
 const Profile = () => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -27,33 +11,6 @@ const Profile = () => {
   useEffect(() => {
     fetchProfile();
   }, []);
-
-  // Check if a badge is earned based on profile stats
-  const isBadgeEarned = (badge) => {
-    if (!profile) return false;
-    
-    const { type, count } = badge.requirement;
-    switch (type) {
-      case 'missions':
-        return (profile.completedMissions || 0) >= count;
-      case 'skills':
-        return (profile.activeSkills?.length || 0) >= count;
-      case 'completed_skills':
-        return (profile.completedSkills?.length || 0) >= count;
-      case 'xp':
-        return (profile.totalXP || 0) >= count;
-      case 'streak':
-        return (profile.streak || 0) >= count;
-      case 'level':
-        return (profile.level || 1) >= count;
-      case 'monsters':
-        return (profile.monstersDefeated || 0) >= count;
-      case 'perfect':
-        return (profile.perfectMissions || 0) >= count;
-      default:
-        return false;
-    }
-  };
 
   const fetchProfile = async () => {
     try {
@@ -192,57 +149,88 @@ const Profile = () => {
               </div>
             </div>
 
-            {/* Badges Section - Duolingo Style */}
+            {/* Achievements Section - Combined Badge & Achievement System */}
             <div className="mt-6 pt-6 border-t border-white/10">
               <div className="flex items-center gap-2 mb-4">
-                <Medal className="w-5 h-5 text-game-gold" />
-                <h4 className="text-lg font-bold">Badges</h4>
+                <Trophy className="w-5 h-5 text-game-gold" />
+                <h4 className="text-lg font-bold">Achievements</h4>
                 <span className="text-sm text-gray-400">
-                  ({allBadges.filter(b => isBadgeEarned(b)).length}/{allBadges.length})
+                  ({profile?.allAchievements?.filter(a => a.isEarned).length || 0}/{profile?.allAchievements?.length || 0})
                 </span>
               </div>
               
               <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
-                {allBadges.map((badge) => {
-                  const earned = isBadgeEarned(badge);
-                  return (
-                    <motion.div
-                      key={badge.id}
-                      whileHover={{ scale: 1.1 }}
-                      className="relative group"
+                {profile?.allAchievements?.map((achievement) => (
+                  <motion.div
+                    key={achievement._id}
+                    whileHover={{ scale: 1.1 }}
+                    className="relative group"
+                  >
+                    <div
+                      className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl transition-all ${
+                        achievement.isEarned
+                          ? `bg-gradient-to-br ${achievement.color} shadow-lg`
+                          : 'bg-white/5 grayscale opacity-40'
+                      }`}
                     >
-                      <div
-                        className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl transition-all ${
-                          earned
-                            ? `bg-gradient-to-br ${badge.color} shadow-lg`
-                            : 'bg-white/5 grayscale opacity-40'
-                        }`}
-                      >
-                        {badge.icon}
-                      </div>
-                      
-                      {/* Tooltip */}
-                      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-game-dark border border-white/20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 whitespace-nowrap">
-                        <p className="text-sm font-semibold text-white">{badge.name}</p>
-                        <p className="text-xs text-gray-400">{badge.description}</p>
-                        {!earned && (
+                      {achievement.icon}
+                    </div>
+                    
+                    {/* Tooltip */}
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-game-dark border border-white/20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 whitespace-nowrap">
+                      <p className="text-sm font-semibold text-white">{achievement.title}</p>
+                      <p className="text-xs text-gray-400">{achievement.description}</p>
+                      {!achievement.isEarned && (
+                        <>
                           <p className="text-xs text-game-pink mt-1">🔒 Locked</p>
-                        )}
-                      </div>
-
-                      {/* Earned indicator */}
-                      {earned && (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center"
-                        >
-                          <span className="text-xs">✓</span>
-                        </motion.div>
+                          <div className="flex items-center gap-1 mt-1">
+                            <div className="w-20 bg-white/10 rounded-full h-1.5">
+                              <div 
+                                className="bg-game-purple h-1.5 rounded-full transition-all"
+                                style={{ width: `${achievement.progress}%` }}
+                              />
+                            </div>
+                            <span className="text-xs text-gray-400">
+                              {achievement.currentValue}/{achievement.requirement}
+                            </span>
+                          </div>
+                        </>
                       )}
-                    </motion.div>
-                  );
-                })}
+                      {achievement.isEarned && (
+                        <p className="text-xs text-green-400 mt-1">+{achievement.xpReward} XP</p>
+                      )}
+                    </div>
+
+                    {/* Earned indicator */}
+                    {achievement.isEarned && (
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center"
+                      >
+                        <span className="text-xs">✓</span>
+                      </motion.div>
+                    )}
+
+                    {/* Category badge */}
+                    {achievement.isEarned && (
+                      <div className="absolute -bottom-1 -right-1">
+                        <div className={`w-4 h-4 rounded-full flex items-center justify-center text-xs ${
+                          achievement.category === 'diamond' ? 'bg-cyan-400' :
+                          achievement.category === 'platinum' ? 'bg-purple-400' :
+                          achievement.category === 'gold' ? 'bg-yellow-400' :
+                          achievement.category === 'silver' ? 'bg-gray-300' :
+                          'bg-orange-600'
+                        }`}>
+                          {achievement.category === 'diamond' ? '💎' :
+                           achievement.category === 'platinum' ? '⭐' :
+                           achievement.category === 'gold' ? '🥇' :
+                           achievement.category === 'silver' ? '🥈' : '🥉'}
+                        </div>
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
               </div>
             </div>
           </div>

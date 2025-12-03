@@ -61,6 +61,14 @@ const userSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Achievement'
   }],
+  completedMissionsCount: {
+    type: Number,
+    default: 0
+  },
+  perfectMissionsCount: {
+    type: Number,
+    default: 0
+  },
   activeSkills: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Skill'

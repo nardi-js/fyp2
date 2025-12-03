@@ -2,6 +2,59 @@ import Mission from '../models/Mission.js';
 import UserMission from '../models/UserMission.js';
 import User from '../models/User.js';
 import Skill from '../models/Skill.js';
+import Achievement from '../models/Achievement.js';
+
+// Helper function to check and award achievements
+const checkAndAwardAchievements = async (user) => {
+  const allAchievements = await Achievement.find();
+  const newAchievements = [];
+
+  for (const achievement of allAchievements) {
+    // Skip if user already has this achievement
+    if (user.achievements.some(a => a.toString() === achievement._id.toString())) {
+      continue;
+    }
+
+    let shouldAward = false;
+
+    switch (achievement.type) {
+      case 'mission_count':
+        shouldAward = user.completedMissionsCount >= achievement.requirement;
+        break;
+      case 'skill_completion':
+        shouldAward = user.completedSkills.length >= achievement.requirement;
+        break;
+      case 'xp_milestone':
+        shouldAward = user.totalXP >= achievement.requirement;
+        break;
+      case 'streak':
+        shouldAward = user.streak >= achievement.requirement;
+        break;
+      case 'level':
+        shouldAward = user.level >= achievement.requirement;
+        break;
+      case 'perfect_score':
+        shouldAward = user.perfectMissionsCount >= achievement.requirement;
+        break;
+      case 'special':
+        // For special achievements like "Skill Starter"
+        shouldAward = user.activeSkills.length >= achievement.requirement;
+        break;
+    }
+
+    if (shouldAward) {
+      user.achievements.push(achievement._id);
+      user.addXP(achievement.xpReward);
+      newAchievements.push(achievement);
+    }
+  }
+
+  if (newAchievements.length > 0) {
+    await user.save();
+  }
+
+  return newAchievements;
+};
 
 export const getMissionsBySkill = async (req, res) => {
   try {
@@ -158,7 +211,19 @@ export const submitMission = async (req, res) => {
 
       const user = await User.findById(req.userId);
       user.addXP(mission.xpReward);
+      
+      // Track mission completion
+      user.completedMissionsCount = (user.completedMissionsCount || 0) + 1;
+      
+      // Track perfect scores
+      if (score === 100) {
+        user.perfectMissionsCount = (user.perfectMissionsCount || 0) + 1;
+      }
+      
       await user.save();
+
+      // Check and award achievements
+      const newAchievements = await checkAndAwardAchievements(user);
 
       const allMissions = await Mission.find({ skillId: mission.skillId }).sort('order');
       const currentIndex = allMissions.findIndex(m => m._id.toString() === mission._id.toString());
@@ -187,6 +252,9 @@ export const submitMission = async (req, res) => {
           user.activeSkills = user.activeSkills.filter(s => s.toString() !== skill._id.toString());
           user.addXP(skill.xpReward);
           await user.save();
+          
+          // Check achievements again after skill completion
+          await checkAndAwardAchievements(user);
         }
       }
 
@@ -197,7 +265,8 @@ export const submitMission = async (req, res) => {
         message: 'Mission completed!',
         xpEarned: mission.xpReward,
         score,
-        userMission
+        userMission,
+        newAchievements: newAchievements.length > 0 ? newAchievements : undefined
       });
     } else {
       userMission.status = 'failed';

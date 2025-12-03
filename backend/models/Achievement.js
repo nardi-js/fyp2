@@ -15,7 +15,7 @@ const achievementSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['skill_completion', 'streak', 'xp_milestone', 'mission_count', 'special'],
+    enum: ['skill_completion', 'streak', 'xp_milestone', 'mission_count', 'level', 'perfect_score', 'special'],
     required: true
   },
   requirement: {
@@ -25,6 +25,15 @@ const achievementSchema = new mongoose.Schema({
   xpReward: {
     type: Number,
     default: 0
+  },
+  color: {
+    type: String,
+    default: 'from-purple-500 to-pink-600'
+  },
+  category: {
+    type: String,
+    enum: ['bronze', 'silver', 'gold', 'platinum', 'diamond'],
+    default: 'bronze'
   }
 }, {
   timestamps: true

@@ -37,7 +37,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Skill Quest API is running' });
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => {
   logger.success(`Server running on port ${PORT}`);
 });
