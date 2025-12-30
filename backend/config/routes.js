@@ -1,9 +1,14 @@
-import authRoutes from '../routes/auth.js';
-import userRoutes from '../routes/user.js';
-import skillRoutes from '../routes/skill.js';
-import missionRoutes from '../routes/mission.js';
-import jobRoutes from '../routes/job.js';
-import adminRoutes from '../routes/admin.js';
+// Module 1: User & Personalization
+import authRoutes from '../modules/user-personalization/routes/auth.js';
+import userRoutes from '../modules/user-personalization/routes/user.js';
+import adminRoutes from '../modules/user-personalization/routes/admin.js';
+
+// Module 2: Skill & Mission
+import skillRoutes from '../modules/skill-mission/routes/skill.js';
+import missionRoutes from '../modules/skill-mission/routes/mission.js';
+
+// Module 3: Job Recommendation
+import jobRoutes from '../modules/job-recommendation/routes/job.js';
 
 /**
  * Routes Configuration

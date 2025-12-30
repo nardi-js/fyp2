@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import Skill from './models/Skill.js';
-import Mission from './models/Mission.js';
-import Achievement from './models/Achievement.js';
+import Skill from './modules/skill-mission/models/Skill.js';
+import Mission from './modules/skill-mission/models/Mission.js';
+import Achievement from './modules/user-personalization/models/Achievement.js';
 import logger from './utils/logger.js';
 
 dotenv.config();

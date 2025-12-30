@@ -1,4 +1,4 @@
-import Achievement from '../models/Achievement.js';
+import Achievement from '../modules/user-personalization/models/Achievement.js';
 
 /**
  * Achievement Helper

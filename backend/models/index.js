@@ -1,20 +1,10 @@
 /**
- * Model Registration
- * Import all models to register schemas with Mongoose
+ * Models Index
+ * Central export point for all database models
  */
 
-import './User.js';
-import './Skill.js';
-import './Mission.js';
-import './UserMission.js';
-import './Achievement.js';
-import './Admin.js';
+// Module 1: User & Personalization Models
+export { User, Admin, Achievement } from '../modules/user-personalization/models/index.js';
 
-export default {
-  User: './User.js',
-  Skill: './Skill.js',
-  Mission: './Mission.js',
-  UserMission: './UserMission.js',
-  Achievement: './Achievement.js',
-  Admin: './Admin.js',
-};
+// Module 2: Skill & Mission Models
+export { Skill, Mission, UserMission } from '../modules/skill-mission/models/index.js';

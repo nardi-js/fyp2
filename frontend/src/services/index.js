@@ -10,9 +10,14 @@
  * const skills = await skillService.getAllSkills();
  */
 
-export { authService } from './authService';
-export { userService } from './userService';
-export { skillService } from './skillService';
-export { missionService } from './missionService';
-export { jobService } from './jobService';
-export { dashboardService } from './dashboardService';
+// Module 1: User & Personalization
+export { authService } from './user-personalization/authService';
+export { userService } from './user-personalization/userService';
+export { dashboardService } from './user-personalization/dashboardService';
+
+// Module 2: Skill & Mission
+export { skillService } from './skill-mission/skillService';
+export { missionService } from './skill-mission/missionService';
+
+// Module 3: Job Recommendation
+export { jobService } from './job-recommendation/jobService';
