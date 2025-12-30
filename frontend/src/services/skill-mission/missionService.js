@@ -9,37 +9,37 @@ export const missionService = {
   // Get missions by skill ID
   getMissionsBySkillId: async (skillId) => {
     const response = await api.get(`/missions/skill/${skillId}`);
-    return response.data;
+    return response.data.data;
   },
 
   // Get all missions
   getAllMissions: async () => {
     const response = await api.get('/missions');
-    return response.data;
+    return response.data.data;
   },
 
   // Get mission by ID
   getMissionById: async (missionId) => {
     const response = await api.get(`/missions/${missionId}`);
-    return response.data;
+    return response.data.data;
   },
 
   // Get mission questions
   getMissionQuestions: async (missionId) => {
     const response = await api.get(`/missions/${missionId}/questions`);
-    return response.data;
+    return response.data.data;
   },
 
   // Start mission
   startMission: async (missionId) => {
     const response = await api.post(`/missions/${missionId}/start`);
-    return response.data;
+    return response.data.data;
   },
 
   // Submit mission answer/completion
   submitMission: async (missionId, payload) => {
     const response = await api.post(`/missions/${missionId}/submit`, payload);
-    return response.data;
+    return response.data.data;
   },
 
   // Submit mission answer
@@ -48,7 +48,7 @@ export const missionService = {
       questionId,
       answer,
     });
-    return response.data;
+    return response.data.data;
   },
 
   // Complete mission
@@ -57,18 +57,18 @@ export const missionService = {
       score,
       answers,
     });
-    return response.data;
+    return response.data.data;
   },
 
   // Get user's mission progress
   getUserMissionProgress: async (missionId) => {
     const response = await api.get(`/missions/${missionId}/progress`);
-    return response.data;
+    return response.data.data;
   },
 
   // Get user's completed missions
   getCompletedMissions: async () => {
     const response = await api.get('/missions/completed');
-    return response.data;
+    return response.data.data;
   },
 };

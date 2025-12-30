@@ -10,6 +10,9 @@ import missionRoutes from '../modules/skill-mission/routes/mission.js';
 // Module 3: Job Recommendation
 import jobRoutes from '../modules/job-recommendation/routes/job.js';
 
+// Configuration
+import { config } from './environment.js';
+
 /**
  * Routes Configuration
  * Setup all application routes
@@ -43,12 +46,28 @@ export const setupRoutes = (app) => {
 
   // Error handler
   app.use((err, req, res, next) => {
-    console.error('Error:', err);
+    // Log error details in development
+    if (config.nodeEnv === 'development') {
+      console.error('❌ Error occurred:');
+      console.error('Message:', err.message);
+      console.error('Status:', err.statusCode || 500);
+      console.error('Stack:', err.stack);
+    } else {
+      // Log minimal info in production
+      console.error(`❌ Error: ${err.message}`);
+    }
     
-    res.status(err.status || 500).json({
+    // Determine status code
+    const statusCode = err.statusCode || err.status || 500;
+    
+    // Send error response
+    res.status(statusCode).json({
       success: false,
       message: err.message || 'Internal server error',
-      ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
+      ...(config.nodeEnv === 'development' && { 
+        stack: err.stack,
+        details: err.details 
+      }),
     });
   });
 };

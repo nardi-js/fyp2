@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Flame, Zap, Heart, TrendingUp, Target } from 'lucide-react';
+import { Trophy, Flame, Zap, Heart, TrendingUp, Target, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuthStore } from '../../store/user-personalization/authStore';
 import { dashboardService } from '../../services';
 import { cacheManager } from '../../lib/cache';
@@ -12,6 +12,8 @@ const Dashboard = () => {
   const user = useAuthStore((state) => state.user);
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [skillsPage, setSkillsPage] = useState(0);
+  const [achievementsPage, setAchievementsPage] = useState(0);
 
   useEffect(() => {
     fetchDashboard();
@@ -38,6 +40,47 @@ const Dashboard = () => {
     } catch (error) {
       toast.error('Failed to load dashboard');
       setLoading(false);
+    }
+  };
+
+  // Pagination for active skills
+  const ITEMS_PER_PAGE = 3;
+  const activeSkills = dashboard?.activeSkills || [];
+  const totalSkillsPages = Math.max(1, Math.ceil(activeSkills.length / ITEMS_PER_PAGE));
+  const paginatedSkills = activeSkills.slice(
+    skillsPage * ITEMS_PER_PAGE,
+    (skillsPage + 1) * ITEMS_PER_PAGE
+  );
+
+  // Pagination for achievements
+  const achievements = dashboard?.recentAchievements || [];
+  const totalAchievementsPages = Math.max(1, Math.ceil(achievements.length / ITEMS_PER_PAGE));
+  const paginatedAchievements = achievements.slice(
+    achievementsPage * ITEMS_PER_PAGE,
+    (achievementsPage + 1) * ITEMS_PER_PAGE
+  );
+
+  const handleSkillsNext = () => {
+    if (skillsPage < totalSkillsPages - 1) {
+      setSkillsPage(skillsPage + 1);
+    }
+  };
+
+  const handleSkillsPrev = () => {
+    if (skillsPage > 0) {
+      setSkillsPage(skillsPage - 1);
+    }
+  };
+
+  const handleAchievementsNext = () => {
+    if (achievementsPage < totalAchievementsPages - 1) {
+      setAchievementsPage(achievementsPage + 1);
+    }
+  };
+
+  const handleAchievementsPrev = () => {
+    if (achievementsPage > 0) {
+      setAchievementsPage(achievementsPage - 1);
     }
   };
 
@@ -151,39 +194,64 @@ const Dashboard = () => {
           transition={{ delay: 0.5 }}
           className="game-card p-6 rounded-xl"
         >
-          <div className="flex items-center gap-3 mb-6">
-            <Target className="w-6 h-6 text-game-cyan" />
-            <h2 className="text-xl font-bold">Active Skills</h2>
-          </div>
-          {dashboard?.activeSkills?.length > 0 ? (
-            <div className="space-y-3">
-              {dashboard.activeSkills.map((skill) => (
-                <Link
-                  key={skill._id}
-                  to={`/dashboard/skills/${skill._id}`}
-                  className="block p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors border border-white/10"
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <Target className="w-6 h-6 text-game-cyan" />
+              <h2 className="text-xl font-bold">Active Skills</h2>
+            </div>
+            {activeSkills.length > ITEMS_PER_PAGE && (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleSkillsPrev}
+                  disabled={skillsPage === 0}
+                  className="p-1 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{skill.icon}</span>
-                    <div className="flex-1">
-                      <h3 className="font-semibold">{skill.title}</h3>
-                      <p className="text-sm text-gray-400">{skill.category}</p>
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <span className="text-sm text-gray-400">
+                  {skillsPage + 1}/{totalSkillsPages}
+                </span>
+                <button
+                  onClick={handleSkillsNext}
+                  disabled={skillsPage >= totalSkillsPages - 1}
+                  className="p-1 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="min-h-[240px]">
+            {paginatedSkills.length > 0 ? (
+              <div className="space-y-3">
+                {paginatedSkills.map((skill) => (
+                  <Link
+                    key={skill._id}
+                    to={`/dashboard/skills/${skill._id}`}
+                    className="block p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors border border-white/10"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">{skill.icon}</span>
+                      <div className="flex-1">
+                        <h3 className="font-semibold">{skill.title}</h3>
+                        <p className="text-sm text-gray-400">{skill.category}</p>
+                      </div>
                     </div>
-                  </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-gray-400 mb-4">No active skills yet</p>
+                <Link
+                  to="/dashboard/skills"
+                  className="inline-block px-6 py-2 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all"
+                >
+                  Browse Skills
                 </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <p className="text-gray-400 mb-4">No active skills yet</p>
-              <Link
-                to="/dashboard/skills"
-                className="inline-block px-6 py-2 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all"
-              >
-                Browse Skills
-              </Link>
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </motion.div>
 
         <motion.div
@@ -192,34 +260,59 @@ const Dashboard = () => {
           transition={{ delay: 0.6 }}
           className="game-card p-6 rounded-xl"
         >
-          <div className="flex items-center gap-3 mb-6">
-            <Trophy className="w-6 h-6 text-game-gold" />
-            <h2 className="text-xl font-bold">Recent Achievements</h2>
-          </div>
-          {dashboard?.recentAchievements?.length > 0 ? (
-            <div className="space-y-3">
-              {dashboard.recentAchievements.map((achievement) => (
-                <div
-                  key={achievement._id}
-                  className="p-4 bg-white/5 rounded-lg border border-game-gold/30"
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <Trophy className="w-6 h-6 text-game-gold" />
+              <h2 className="text-xl font-bold">Recent Achievements</h2>
+            </div>
+            {achievements.length > ITEMS_PER_PAGE && (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleAchievementsPrev}
+                  disabled={achievementsPage === 0}
+                  className="p-1 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{achievement.icon}</span>
-                    <div className="flex-1">
-                      <h3 className="font-semibold">{achievement.title}</h3>
-                      <p className="text-sm text-gray-400">{achievement.description}</p>
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <span className="text-sm text-gray-400">
+                  {achievementsPage + 1}/{totalAchievementsPages}
+                </span>
+                <button
+                  onClick={handleAchievementsNext}
+                  disabled={achievementsPage >= totalAchievementsPages - 1}
+                  className="p-1 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="min-h-[240px]">
+            {paginatedAchievements.length > 0 ? (
+              <div className="space-y-3">
+                {paginatedAchievements.map((achievement) => (
+                  <div
+                    key={achievement._id}
+                    className="p-4 bg-white/5 rounded-lg border border-game-gold/30"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">{achievement.icon}</span>
+                      <div className="flex-1">
+                        <h3 className="font-semibold">{achievement.title}</h3>
+                        <p className="text-sm text-gray-400">{achievement.description}</p>
+                      </div>
+                      <span className="text-game-gold font-semibold">+{achievement.xpReward} XP</span>
                     </div>
-                    <span className="text-game-gold font-semibold">+{achievement.xpReward} XP</span>
                   </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <p className="text-gray-400">No achievements yet</p>
-              <p className="text-sm text-gray-500 mt-2">Complete missions to earn achievements!</p>
-            </div>
-          )}
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-gray-400">No achievements yet</p>
+                <p className="text-sm text-gray-500 mt-2">Complete missions to earn achievements!</p>
+              </div>
+            )}
+          </div>
         </motion.div>
       </div>
     </div>

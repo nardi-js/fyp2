@@ -1,4 +1,4 @@
-import { skillService } from '../services/index.js';
+import * as skillService from '../services/skillService.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { successResponse, errorResponse, notFoundResponse } from '../../../utils/responseHelper.js';
 import checkAndAwardAchievements from '../../../utils/achievementHelper.js';
@@ -6,6 +6,13 @@ import Skill from '../models/Skill.js';
 import User from '../../user-personalization/models/User.js';
 import Mission from '../models/Mission.js';
 import UserMission from '../models/UserMission.js';
+
+/**
+ * Skill Controller
+ * Handles HTTP requests for skill operations
+ * 
+ * @module skillController
+ */
 
 export const getAllSkills = asyncHandler(async (req, res) => {
   const { search, category } = req.query;

@@ -1,9 +1,22 @@
 import { validationResult } from 'express-validator';
-import { authService } from '../services/index.js';
+import * as authService from '../services/authService.js';
 import { successResponse, errorResponse, validationErrorResponse } from '../../../utils/responseHelper.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 
+/**
+ * Authentication Controller
+ * Handles HTTP requests for user authentication
+ * 
+ * @module authController
+ */
+
+/**
+ * Register a new user
+ * @route POST /api/auth/register
+ * @access Public
+ */
 export const signup = asyncHandler(async (req, res) => {
+  // Validate request
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return validationErrorResponse(res, errors.array());
@@ -11,24 +24,19 @@ export const signup = asyncHandler(async (req, res) => {
 
   const { email, password, username } = req.body;
 
-  try {
-    const result = await authService.register(username, email, password);
-    
-    successResponse(
-      res, 
-      result, 
-      'User created successfully', 
-      201
-    );
-  } catch (error) {
-    if (error.message === 'Email already registered' || error.message === 'Username already taken') {
-      return errorResponse(res, error.message, 400);
-    }
-    throw error;
-  }
+  // Register user
+  const result = await authService.register({ username, email, password });
+  
+  return successResponse(res, result, 'User registered successfully', 201);
 });
 
+/**
+ * Login user
+ * @route POST /api/auth/login
+ * @access Public
+ */
 export const signin = asyncHandler(async (req, res) => {
+  // Validate request
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return validationErrorResponse(res, errors.array());
@@ -36,14 +44,8 @@ export const signin = asyncHandler(async (req, res) => {
 
   const { email, password } = req.body;
 
-  try {
-    const result = await authService.login(email, password);
-    
-    successResponse(res, result, 'Login successful');
-  } catch (error) {
-    if (error.message === 'Invalid email or password') {
-      return errorResponse(res, 'Invalid credentials', 401);
-    }
-    throw error;
-  }
+  // Authenticate user
+  const result = await authService.login(email, password);
+  
+  return successResponse(res, result, 'Login successful');
 });

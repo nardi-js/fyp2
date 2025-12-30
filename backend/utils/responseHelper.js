@@ -47,6 +47,10 @@ export const serverErrorResponse = (res, message = 'Internal server error') => {
   return errorResponse(res, message, 500);
 };
 
+// Aliases for cleaner imports
+export const sendSuccess = successResponse;
+export const sendError = errorResponse;
+
 export default {
   successResponse,
   errorResponse,
@@ -57,4 +61,6 @@ export default {
   forbiddenResponse,
   validationErrorResponse,
   serverErrorResponse,
+  sendSuccess,
+  sendError,
 };

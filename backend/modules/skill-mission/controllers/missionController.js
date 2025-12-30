@@ -1,4 +1,4 @@
-import { missionService } from '../services/index.js';
+import * as missionService from '../services/missionService.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { successResponse, errorResponse, notFoundResponse } from '../../../utils/responseHelper.js';
 import checkAndAwardAchievements from '../../../utils/achievementHelper.js';
@@ -6,6 +6,13 @@ import Mission from '../models/Mission.js';
 import UserMission from '../models/UserMission.js';
 import User from '../../user-personalization/models/User.js';
 import Skill from '../models/Skill.js';
+
+/**
+ * Mission Controller
+ * Handles HTTP requests for mission operations
+ * 
+ * @module missionController
+ */
 
 export const getMissionsBySkill = asyncHandler(async (req, res) => {
   const missions = await Mission.find({ skillId: req.params.skillId }).sort('order');

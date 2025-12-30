@@ -9,13 +9,13 @@ export const dashboardService = {
   // Get user dashboard data
   getDashboard: async () => {
     const response = await api.get('/user/dashboard');
-    return response.data;
+    return response.data.data;
   },
 
   // Get user statistics
   getUserStatistics: async () => {
     const response = await api.get('/user/statistics');
-    return response.data;
+    return response.data.data;
   },
 
   // Get recent activity
@@ -23,6 +23,6 @@ export const dashboardService = {
     const response = await api.get('/user/activity', {
       params: { limit },
     });
-    return response.data;
+    return response.data.data;
   },
 };

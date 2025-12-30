@@ -13,7 +13,7 @@ export const authService = {
       email,
       password,
     });
-    return response.data;
+    return response.data.data; // Extract data from standardized response
   },
 
   // Login user
@@ -22,7 +22,7 @@ export const authService = {
       email,
       password,
     });
-    return response.data;
+    return response.data.data; // Extract data from standardized response
   },
 
   // Logout user
@@ -33,13 +33,13 @@ export const authService = {
   // Get current user info
   getCurrentUser: async () => {
     const response = await api.get('/auth/me');
-    return response.data;
+    return response.data.data; // Extract data from standardized response
   },
 
   // Update user profile
   updateProfile: async (userData) => {
     const response = await api.put('/auth/profile', userData);
-    return response.data;
+    return response.data.data; // Extract data from standardized response
   },
 
   // Change password
@@ -48,6 +48,6 @@ export const authService = {
       currentPassword,
       newPassword,
     });
-    return response.data;
+    return response.data.data; // Extract data from standardized response
   },
 };

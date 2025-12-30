@@ -1,50 +1,82 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
+/**
+ * User Schema
+ * Core user model with gamification features
+ * 
+ * @schema User
+ */
 const userSchema = new mongoose.Schema({
+  // Authentication
   email: {
     type: String,
-    required: true,
+    required: [true, 'Email is required'],
     unique: true,
     lowercase: true,
-    trim: true
+    trim: true,
+    match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email']
   },
   password: {
     type: String,
-    required: true
+    required: [true, 'Password is required'],
+    minlength: [6, 'Password must be at least 6 characters'],
+    select: false // Don't return password by default
   },
+  // Profile
   username: {
     type: String,
-    required: true
+    required: [true, 'Username is required'],
+    trim: true,
+    minlength: [3, 'Username must be at least 3 characters'],
+    maxlength: [30, 'Username cannot exceed 30 characters']
   },
+  profileImage: {
+    type: String,
+    default: ''
+  },
+  bio: {
+    type: String,
+    default: '',
+    maxlength: [500, 'Bio cannot exceed 500 characters']
+  },
+  
+  // Gamification Stats
   level: {
     type: Number,
-    default: 1
+    default: 1,
+    min: [1, 'Level must be at least 1']
   },
   xp: {
     type: Number,
-    default: 0
+    default: 0,
+    min: [0, 'XP cannot be negative']
   },
   totalXP: {
     type: Number,
-    default: 0
+    default: 0,
+    min: [0, 'Total XP cannot be negative']
   },
   darah: {
     type: Number,
-    default: 100
+    default: 100,
+    min: [0, 'Health cannot be negative']
   },
   maxDarah: {
     type: Number,
-    default: 100
+    default: 100,
+    min: [0, 'Max health cannot be negative']
   },
   streak: {
     type: Number,
-    default: 0
+    default: 0,
+    min: [0, 'Streak cannot be negative']
   },
   lastLoginDate: {
     type: Date,
     default: Date.now
   },
+  // Skills & Interests
   interests: [{
     skill: {
       type: String,
@@ -57,18 +89,6 @@ const userSchema = new mongoose.Schema({
       default: 3
     }
   }],
-  achievements: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Achievement'
-  }],
-  completedMissionsCount: {
-    type: Number,
-    default: 0
-  },
-  perfectMissionsCount: {
-    type: Number,
-    default: 0
-  },
   activeSkills: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Skill'
@@ -83,38 +103,130 @@ const userSchema = new mongoose.Schema({
       default: Date.now
     }
   }],
-  profileImage: {
-    type: String,
-    default: ''
+  
+  // Achievements & Progress
+  achievements: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Achievement'
+  }],
+  completedMissionsCount: {
+    type: Number,
+    default: 0,
+    min: [0, 'Completed missions cannot be negative']
   },
-  bio: {
-    type: String,
-    default: ''
+  perfectMissionsCount: {
+    type: Number,
+    default: 0,
+    min: [0, 'Perfect missions cannot be negative']
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  toJSON: { virtuals: true },
+  toObject: { virtuals: true }
 });
 
-userSchema.pre('save', async function(next) {
+// Indexes for better query performance
+userSchema.index({ email: 1 });
+userSchema.index({ username: 1 });
+userSchema.index({ level: -1 });
+userSchema.index({ totalXP: -1 });
+userSchema.index({ createdAt: -1 });
+
+/**
+ * Pre-save middleware
+ * Hash password before saving if it's modified
+ */userSchema.pre('save', async function(next) {
+  // Only hash password if it's modified and not already hashed
   if (!this.isModified('password')) return next();
+  
+  // Don't rehash if already hashed (starts with $2a$ or $2b$)
+  if (this.password.startsWith('$2')) return next();
+  
   this.password = await bcrypt.hash(this.password, 10);
   next();
 });
 
+/**
+ * Compare password method
+ * @param {string} candidatePassword - Password to compare
+ * @returns {Promise<boolean>} True if password matches
+ */
 userSchema.methods.comparePassword = async function(candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };
 
+/**
+ * Add XP and handle level up
+ * @param {number} amount - Amount of XP to add
+ * @returns {Object} Level up info if applicable
+ */
 userSchema.methods.addXP = function(amount) {
-  this.xp += amount;
   this.totalXP += amount;
   
-  const xpForNextLevel = this.level * 100;
-  if (this.xp >= xpForNextLevel) {
+  const XP_PER_LEVEL = 1000;
+  let leveledUp = false;
+  let levelsGained = 0;
+  
+  // Calculate total XP needed for current level
+  let xpNeededForCurrentLevel = (this.level - 1) * XP_PER_LEVEL;
+  let xpNeededForNextLevel = this.level * XP_PER_LEVEL;
+  
+  // Check for level ups
+  while (this.totalXP >= xpNeededForNextLevel) {
     this.level += 1;
-    this.xp -= xpForNextLevel;
+    levelsGained += 1;
     this.maxDarah += 10;
     this.darah = this.maxDarah;
+    leveledUp = true;
+    
+    xpNeededForCurrentLevel = (this.level - 1) * XP_PER_LEVEL;
+    xpNeededForNextLevel = this.level * XP_PER_LEVEL;
+  }
+  
+  // Calculate XP within current level
+  const xpInCurrentLevel = this.totalXP - xpNeededForCurrentLevel;
+  this.xp = xpInCurrentLevel;
+  
+  return {
+    leveledUp,
+    levelsGained,
+    newLevel: this.level,
+    currentXP: this.xp,
+    totalXP: this.totalXP,
+    xpForNextLevel: xpNeededForNextLevel - xpNeededForCurrentLevel
+  };
+};
+
+/**
+ * Update daily streak
+ * Call this when user completes a mission or logs in
+ */
+userSchema.methods.updateStreak = function() {
+  const now = new Date();
+  const lastActive = this.lastActive ? new Date(this.lastActive) : null;
+  
+  if (!lastActive) {
+    // First time
+    this.streak = 1;
+    this.lastActive = now;
+    return { streakUpdated: true, newStreak: 1 };
+  }
+  
+  const daysDiff = Math.floor((now - lastActive) / (1000 * 60 * 60 * 24));
+  
+  if (daysDiff === 0) {
+    // Same day, no change
+    return { streakUpdated: false, newStreak: this.streak };
+  } else if (daysDiff === 1) {
+    // Next day, increment streak
+    this.streak += 1;
+    this.lastActive = now;
+    return { streakUpdated: true, newStreak: this.streak };
+  } else {
+    // Missed days, reset streak
+    this.streak = 1;
+    this.lastActive = now;
+    return { streakUpdated: true, newStreak: 1, streakBroken: true };
   }
 };
 

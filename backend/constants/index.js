@@ -45,6 +45,7 @@ export const XP_REWARDS = {
 export const LEVEL_SYSTEM = {
   XP_PER_LEVEL: 1000,
   MAX_LEVEL: 100,
+  MAX_DARAH: 100,
 };
 
 // Job Categories

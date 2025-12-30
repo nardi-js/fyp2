@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { userService } from '../services/index.js';
+import * as userService from '../services/userService.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { successResponse, errorResponse } from '../../../utils/responseHelper.js';
 import Achievement from '../models/Achievement.js';
