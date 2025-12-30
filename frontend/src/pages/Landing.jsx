@@ -1,140 +1,212 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Sword, Target, Briefcase, Trophy, ChevronRight } from 'lucide-react';
+import { Sword, Target, Briefcase, Trophy, Sparkles, Zap, Star, Shield } from 'lucide-react';
+import { useSoundEffect } from '../utils/sounds';
+import { useState, useEffect } from 'react';
 
 const Landing = () => {
-  const features = [
-    {
-      icon: Sword,
-      title: 'Learn Skills',
-      description: 'Master new skills through interactive missions and challenges',
-      color: 'from-purple-500 to-pink-500'
-    },
-    {
-      icon: Target,
-      title: 'Battle Monsters',
-      description: 'Defeat monsters by completing quests and earning XP',
-      color: 'from-cyan-500 to-blue-500'
-    },
-    {
-      icon: Trophy,
-      title: 'Earn Achievements',
-      description: 'Unlock achievements and level up your character',
-      color: 'from-yellow-500 to-orange-500'
-    },
-    {
-      icon: Briefcase,
-      title: 'Find Jobs',
-      description: 'Get job recommendations based on your skills',
-      color: 'from-green-500 to-teal-500'
-    }
+  const { playSound } = useSoundEffect();
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  const stats = [
+    { icon: Sword, label: 'Interactive Missions', value: '100+' },
+    { icon: Trophy, label: 'Achievements', value: '50+' },
+    { icon: Target, label: 'Skills to Master', value: '30+' },
+    { icon: Briefcase, label: 'Job Opportunities', value: '500+' }
   ];
 
   return (
-    <div className="min-h-screen bg-game-darker overflow-hidden relative">
-      {/* Animated Background */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-game-purple/20 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-game-pink/20 rounded-full blur-3xl animate-pulse delay-1000" />
-        <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-game-cyan/20 rounded-full blur-3xl animate-pulse delay-500" />
+    <div className="h-screen w-full bg-game-darker overflow-hidden relative flex items-center justify-center">
+      {/* Animated Background Layers */}
+      <div className="absolute inset-0">
+        {/* Base gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-game-darker via-purple-900/20 to-game-darker" />
+        
+        {/* Animated orbs - optimized */}
+        {!isMobile && (
+          <>
+            <motion.div
+              className="absolute top-20 left-20 w-72 h-72 md:w-96 md:h-96 bg-game-purple/30 rounded-full blur-3xl"
+              style={{ willChange: 'transform, opacity' }}
+              animate={{
+                scale: [1, 1.2, 1],
+                opacity: [0.3, 0.5, 0.3],
+              }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <motion.div
+              className="absolute bottom-20 right-20 w-72 h-72 md:w-96 md:h-96 bg-game-pink/30 rounded-full blur-3xl"
+              style={{ willChange: 'transform, opacity' }}
+              animate={{
+                scale: [1.2, 1, 1.2],
+                opacity: [0.5, 0.3, 0.5],
+              }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+            />
+          </>
+        )}
+        <motion.div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 md:w-[600px] md:h-[600px] bg-game-cyan/20 rounded-full blur-3xl"
+          style={{ willChange: 'transform, opacity' }}
+          animate={{
+            scale: [1, 1.3, 1],
+            opacity: [0.2, 0.4, 0.2],
+          }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        />
+
+        {/* Floating particles - reduced for performance */}
+        {!isMobile && [...Array(8)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 h-1 bg-white/40 rounded-full"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              willChange: 'transform, opacity'
+            }}
+            animate={{
+              y: [-20, 20, -20],
+              opacity: [0.2, 0.8, 0.2],
+            }}
+            transition={{
+              duration: 3 + Math.random() * 2,
+              repeat: Infinity,
+              delay: Math.random() * 2,
+            }}
+          />
+        ))}
       </div>
 
-      {/* Floating Particles */}
-      {[...Array(20)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-2 h-2 bg-white/30 rounded-full"
-          initial={{
-            x: Math.random() * window.innerWidth,
-            y: window.innerHeight + 100
-          }}
-          animate={{
-            y: -100,
-            x: Math.random() * window.innerWidth
-          }}
-          transition={{
-            duration: Math.random() * 10 + 10,
-            repeat: Infinity,
-            delay: Math.random() * 5
-          }}
-        />
-      ))}
-
-      {/* Main Content */}
-      <div className="relative z-10 min-h-screen flex flex-col">
-        {/* Hero Section */}
-        <div className="flex-1 flex items-center justify-center px-6 py-12 pt-24 lg:pt-12">
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
-            {/* Left - Text Content */}
+      {/* Main Content Container - Single Screen */}
+      <div className="relative z-10 w-full h-full flex items-center px-4 sm:px-6 lg:px-12">
+        <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 items-center">
+          
+          {/* Left Side - Hero Content */}
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+            className="space-y-6 text-center lg:text-left"
+          >
+            {/* Badge */}
             <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-              className="text-center lg:text-left order-2 lg:order-1"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2 }}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-game-purple/20 to-game-pink/20 border border-game-purple/40 rounded-full backdrop-blur-sm"
             >
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="inline-block px-4 py-2 bg-game-purple/20 border border-game-purple/30 rounded-full text-sm text-game-purple mb-6"
-              >
-                ⚔️ The Ultimate Learning Adventure
-              </motion.div>
+              <Sparkles className="w-4 h-4 text-game-purple" />
+              <span className="text-sm font-semibold bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
+                Transform Learning into Adventure
+              </span>
+            </motion.div>
 
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="text-5xl lg:text-7xl font-bold mb-6"
-              >
+            {/* Main Title */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black mb-3 md:mb-4 leading-none">
                 <span className="bg-gradient-to-r from-game-purple via-game-pink to-game-cyan bg-clip-text text-transparent">
                   Skill Quest
                 </span>
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="text-xl text-gray-300 mb-8 leading-relaxed"
-              >
-                Embark on an epic journey to master new skills! Battle monsters, 
-                complete quests, earn XP, and level up your career. Transform 
-                learning into an adventure.
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 }}
-                className="flex flex-wrap gap-4 justify-center lg:justify-start"
-              >
-                <Link
-                  to="/signup"
-                  className="group flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-game-purple to-game-pink rounded-xl font-bold text-lg hover:shadow-2xl hover:shadow-game-purple/50 transition-all hover:scale-105"
-                >
-                  Start Your Quest
-                  <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link
-                  to="/login"
-                  className="flex items-center gap-2 px-8 py-4 bg-white/10 border border-white/20 rounded-xl font-bold text-lg hover:bg-white/20 transition-all"
-                >
-                  Continue Journey
-                </Link>
-              </motion.div>
+              </h1>
+              <div className="flex items-center justify-center lg:justify-start gap-2 text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 font-medium">
+                <Zap className="w-6 h-6 text-game-gold" />
+                <span>Level Up Your Career</span>
+              </div>
             </motion.div>
 
-            {/* Right - Animated Mascot */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
-              className="relative flex items-center justify-center order-1 lg:order-2"
+            {/* Description */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="text-base sm:text-lg lg:text-xl text-gray-300 leading-relaxed max-w-xl mx-auto lg:mx-0"
             >
-              {/* Glow Effect */}
+              Battle monsters, complete epic quests, and master new skills. 
+              Turn your learning journey into an unforgettable adventure!
+            </motion.p>
+
+            {/* CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2"
+            >
+              <Link
+                to="/signup"
+                onClick={() => playSound('button')}
+                className="group relative px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-game-purple to-game-pink rounded-xl font-bold text-base sm:text-lg overflow-hidden transition-all hover:scale-105 hover:shadow-2xl hover:shadow-game-purple/50 active:scale-95"
+              >
+                <span className="relative z-10 flex items-center justify-center gap-2">
+                  <Sword className="w-5 h-5" />
+                  Start Your Quest
+                </span>
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-r from-game-pink to-game-purple opacity-0 group-hover:opacity-100 transition-opacity"
+                  initial={false}
+                />
+              </Link>
+              
+              <Link
+                to="/login"
+                onClick={() => playSound('click')}
+                className="px-6 sm:px-8 py-3 sm:py-4 bg-white/5 backdrop-blur-sm border-2 border-white/20 rounded-xl font-bold text-base sm:text-lg hover:bg-white/10 hover:border-white/30 transition-all active:scale-95"
+              >
+                Continue Journey
+              </Link>
+            </motion.div>
+
+            {/* Stats */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6 }}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 pt-4 md:pt-8"
+            >
+              {stats.map((stat, index) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.7 + index * 0.1 }}
+                  className="text-center lg:text-left"
+                >
+                  <div className="flex items-center justify-center lg:justify-start gap-2 mb-1">
+                    <stat.icon className="w-5 h-5 text-game-purple" />
+                    <div className="text-2xl font-bold text-white">{stat.value}</div>
+                  </div>
+                  <div className="text-xs text-gray-400">{stat.label}</div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.div>
+
+          {/* Right Side - Animated Mascot */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
+            className="relative flex items-center justify-center h-full mt-8 lg:mt-0"
+          >
+            {/* Multi-layered Glow Effect */}
+            {!isMobile && (
               <motion.div
-                className="absolute w-80 h-80 bg-gradient-to-r from-game-purple to-game-pink rounded-full blur-3xl opacity-50"
+                className="absolute w-64 h-64 md:w-96 md:h-96 bg-gradient-to-r from-game-purple to-game-pink rounded-full blur-3xl opacity-50"
+                style={{ willChange: 'transform, opacity' }}
                 animate={{
                   scale: [1, 1.2, 1],
                   opacity: [0.3, 0.6, 0.3]
@@ -145,182 +217,236 @@ const Landing = () => {
                   ease: "easeInOut"
                 }}
               />
+            )}
 
-              {/* Main Mascot Container */}
+            {/* Main Mascot Container */}
+            <motion.div
+              className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-[450px] lg:h-[450px] z-20"
+              style={{ willChange: 'transform' }}
+              animate={{
+                y: isMobile ? [0, -15, 0] : [0, -25, 0],
+              }}
+              transition={{
+                duration: 4,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            >
+              {/* Rotating rings */}
               <motion.div
-                className="relative w-72 h-72 lg:w-96 lg:h-96"
+                className="absolute inset-0"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+              >
+                {/* Outer dashed ring */}
+                <div className="absolute inset-0 rounded-full border-4 border-dashed border-game-purple/30" />
+                
+                {/* Middle solid ring with gradient */}
+                <div className="absolute inset-[10%] rounded-full border-2 border-game-pink/20" />
+              </motion.div>
+
+              {/* Mascot Body - Bigger */}
+              <motion.div
+                className="absolute inset-[15%] bg-gradient-to-br from-game-purple to-game-pink rounded-full flex items-center justify-center border-2 sm:border-4 border-white/50 backdrop-blur-sm shadow-2xl"
+                style={{ willChange: 'transform' }}
                 animate={{
-                  y: [0, -20, 0],
+                  rotate: isMobile ? [-2, 2, -2] : [-3, 3, -3],
                 }}
                 transition={{
-                  duration: 3,
+                  duration: 2.5,
                   repeat: Infinity,
                   ease: "easeInOut"
                 }}
               >
-                {/* Mascot Body */}
-                <motion.div
-                  className="w-full h-full bg-gradient-to-br from-game-purple/40 to-game-pink/40 rounded-full flex items-center justify-center border-4 border-game-purple/50 backdrop-blur-sm shadow-2xl"
-                  animate={{
-                    rotate: [-2, 2, -2],
-                  }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                >
-                  {/* Face */}
-                  <div className="text-center">
-                    {/* Eyes */}
-                    <div className="flex justify-center gap-8 mb-4">
-                      <motion.div
-                        className="w-12 h-12 bg-white rounded-full flex items-center justify-center"
-                        animate={{ scale: [1, 1.1, 1] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                      >
-                        <motion.div
-                          className="w-6 h-6 bg-game-darker rounded-full"
-                          animate={{ x: [-2, 2, -2] }}
-                          transition={{ duration: 3, repeat: Infinity }}
-                        />
-                      </motion.div>
-                      <motion.div
-                        className="w-12 h-12 bg-white rounded-full flex items-center justify-center"
-                        animate={{ scale: [1, 1.1, 1] }}
-                        transition={{ duration: 2, repeat: Infinity, delay: 0.1 }}
-                      >
-                        <motion.div
-                          className="w-6 h-6 bg-game-darker rounded-full"
-                          animate={{ x: [-2, 2, -2] }}
-                          transition={{ duration: 3, repeat: Infinity }}
-                        />
-                      </motion.div>
-                    </div>
-                    
-                    {/* Mouth */}
-                    <motion.div
-                      className="w-16 h-8 bg-game-pink/80 rounded-b-full mx-auto"
-                      animate={{ scaleY: [1, 1.2, 1] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                    />
+                {/* Mascot glow */}
+                {!isMobile && (
+                  <motion.div
+                    className="absolute inset-0 rounded-full bg-gradient-to-br from-game-purple/30 to-game-pink/30 blur-2xl"
+                    style={{ willChange: 'transform, opacity' }}
+                    animate={{
+                      scale: [1, 1.15, 1],
+                      opacity: [0.3, 0.6, 0.3],
+                    }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                )}
 
-                    {/* Sword Icon */}
+                {/* Shine effect */}
+                {!isMobile && (
+                  <motion.div
+                    className="absolute inset-0 rounded-full bg-gradient-to-tr from-white/20 to-transparent"
+                    style={{ willChange: 'opacity' }}
+                    animate={{
+                      opacity: [0.2, 0.4, 0.2],
+                    }}
+                    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                )}
+
+
+                {/* Face */}
+                <div className="relative text-center z-10">
+                  {/* Eyes */}
+                  <div className="flex justify-center gap-4 sm:gap-6 md:gap-8 lg:gap-10 mb-3 sm:mb-4 lg:mb-6">
                     <motion.div
-                      className="mt-4"
-                      animate={{ rotate: [0, 10, -10, 0] }}
-                      transition={{ duration: 2, repeat: Infinity }}
+                      className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-white rounded-full flex items-center justify-center shadow-lg"
+                      style={{ willChange: 'transform' }}
+                      animate={{ scaleY: [1, 0.1, 1] }}
+                      transition={{ duration: 4, repeat: Infinity, repeatDelay: 3 }}
                     >
-                      <Sword className="w-16 h-16 text-game-gold mx-auto" />
+                      <motion.div
+                        className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 bg-game-darker rounded-full"
+                        style={{ willChange: 'transform' }}
+                        animate={{ x: isMobile ? [-1, 1, -1] : [-2, 2, -2] }}
+                        transition={{ duration: 3, repeat: Infinity }}
+                      />
+                    </motion.div>
+                    <motion.div
+                      className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-white rounded-full flex items-center justify-center shadow-lg"
+                      style={{ willChange: 'transform' }}
+                      animate={{ scaleY: [1, 0.1, 1] }}
+                      transition={{ duration: 4, repeat: Infinity, repeatDelay: 3, delay: 0.1 }}
+                    >
+                      <motion.div
+                        className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 bg-game-darker rounded-full"
+                        style={{ willChange: 'transform' }}
+                        animate={{ x: isMobile ? [-1, 1, -1] : [-2, 2, -2] }}
+                        transition={{ duration: 3, repeat: Infinity }}
+                      />
                     </motion.div>
                   </div>
-                </motion.div>
+                  
+                  {/* Mouth */}
+                  <motion.div
+                    className="w-14 h-7 sm:w-16 sm:h-8 md:w-18 md:h-9 lg:w-20 lg:h-10 bg-gradient-to-b from-white to-game-pink/80 rounded-b-full mx-auto shadow-inner"
+                    style={{ willChange: 'transform' }}
+                    animate={{ scaleY: [1, 1.2, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  />
 
-                {/* Floating Elements */}
-                <motion.div
-                  className="absolute -top-4 -right-4 text-4xl"
-                  animate={{
-                    y: [0, -10, 0],
-                    rotate: [0, 20, 0]
-                  }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                >
-                  ⭐
-                </motion.div>
-                <motion.div
-                  className="absolute -bottom-4 -left-4 text-4xl"
-                  animate={{
-                    y: [0, 10, 0],
-                    rotate: [0, -20, 0]
-                  }}
-                  transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
-                >
-                  ✨
-                </motion.div>
-                <motion.div
-                  className="absolute top-1/2 -right-8 text-3xl"
-                  animate={{
-                    x: [0, 10, 0],
-                    opacity: [1, 0.5, 1]
-                  }}
-                  transition={{ duration: 1.5, repeat: Infinity }}
-                >
-                  💫
-                </motion.div>
-                <motion.div
-                  className="absolute top-1/4 -left-8 text-3xl"
-                  animate={{
-                    x: [0, -10, 0],
-                    opacity: [1, 0.5, 1]
-                  }}
-                  transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
-                >
-                  🔥
-                </motion.div>
+                  {/* Sword Icon */}
+                  <motion.div
+                    className="mt-3 sm:mt-4 lg:mt-6"
+                    style={{ willChange: 'transform' }}
+                    animate={{ 
+                      rotate: isMobile ? [-8, 8, -8] : [-12, 12, -12],
+                      y: isMobile ? [0, -5, 0] : [0, -8, 0]
+                    }}
+                    transition={{ duration: 2.5, repeat: Infinity }}
+                  >
+                    {!isMobile ? (
+                      <motion.div
+                        style={{ willChange: 'filter' }}
+                        animate={{
+                          filter: ['drop-shadow(0 0 10px rgba(253, 224, 71, 0.8))', 'drop-shadow(0 0 20px rgba(253, 224, 71, 1))', 'drop-shadow(0 0 10px rgba(253, 224, 71, 0.8))']
+                        }}
+                        transition={{ duration: 1.5, repeat: Infinity }}
+                      >
+                        <Sword className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 text-game-gold mx-auto" />
+                      </motion.div>
+                    ) : (
+                      <Sword className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 text-game-gold mx-auto" />
+                    )}
+                  </motion.div>
+                </div>
               </motion.div>
+
+              {/* Floating Elements around mascot */}
+              {!isMobile && (
+                <>
+                  <motion.div
+                    className="absolute -top-6 -right-6 text-4xl md:text-5xl"
+                    style={{ willChange: 'transform' }}
+                    animate={{
+                      y: [0, -15, 0],
+                      rotate: [0, 20, 0]
+                    }}
+                    transition={{ duration: 2.5, repeat: Infinity }}
+                  >
+                    ⭐
+                  </motion.div>
+                  <motion.div
+                    className="absolute -bottom-6 -left-6 text-4xl md:text-5xl"
+                    style={{ willChange: 'transform' }}
+                    animate={{
+                      y: [0, 15, 0],
+                      rotate: [0, -20, 0]
+                    }}
+                    transition={{ duration: 2.5, repeat: Infinity, delay: 0.5 }}
+                  >
+                    ✨
+                  </motion.div>
+                  <motion.div
+                    className="absolute top-1/2 -right-10 text-3xl md:text-4xl"
+                    style={{ willChange: 'transform, opacity' }}
+                    animate={{
+                      x: [0, 15, 0],
+                      opacity: [1, 0.5, 1]
+                    }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    💫
+                  </motion.div>
+                  <motion.div
+                    className="absolute top-1/4 -left-10 text-3xl md:text-4xl"
+                    style={{ willChange: 'transform, opacity' }}
+                    animate={{
+                      x: [0, -15, 0],
+                      opacity: [1, 0.5, 1]
+                    }}
+                    transition={{ duration: 2, repeat: Infinity, delay: 0.3 }}
+                  >
+                    🔥
+                  </motion.div>
+                  <motion.div
+                    className="absolute bottom-1/4 -right-8 text-2xl md:text-3xl"
+                    style={{ willChange: 'transform' }}
+                    animate={{
+                      y: [0, 10, 0],
+                      rotate: [0, 360, 0]
+                    }}
+                    transition={{ duration: 3, repeat: Infinity, delay: 0.7 }}
+                  >
+                    ⚡
+                  </motion.div>
+                </>
+              )}
+
+              {/* Additional small sparkles */}
+              {!isMobile && [...Array(12)].map((_, i) => {
+                const angle = (i * 30 * Math.PI) / 180;
+                const radius = 55;
+                const x = 50 + radius * Math.cos(angle);
+                const y = 50 + radius * Math.sin(angle);
+                
+                return (
+                  <motion.div
+                    key={`sparkle-${i}`}
+                    className="absolute w-2 h-2 bg-white rounded-full"
+                    style={{
+                      left: `${x}%`,
+                      top: `${y}%`,
+                      willChange: 'transform, opacity'
+                    }}
+                    animate={{
+                      scale: [0, 1.5, 0],
+                      opacity: [0, 1, 0],
+                    }}
+                    transition={{
+                      duration: 2,
+                      repeat: Infinity,
+                      delay: i * 0.15,
+                    }}
+                  />
+                );
+              })}
             </motion.div>
-          </div>
+          </motion.div>
         </div>
-
-        {/* Features Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-          className="px-6 py-16 bg-gradient-to-t from-game-dark/80 to-transparent"
-        >
-          <div className="max-w-6xl mx-auto">
-            <h2 className="text-3xl font-bold text-center mb-12">
-              <span className="bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
-                Your Adventure Awaits
-              </span>
-            </h2>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {features.map((feature, index) => (
-                <motion.div
-                  key={feature.title}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.9 + index * 0.1 }}
-                  whileHover={{ scale: 1.05, y: -5 }}
-                  className="p-6 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl hover:border-game-purple/50 transition-all"
-                >
-                  <div className={`w-14 h-14 bg-gradient-to-r ${feature.color} rounded-xl flex items-center justify-center mb-4`}>
-                    <feature.icon className="w-7 h-7 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold mb-2">{feature.title}</h3>
-                  <p className="text-gray-400 text-sm">{feature.description}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Footer CTA */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="px-6 py-8 text-center border-t border-white/10"
-        >
-          <p className="text-gray-400 mb-4">Ready to begin your quest?</p>
-          <div className="flex justify-center gap-4">
-            <Link
-              to="/signup"
-              className="px-6 py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all"
-            >
-              Create Account
-            </Link>
-            <Link
-              to="/login"
-              className="px-6 py-3 bg-white/10 border border-white/20 rounded-lg font-semibold hover:bg-white/20 transition-all"
-            >
-              Sign In
-            </Link>
-          </div>
-        </motion.div>
       </div>
+
+      {/* Bottom gradient fade */}
+      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-game-darker to-transparent pointer-events-none" />
     </div>
   );
 };

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Zap, Heart, Shield, Sword, Crown, Award, Star, Target, Flame, Medal, Gem } from 'lucide-react';
-import api from '../lib/api';
+import { userService } from '../services';
+import { cacheManager } from '../lib/cache';
 import toast from 'react-hot-toast';
 
 const Profile = () => {
@@ -14,11 +15,24 @@ const Profile = () => {
 
   const fetchProfile = async () => {
     try {
-      const { data } = await api.get('/user/profile');
-      setProfile(data.user);
+      // Try cached data first
+      const cached = cacheManager.get('profile');
+      if (cached) {
+        setProfile(cached);
+        setLoading(false);
+        
+        // Update in background
+        const data = await userService.getProfile();
+        setProfile(data.user);
+        cacheManager.set('profile', data.user);
+      } else {
+        const data = await userService.getProfile();
+        setProfile(data.user);
+        cacheManager.set('profile', data.user);
+        setLoading(false);
+      }
     } catch (error) {
       toast.error('Failed to load profile');
-    } finally {
       setLoading(false);
     }
   };

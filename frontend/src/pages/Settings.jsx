@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { User, Save, Eye, EyeOff, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api from '../lib/api';
+import { userService } from '../services';
 import { useAuthStore } from '../store/authStore';
 
 const Settings = () => {
@@ -35,7 +35,7 @@ const Settings = () => {
 
   const fetchProfile = async () => {
     try {
-      const { data } = await api.get('/user/profile');
+      const data = await userService.getProfile();
       setFormData({
         username: data.user.username || '',
         email: data.user.email || '',
@@ -51,7 +51,7 @@ const Settings = () => {
   const handleSavePersonal = async () => {
     setSaving(true);
     try {
-      const { data } = await api.put('/user/profile', {
+      const data = await userService.updateProfile({
         username: formData.username,
         bio: formData.bio
       });
@@ -77,10 +77,10 @@ const Settings = () => {
 
     setSaving(true);
     try {
-      await api.put('/user/password', {
-        currentPassword: passwordData.currentPassword,
-        newPassword: passwordData.newPassword
-      });
+      await userService.changePassword(
+        passwordData.currentPassword,
+        passwordData.newPassword
+      );
       toast.success('Password changed successfully!');
       setPasswordData({
         currentPassword: '',

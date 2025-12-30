@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Flame, Zap, Heart, TrendingUp, Target } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
-import api from '../lib/api';
+import { dashboardService } from '../services';
+import { cacheManager } from '../lib/cache';
 import { Link } from 'react-router-dom';
 import { InlineMascot } from '../components/Mascot';
 import toast from 'react-hot-toast';
@@ -18,11 +19,24 @@ const Dashboard = () => {
 
   const fetchDashboard = async () => {
     try {
-      const { data } = await api.get('/user/dashboard');
-      setDashboard(data);
+      // Try cached data first
+      const cached = cacheManager.get('dashboard');
+      if (cached) {
+        setDashboard(cached);
+        setLoading(false);
+        
+        // Update in background
+        const data = await dashboardService.getDashboard();
+        setDashboard(data);
+        cacheManager.set('dashboard', data);
+      } else {
+        const data = await dashboardService.getDashboard();
+        setDashboard(data);
+        cacheManager.set('dashboard', data);
+        setLoading(false);
+      }
     } catch (error) {
       toast.error('Failed to load dashboard');
-    } finally {
       setLoading(false);
     }
   };

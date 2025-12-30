@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Lock, CheckCircle, Play, Zap, Skull } from 'lucide-react';
-import api from '../lib/api';
+import { missionService } from '../services';
+import { cacheManager } from '../lib/cache';
 import toast from 'react-hot-toast';
 
 const Missions = () => {
@@ -16,11 +17,26 @@ const Missions = () => {
 
   const fetchMissions = async () => {
     try {
-      const { data } = await api.get(`/missions/skill/${skillId}`);
-      setMissions(data.missions);
+      const cacheKey = `missions_${skillId}`;
+      
+      // Try cached data first
+      const cached = cacheManager.get(cacheKey);
+      if (cached) {
+        setMissions(cached);
+        setLoading(false);
+        
+        // Update in background
+        const data = await missionService.getMissionsBySkillId(skillId);
+        setMissions(data.missions);
+        cacheManager.set(cacheKey, data.missions);
+      } else {
+        const data = await missionService.getMissionsBySkillId(skillId);
+        setMissions(data.missions);
+        cacheManager.set(cacheKey, data.missions);
+        setLoading(false);
+      }
     } catch (error) {
       toast.error('Failed to load missions');
-    } finally {
       setLoading(false);
     }
   };

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Zap, Mail, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api from '../lib/api';
+import { authService } from '../services';
 import { useAuthStore } from '../store/authStore';
 
 const Login = () => {
@@ -20,7 +20,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const { data } = await api.post('/auth/signin', formData);
+      const data = await authService.login(formData.email, formData.password);
       setAuth(data.user, data.token);
       toast.success('Welcome back!');
       navigate('/dashboard');

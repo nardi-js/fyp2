@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Clock, Zap, Lock, CheckCircle, Play, Sword, Shield, Scroll, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import api from '../lib/api';
+import { skillService } from '../services';
+import { cacheManager } from '../lib/cache';
+import { preloadManager } from '../lib/preload';
 import toast from 'react-hot-toast';
 
 const Skills = () => {
@@ -12,18 +14,37 @@ const Skills = () => {
   const [category, setCategory] = useState('all');
 
   useEffect(() => {
-    fetchSkills();
+    // Debounce search to avoid fetching on every keystroke
+    const timeoutId = setTimeout(() => {
+      fetchSkills();
+    }, 300); // Wait 300ms after user stops typing
+
+    return () => clearTimeout(timeoutId);
   }, [search]);
 
   const fetchSkills = async () => {
     try {
-      const { data } = await api.get('/skills', {
-        params: { search }
-      });
-      setSkills(data.skills);
+      // Try to get cached data first for instant loading
+      const cached = cacheManager.get('skills');
+      if (cached && !search) {
+        setSkills(cached);
+        setLoading(false);
+        
+        // Fetch fresh data in background
+        const data = await skillService.getAllSkills({ search });
+        setSkills(data.skills);
+        cacheManager.set('skills', data.skills);
+      } else {
+        // No cache or search query - fetch normally
+        const data = await skillService.getAllSkills({ search });
+        setSkills(data.skills);
+        if (!search) {
+          cacheManager.set('skills', data.skills);
+        }
+        setLoading(false);
+      }
     } catch (error) {
       toast.error('Failed to load skills');
-    } finally {
       setLoading(false);
     }
   };
@@ -113,7 +134,11 @@ const Skills = () => {
             transition={{ delay: index * 0.1 }}
             className="h-full"
           >
-            <Link to={`/dashboard/skills/${skill._id}`} className="block h-full">
+            <Link 
+              to={`/dashboard/skills/${skill._id}`} 
+              className="block h-full"
+              onMouseEnter={() => preloadManager.preloadMissions(skill._id)}
+            >
               <div className="game-card p-6 rounded-xl h-full min-h-[280px] flex flex-col">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">

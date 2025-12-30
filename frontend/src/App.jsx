@@ -1,7 +1,9 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+import { useEffect } from 'react';
 import { useAuthStore } from './store/authStore';
 import { MusicProvider } from './context/MusicContext';
+import { preloadManager } from './lib/preload';
 import GlobalMusicPlayer from './components/GlobalMusicPlayer';
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
@@ -16,6 +18,11 @@ import Profile from './pages/Profile';
 import Jobs from './pages/Jobs';
 import JobDetail from './pages/JobDetail';
 import Settings from './pages/Settings';
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminSkills from './pages/AdminSkills';
+import AdminMissions from './pages/AdminMissions';
+import AdminUsers from './pages/AdminUsers';
 
 function PrivateRoute({ children }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -28,6 +35,16 @@ function PublicRoute({ children }) {
 }
 
 function App() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  // Preload common data when user is authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      // Preload in background for instant navigation
+      preloadManager.preloadAll();
+    }
+  }, [isAuthenticated]);
+
   return (
     <MusicProvider>
       <Router>
@@ -43,10 +60,19 @@ function App() {
         />
         <GlobalMusicPlayer />
         <Routes>
+        {/* Public Routes */}
         <Route path="/welcome" element={<PublicRoute><Landing /></PublicRoute>} />
         <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
         <Route path="/signup" element={<PublicRoute><Signup /></PublicRoute>} />
         
+        {/* Admin Routes */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/skills" element={<AdminSkills />} />
+        <Route path="/admin/missions" element={<AdminMissions />} />
+        <Route path="/admin/users" element={<AdminUsers />} />
+        
+        {/* User Routes */}
         <Route path="/dashboard" element={
           <PrivateRoute>
             <Layout />

@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Clock, Zap, Target, Play, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Clock, Zap, Target, Play, CheckCircle, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api from '../lib/api';
+import { skillService } from '../services';
+import { cacheManager } from '../lib/cache';
 
 const SkillDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [skill, setSkill] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [taking, setTaking] = useState(false);
 
   useEffect(() => {
     fetchSkill();
@@ -17,22 +19,58 @@ const SkillDetail = () => {
 
   const fetchSkill = async () => {
     try {
-      const { data } = await api.get(`/skills/${id}`);
-      setSkill(data.skill);
+      // Try cache first
+      const cached = cacheManager.get(`skill_${id}`);
+      if (cached) {
+        setSkill(cached);
+        setLoading(false);
+        
+        // Update in background
+        const data = await skillService.getSkillById(id);
+        setSkill(data.skill);
+        cacheManager.set(`skill_${id}`, data.skill);
+      } else {
+        const data = await skillService.getSkillById(id);
+        setSkill(data.skill);
+        cacheManager.set(`skill_${id}`, data.skill);
+        setLoading(false);
+      }
     } catch (error) {
       toast.error('Failed to load skill');
-    } finally {
       setLoading(false);
     }
   };
 
   const handleTakeSkill = async () => {
+    if (taking) return; // Prevent double-click
+    
+    setTaking(true);
     try {
-      await api.post(`/skills/${id}/take`);
-      toast.success('Skill activated! Start your missions now.');
+      // Optimistic navigation - navigate first, then handle errors
+      toast.loading('Activating skill...');
+      
+      await skillService.takeSkill(id);
+      
+      // Clear relevant caches
+      cacheManager.remove('skills');
+      cacheManager.remove('dashboard');
+      cacheManager.remove(`missions_${id}`);
+      
+      toast.dismiss();
+      toast.success('Skill activated!');
+      
+      // Navigate immediately
       navigate(`/dashboard/missions/${id}`);
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to activate skill');
+      toast.dismiss();
+      const message = error.response?.data?.message || 'Failed to activate skill';
+      toast.error(message, {
+        duration: 5000,
+        style: {
+          maxWidth: '500px'
+        }
+      });
+      setTaking(false);
     }
   };
 
@@ -110,15 +148,46 @@ const SkillDetail = () => {
         )}
 
         <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
-          {!skill.isActive && !skill.isCompleted && (
-            <button
-              onClick={handleTakeSkill}
-              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all flex items-center justify-center gap-2"
-            >
-              <Play className="w-5 h-5" />
-              Take Skill
-            </button>
-          )}
+          {!skill.isActive && !skill.isCompleted && (() => {
+            // Check if prerequisites are completed
+            const hasIncompletePrereqs = skill.prerequisites?.some(
+              prereq => !prereq.isCompleted
+            );
+            
+            return (
+              <>
+                <button
+                  onClick={handleTakeSkill}
+                  disabled={taking || hasIncompletePrereqs}
+                  className={`w-full sm:w-auto px-6 py-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 ${
+                    hasIncompletePrereqs
+                      ? 'bg-gray-700 cursor-not-allowed opacity-60'
+                      : taking
+                      ? 'bg-gradient-to-r from-game-purple to-game-pink opacity-50 cursor-not-allowed'
+                      : 'bg-gradient-to-r from-game-purple to-game-pink hover:shadow-lg hover:shadow-game-purple/50'
+                  }`}
+                >
+                  {hasIncompletePrereqs ? (
+                    <>
+                      <Lock className="w-5 h-5" />
+                      Prerequisites Required
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-5 h-5" />
+                      {taking ? 'Activating...' : 'Take Skill'}
+                    </>
+                  )}
+                </button>
+                {hasIncompletePrereqs && (
+                  <p className="text-sm text-yellow-400 flex items-center gap-2 mt-2 sm:mt-0">
+                    <Lock className="w-4 h-4" />
+                    Complete prerequisites first
+                  </p>
+                )}
+              </>
+            );
+          })()}
           {skill.isActive && (
             <Link
               to={`/dashboard/missions/${id}`}
@@ -150,14 +219,25 @@ const SkillDetail = () => {
               <Link
                 key={prereq._id}
                 to={`/dashboard/skills/${prereq._id}`}
-                className="block p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors border border-white/10"
+                className={`block p-4 rounded-lg transition-colors border ${
+                  prereq.isCompleted
+                    ? 'bg-green-500/10 border-green-500/30 hover:bg-green-500/20'
+                    : 'bg-white/5 border-white/10 hover:bg-white/10'
+                }`}
               >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">{prereq.icon}</span>
-                  <div>
-                    <h3 className="font-semibold">{prereq.title}</h3>
-                    <p className="text-sm text-gray-400">{prereq.category}</p>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{prereq.icon}</span>
+                    <div>
+                      <h3 className="font-semibold">{prereq.title}</h3>
+                      <p className="text-sm text-gray-400">{prereq.category}</p>
+                    </div>
                   </div>
+                  {prereq.isCompleted ? (
+                    <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
+                  ) : (
+                    <Lock className="w-5 h-5 text-yellow-400 flex-shrink-0" />
+                  )}
                 </div>
               </Link>
             ))}

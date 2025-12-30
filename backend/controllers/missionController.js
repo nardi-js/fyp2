@@ -1,158 +1,119 @@
+import { missionService } from '../services/index.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { successResponse, errorResponse, notFoundResponse } from '../utils/responseHelper.js';
+import checkAndAwardAchievements from '../utils/achievementHelper.js';
 import Mission from '../models/Mission.js';
 import UserMission from '../models/UserMission.js';
 import User from '../models/User.js';
 import Skill from '../models/Skill.js';
-import Achievement from '../models/Achievement.js';
 
-// Helper function to check and award achievements
-const checkAndAwardAchievements = async (user) => {
-  const allAchievements = await Achievement.find();
-  const newAchievements = [];
+export const getMissionsBySkill = asyncHandler(async (req, res) => {
+  const missions = await Mission.find({ skillId: req.params.skillId }).sort('order');
+  
+  const userMissions = await UserMission.find({
+    userId: req.userId,
+    missionId: { $in: missions.map(m => m._id) }
+  });
 
-  for (const achievement of allAchievements) {
-    // Skip if user already has this achievement
-    if (user.achievements.some(a => a.toString() === achievement._id.toString())) {
-      continue;
-    }
-
-    let shouldAward = false;
-
-    switch (achievement.type) {
-      case 'mission_count':
-        shouldAward = user.completedMissionsCount >= achievement.requirement;
-        break;
-      case 'skill_completion':
-        shouldAward = user.completedSkills.length >= achievement.requirement;
-        break;
-      case 'xp_milestone':
-        shouldAward = user.totalXP >= achievement.requirement;
-        break;
-      case 'streak':
-        shouldAward = user.streak >= achievement.requirement;
-        break;
-      case 'level':
-        shouldAward = user.level >= achievement.requirement;
-        break;
-      case 'perfect_score':
-        shouldAward = user.perfectMissionsCount >= achievement.requirement;
-        break;
-      case 'special':
-        // For special achievements like "Skill Starter"
-        shouldAward = user.activeSkills.length >= achievement.requirement;
-        break;
-    }
-
-    if (shouldAward) {
-      user.achievements.push(achievement._id);
-      user.addXP(achievement.xpReward);
-      newAchievements.push(achievement);
-    }
-  }
-
-  if (newAchievements.length > 0) {
-    await user.save();
-  }
-
-  return newAchievements;
-};
-
-export const getMissionsBySkill = async (req, res) => {
-  try {
-    const missions = await Mission.find({ skillId: req.params.skillId }).sort('order');
+  // Auto-check if skill should be completed
+  const user = await User.findById(req.userId);
+  const skill = await Skill.findById(req.params.skillId);
+  
+  if (skill && user) {
+    const allCompleted = userMissions.length === missions.length && 
+                        userMissions.every(um => um.status === 'completed');
     
-    const userMissions = await UserMission.find({
-      userId: req.userId,
-      missionId: { $in: missions.map(m => m._id) }
-    });
-
-    const userMissionMap = {};
-    userMissions.forEach(um => {
-      userMissionMap[um.missionId.toString()] = um;
-    });
-
-    const missionsWithStatus = missions.map(mission => {
-      const userMission = userMissionMap[mission._id.toString()];
-      return {
-        ...mission.toObject(),
-        status: userMission?.status || 'locked',
-        attempts: userMission?.attempts || 0,
-        score: userMission?.score || 0,
-        monsterDefeated: userMission?.monsterDefeated || false
-      };
-    });
-
-    res.json({ missions: missionsWithStatus });
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    if (allCompleted && !user.completedSkills.some(cs => cs.skillId.toString() === skill._id.toString())) {
+      user.completedSkills.push({
+        skillId: skill._id,
+        completedAt: new Date(),
+        xpEarned: skill.xpReward
+      });
+      
+      user.activeSkills = user.activeSkills.filter(s => s.toString() !== skill._id.toString());
+      user.addXP(skill.xpReward);
+      await user.save();
+      
+      await checkAndAwardAchievements(user);
+    }
   }
-};
 
-export const getMissionById = async (req, res) => {
-  try {
-    const mission = await Mission.findById(req.params.id);
-    if (!mission) {
-      return res.status(404).json({ message: 'Mission not found' });
-    }
+  const userMissionMap = {};
+  userMissions.forEach(um => {
+    userMissionMap[um.missionId.toString()] = um;
+  });
 
-    const userMission = await UserMission.findOne({
-      userId: req.userId,
-      missionId: mission._id
-    });
+  const missionsWithStatus = missions.map(mission => {
+    const userMission = userMissionMap[mission._id.toString()];
+    return {
+      ...mission.toObject(),
+      status: userMission?.status || 'locked',
+      attempts: userMission?.attempts || 0,
+      score: userMission?.score || 0,
+      monsterDefeated: userMission?.monsterDefeated || false
+    };
+  });
 
-    res.json({
-      mission: {
-        ...mission.toObject(),
-        status: userMission?.status || 'locked',
-        attempts: userMission?.attempts || 0,
-        score: userMission?.score || 0
-      }
-    });
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+  successResponse(res, { missions: missionsWithStatus });
+});
+
+export const getMissionById = asyncHandler(async (req, res) => {
+  const mission = await Mission.findById(req.params.id);
+  if (!mission) {
+    return notFoundResponse(res, 'Mission not found');
   }
-};
 
-export const startMission = async (req, res) => {
-  try {
-    const userMission = await UserMission.findOne({
-      userId: req.userId,
-      missionId: req.params.id
-    });
+  const userMission = await UserMission.findOne({
+    userId: req.userId,
+    missionId: mission._id
+  });
 
-    if (!userMission) {
-      return res.status(404).json({ message: 'Mission not found' });
+  successResponse(res, {
+    mission: {
+      ...mission.toObject(),
+      status: userMission?.status || 'locked',
+      attempts: userMission?.attempts || 0,
+      score: userMission?.score || 0
     }
+  });
+});
 
-    if (userMission.status === 'locked') {
-      return res.status(400).json({ message: 'Mission is locked' });
-    }
+export const startMission = asyncHandler(async (req, res) => {
+  const userMission = await UserMission.findOne({
+    userId: req.userId,
+    missionId: req.params.id
+  });
 
-    userMission.status = 'in_progress';
-    await userMission.save();
-
-    res.json({ message: 'Mission started', userMission });
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+  if (!userMission) {
+    return notFoundResponse(res, 'Mission not found');
   }
-};
 
-export const submitMission = async (req, res) => {
-  try {
-    const { answer, success, score: providedScore } = req.body;
-    const mission = await Mission.findById(req.params.id);
-    
-    if (!mission) {
-      return res.status(404).json({ message: 'Mission not found' });
-    }
+  if (userMission.status === 'locked') {
+    return errorResponse(res, 'Mission is locked', 400);
+  }
 
-    const userMission = await UserMission.findOne({
-      userId: req.userId,
-      missionId: mission._id
-    });
+  userMission.status = 'in_progress';
+  await userMission.save();
 
-    if (!userMission) {
-      return res.status(404).json({ message: 'User mission not found' });
-    }
+  successResponse(res, { userMission }, 'Mission started');
+});
+
+export const submitMission = asyncHandler(async (req, res) => {
+  const { answer, success, score: providedScore } = req.body;
+  const mission = await Mission.findById(req.params.id);
+  
+  if (!mission) {
+    return notFoundResponse(res, 'Mission not found');
+  }
+
+  const userMission = await UserMission.findOne({
+    userId: req.userId,
+    missionId: mission._id
+  });
+
+  if (!userMission) {
+    return notFoundResponse(res, 'User mission not found');
+  }
 
     userMission.attempts += 1;
     userMission.userAnswer = answer;
@@ -235,72 +196,80 @@ export const submitMission = async (req, res) => {
           { status: 'available' },
           { upsert: true }
         );
-      } else {
-        const skill = await Skill.findById(mission.skillId);
-        const userSkillMissions = await UserMission.find({
-          userId: req.userId,
-          missionId: { $in: allMissions.map(m => m._id) }
-        });
+      }
+      
+      // Check if ALL missions in this skill are completed
+      const skill = await Skill.findById(mission.skillId);
+      const userSkillMissions = await UserMission.find({
+        userId: req.userId,
+        missionId: { $in: allMissions.map(m => m._id) }
+      });
 
-        const allCompleted = userSkillMissions.every(um => um.status === 'completed');
+      // Important: Check if we have UserMission records for ALL missions
+      // AND all of them are completed
+      const allCompleted = userSkillMissions.length === allMissions.length && 
+                          userSkillMissions.every(um => um.status === 'completed');
+      
+      let skillCompleted = false;
+      
+      if (allCompleted && !user.completedSkills.some(cs => cs.skillId.toString() === skill._id.toString())) {
+        console.log('✅ Skill completed:', skill.title);
         
-        if (allCompleted) {
-          user.completedSkills.push({
-            skillId: skill._id,
-            completedAt: new Date()
-          });
-          user.activeSkills = user.activeSkills.filter(s => s.toString() !== skill._id.toString());
-          user.addXP(skill.xpReward);
-          await user.save();
-          
-          // Check achievements again after skill completion
-          await checkAndAwardAchievements(user);
-        }
+        skillCompleted = true;
+        
+        // Add to completed skills
+        user.completedSkills.push({
+          skillId: skill._id,
+          completedAt: new Date(),
+          xpEarned: skill.xpReward
+        });
+        
+        // Remove from active skills
+        user.activeSkills = user.activeSkills.filter(s => s.toString() !== skill._id.toString());
+        
+        // Award skill completion XP
+        user.addXP(skill.xpReward);
+        await user.save();
+        
+        // Check achievements again after skill completion
+        await checkAndAwardAchievements(user);
       }
 
       await userMission.save();
 
-      res.json({
-        success: true,
-        message: 'Mission completed!',
-        xpEarned: mission.xpReward,
-        score,
-        userMission,
-        newAchievements: newAchievements.length > 0 ? newAchievements : undefined
-      });
-    } else {
-      userMission.status = 'failed';
-      await userMission.save();
-
-      res.json({
-        success: false,
-        message: 'Mission failed. Try again!',
-        score,
-        userMission
-      });
-    }
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
-  }
-};
-
-export const retryMission = async (req, res) => {
-  try {
-    const userMission = await UserMission.findOne({
-      userId: req.userId,
-      missionId: req.params.id
-    });
-
-    if (!userMission) {
-      return res.status(404).json({ message: 'Mission not found' });
-    }
-
-    userMission.status = 'available';
-    userMission.userAnswer = null;
+    successResponse(res, {
+      success: true,
+      xpEarned: mission.xpReward,
+      score,
+      userMission,
+      skillCompleted,
+      newAchievements: newAchievements.length > 0 ? newAchievements : undefined
+    }, 'Mission completed!');
+  } else {
+    userMission.status = 'failed';
     await userMission.save();
 
-    res.json({ message: 'Mission reset for retry', userMission });
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    successResponse(res, {
+      success: false,
+      score,
+      userMission
+    }, 'Mission failed. Try again!');
   }
-};
+});
+
+export const retryMission = asyncHandler(async (req, res) => {
+  const userMission = await UserMission.findOne({
+    userId: req.userId,
+    missionId: req.params.id
+  });
+
+  if (!userMission) {
+    return notFoundResponse(res, 'Mission not found');
+  }
+
+  userMission.status = 'available';
+  userMission.userAnswer = null;
+  await userMission.save();
+
+  successResponse(res, { userMission }, 'Mission reset for retry');
+});

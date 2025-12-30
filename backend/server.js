@@ -1,43 +1,33 @@
 import express from 'express';
-import mongoose from 'mongoose';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import authRoutes from './routes/auth.js';
-import userRoutes from './routes/user.js';
-import skillRoutes from './routes/skill.js';
-import missionRoutes from './routes/mission.js';
-import jobRoutes from './routes/job.js';
+import { config } from './config/environment.js';
+import connectDB from './config/database.js';
+import { setupMiddleware } from './config/middleware.js';
+import { setupRoutes } from './config/routes.js';
 import logger from './utils/logger.js';
 
 // Import models to register schemas
-import './models/User.js';
-import './models/Skill.js';
-import './models/Mission.js';
-import './models/UserMission.js';
-import './models/Achievement.js';
+import './models/index.js';
 
-dotenv.config();
+/**
+ * Skill Quest API Server
+ * Main application entry point
+ */
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+// Setup middleware
+setupMiddleware(app);
 
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/skillquest')
-  .then(() => logger.success('MongoDB connected'))
-  .catch(err => logger.error('MongoDB connection error:', err));
+// Connect to database
+connectDB();
 
-app.use('/api/auth', authRoutes);
-app.use('/api/user', userRoutes);
-app.use('/api/skills', skillRoutes);
-app.use('/api/missions', missionRoutes);
-app.use('/api/jobs', jobRoutes);
+// Setup routes
+setupRoutes(app);
 
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Skill Quest API is running' });
-});
-
-const PORT = process.env.PORT || 5001;
+// Start server
+const PORT = config.port;
 app.listen(PORT, () => {
-  logger.success(`Server running on port ${PORT}`);
+  logger.success(`🚀 Server running on port ${PORT}`);
+  logger.info(`📝 Environment: ${config.nodeEnv}`);
+  logger.info(`🔗 Health check: http://localhost:${PORT}/api/health`);
 });

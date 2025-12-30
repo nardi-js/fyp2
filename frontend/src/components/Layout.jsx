@@ -3,12 +3,14 @@ import { useEffect, useState, useRef } from 'react';
 import { Home, Sword, Briefcase, User, LogOut, Settings, ChevronUp, Menu, X } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { motion, AnimatePresence } from 'framer-motion';
-import api from '../lib/api';
+import { userService } from '../services';
+import { useSoundEffect } from '../utils/sounds';
 
 const Layout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, updateUser } = useAuthStore();
+  const { playSound } = useSoundEffect();
   const [userStats, setUserStats] = useState(null);
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -39,7 +41,7 @@ const Layout = () => {
   useEffect(() => {
     const fetchUserStats = async () => {
       try {
-        const { data } = await api.get('/user/dashboard');
+        const data = await userService.getUserStats();
         setUserStats(data);
         // Update the auth store with latest data
         updateUser({
@@ -104,7 +106,10 @@ const Layout = () => {
           <span className="font-bold text-white text-lg tracking-wide">Skill Quest</span>
         </div>
         <button
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          onClick={() => {
+            playSound('menu');
+            setIsMobileMenuOpen(!isMobileMenuOpen);
+          }}
           className="p-2 text-gray-300 hover:text-white bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors"
         >
           {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -153,6 +158,7 @@ const Layout = () => {
               <Link
                 key={item.path}
                 to={item.path}
+                onClick={() => playSound('nav')}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                   isActive
                     ? 'bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg shadow-game-purple/50'
@@ -177,14 +183,20 @@ const Layout = () => {
                 className="absolute bottom-full left-4 right-4 mb-2 bg-game-dark border border-game-purple/30 rounded-lg overflow-hidden shadow-xl"
               >
                 <button
-                  onClick={handleSettingsClick}
+                  onClick={() => {
+                    playSound('pop');
+                    handleSettingsClick();
+                  }}
                   className="flex items-center gap-3 px-4 py-3 text-gray-300 hover:text-white hover:bg-white/5 transition-all w-full"
                 >
                   <Settings className="w-5 h-5" />
                   <span className="font-medium">Settings</span>
                 </button>
                 <button
-                  onClick={handleLogout}
+                  onClick={() => {
+                    playSound('logout');
+                    handleLogout();
+                  }}
                   className="flex items-center gap-3 px-4 py-3 text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all w-full border-t border-white/10"
                 >
                   <LogOut className="w-5 h-5" />
@@ -196,7 +208,10 @@ const Layout = () => {
 
           {/* Settings Gear Button */}
           <button
-            onClick={() => setShowSettingsMenu(!showSettingsMenu)}
+            onClick={() => {
+              playSound('toggle');
+              setShowSettingsMenu(!showSettingsMenu);
+            }}
             className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-all w-full ${
               showSettingsMenu 
                 ? 'bg-game-purple/20 text-white' 

@@ -1,107 +1,49 @@
-import jwt from 'jsonwebtoken';
 import { validationResult } from 'express-validator';
-import User from '../models/User.js';
+import { authService } from '../services/index.js';
+import { successResponse, errorResponse, validationErrorResponse } from '../utils/responseHelper.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
-export const signup = async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
-
-    const { email, password, username } = req.body;
-
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: 'Email already registered' });
-    }
-
-    const user = new User({
-      email,
-      password,
-      username
-    });
-
-    await user.save();
-
-    const token = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
-
-    res.status(201).json({
-      message: 'User created successfully',
-      token,
-      user: {
-        id: user._id,
-        email: user.email,
-        username: user.username,
-        level: user.level,
-        xp: user.xp
-      }
-    });
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+export const signup = asyncHandler(async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return validationErrorResponse(res, errors.array());
   }
-};
 
-export const signin = async (req, res) => {
+  const { email, password, username } = req.body;
+
   try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
-
-    const { email, password } = req.body;
-
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    const isPasswordValid = await user.comparePassword(password);
-    if (!isPasswordValid) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const lastLogin = new Date(user.lastLoginDate);
-    lastLogin.setHours(0, 0, 0, 0);
+    const result = await authService.register(username, email, password);
     
-    const daysDiff = Math.floor((today - lastLogin) / (1000 * 60 * 60 * 24));
-    
-    if (daysDiff === 1) {
-      user.streak += 1;
-    } else if (daysDiff > 1) {
-      user.streak = 1;
-    }
-    
-    user.lastLoginDate = new Date();
-    await user.save();
-
-    const token = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
+    successResponse(
+      res, 
+      result, 
+      'User created successfully', 
+      201
     );
-
-    res.json({
-      message: 'Login successful',
-      token,
-      user: {
-        id: user._id,
-        email: user.email,
-        username: user.username,
-        level: user.level,
-        xp: user.xp,
-        streak: user.streak,
-        darah: user.darah,
-        maxDarah: user.maxDarah
-      }
-    });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    if (error.message === 'Email already registered' || error.message === 'Username already taken') {
+      return errorResponse(res, error.message, 400);
+    }
+    throw error;
   }
-};
+});
+
+export const signin = asyncHandler(async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return validationErrorResponse(res, errors.array());
+  }
+
+  const { email, password } = req.body;
+
+  try {
+    const result = await authService.login(email, password);
+    
+    successResponse(res, result, 'Login successful');
+  } catch (error) {
+    if (error.message === 'Invalid email or password') {
+      return errorResponse(res, 'Invalid credentials', 401);
+    }
+    throw error;
+  }
+});

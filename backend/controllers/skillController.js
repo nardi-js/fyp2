@@ -1,207 +1,117 @@
+import { skillService } from '../services/index.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { successResponse, errorResponse, notFoundResponse } from '../utils/responseHelper.js';
+import checkAndAwardAchievements from '../utils/achievementHelper.js';
 import Skill from '../models/Skill.js';
 import User from '../models/User.js';
 import Mission from '../models/Mission.js';
 import UserMission from '../models/UserMission.js';
-import Achievement from '../models/Achievement.js';
 
-// Helper function to check and award achievements
-const checkAndAwardAchievements = async (user) => {
-  const allAchievements = await Achievement.find();
-  const newAchievements = [];
+export const getAllSkills = asyncHandler(async (req, res) => {
+  const { search, category } = req.query;
+  const skills = await skillService.getAllSkillsWithProgress(req.userId, { search, category });
+  successResponse(res, { skills });
+});
 
-  for (const achievement of allAchievements) {
-    if (user.achievements.some(a => a.toString() === achievement._id.toString())) {
-      continue;
-    }
+export const getRecommendedSkills = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.userId);
+  const interestSkills = user.interests.map(i => i.skill);
+  
+  const skills = await skillService.getAllSkills({
+    category: interestSkills
+  });
 
-    let shouldAward = false;
+  successResponse(res, { skills: skills.slice(0, 6) });
+});
 
-    switch (achievement.type) {
-      case 'mission_count':
-        shouldAward = user.completedMissionsCount >= achievement.requirement;
-        break;
-      case 'skill_completion':
-        shouldAward = user.completedSkills.length >= achievement.requirement;
-        break;
-      case 'xp_milestone':
-        shouldAward = user.totalXP >= achievement.requirement;
-        break;
-      case 'streak':
-        shouldAward = user.streak >= achievement.requirement;
-        break;
-      case 'level':
-        shouldAward = user.level >= achievement.requirement;
-        break;
-      case 'perfect_score':
-        shouldAward = user.perfectMissionsCount >= achievement.requirement;
-        break;
-      case 'special':
-        shouldAward = user.activeSkills.length >= achievement.requirement;
-        break;
-    }
+export const getSkillById = asyncHandler(async (req, res) => {
+  const skillWithProgress = await skillService.getSkillWithProgress(req.params.id, req.userId);
+  successResponse(res, { skill: skillWithProgress });
+});
 
-    if (shouldAward) {
-      user.achievements.push(achievement._id);
-      user.addXP(achievement.xpReward);
-      newAchievements.push(achievement);
-    }
+export const takeSkill = asyncHandler(async (req, res) => {
+  const skill = await Skill.findById(req.params.id).populate('prerequisites');
+  if (!skill) {
+    return notFoundResponse(res, 'Skill not found');
   }
 
-  if (newAchievements.length > 0) {
-    await user.save();
+  const user = await User.findById(req.userId);
+
+  if (user.activeSkills.includes(skill._id)) {
+    return errorResponse(res, 'Skill already active', 400);
   }
 
-  return newAchievements;
-};
-
-export const getAllSkills = async (req, res) => {
-  try {
-    const { search, category } = req.query;
-    let query = { isActive: true };
-
-    if (search) {
-      query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } }
-      ];
+  // Check if all prerequisites are completed
+  if (skill.prerequisites && skill.prerequisites.length > 0) {
+    const incompletedPrereqs = [];
+    for (const prereq of skill.prerequisites) {
+      const isCompleted = user.completedSkills.some(
+        cs => cs.skillId.toString() === prereq._id.toString()
+      );
+      if (!isCompleted) {
+        incompletedPrereqs.push(prereq.title);
+      }
     }
-
-    if (category) {
-      query.category = category;
-    }
-
-    const skills = await Skill.find(query)
-      .populate('prerequisites')
-      .populate('relatedSkills');
-
-    const user = await User.findById(req.userId);
     
-    const skillsWithProgress = await Promise.all(skills.map(async (skill) => {
-      const missions = await Mission.find({ skillId: skill._id });
-      const userMissions = await UserMission.find({
-        userId: req.userId,
-        missionId: { $in: missions.map(m => m._id) }
-      });
+    if (incompletedPrereqs.length > 0) {
+      return errorResponse(res, `You must complete these skills first: ${incompletedPrereqs.join(', ')}`, 400);
+    }
+  }
 
-      const completedMissions = userMissions.filter(um => um.status === 'completed').length;
-      const progress = missions.length > 0 ? (completedMissions / missions.length) * 100 : 0;
+  user.activeSkills.push(skill._id);
+  await user.save();
 
-      const isActive = user.activeSkills.some(s => s.toString() === skill._id.toString());
-      const isCompleted = user.completedSkills.some(s => s.skillId.toString() === skill._id.toString());
+  // Check for "Skill Starter" achievement
+  const newAchievements = await checkAndAwardAchievements(user);
 
-      return {
-        ...skill.toObject(),
-        progress,
-        isActive,
-        isCompleted,
-        totalMissions: missions.length
-      };
+  const missions = await Mission.find({ skillId: skill._id }).sort('order');
+  
+  // Batch check existing missions
+  const existingUserMissions = await UserMission.find({
+    userId: req.userId,
+    missionId: { $in: missions.map(m => m._id) }
+  });
+
+  const existingMissionIds = new Set(existingUserMissions.map(um => um.missionId.toString()));
+  
+  // Bulk insert new missions
+  const newUserMissions = missions
+    .filter(mission => !existingMissionIds.has(mission._id.toString()))
+    .map((mission, index) => ({
+      userId: req.userId,
+      missionId: mission._id,
+      status: index === 0 ? 'available' : 'locked'
     }));
 
-    res.json({ skills: skillsWithProgress });
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+  if (newUserMissions.length > 0) {
+    await UserMission.insertMany(newUserMissions);
   }
-};
 
-export const getRecommendedSkills = async (req, res) => {
-  try {
-    const user = await User.findById(req.userId);
-    
-    const interestSkills = user.interests.map(i => i.skill);
-    
-    const skills = await Skill.find({
-      isActive: true,
-      $or: [
-        { category: { $in: interestSkills } },
-        { title: { $in: interestSkills.map(s => new RegExp(s, 'i')) } }
-      ]
-    }).limit(6);
-
-    res.json({ skills });
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
-  }
-};
-
-export const getSkillById = async (req, res) => {
-  try {
-    const skill = await Skill.findById(req.params.id)
-      .populate('prerequisites')
-      .populate('relatedSkills')
-      .populate('missions');
-
-    if (!skill) {
-      return res.status(404).json({ message: 'Skill not found' });
-    }
-
-    const user = await User.findById(req.userId);
-    const isActive = user.activeSkills.some(s => s.toString() === skill._id.toString());
-    const isCompleted = user.completedSkills.some(s => s.skillId.toString() === skill._id.toString());
-
-    const userMissions = await UserMission.find({
-      userId: req.userId,
-      missionId: { $in: skill.missions.map(m => m._id) }
+  // Check if skill should be auto-completed (all missions already done)
+  const allUserMissions = await UserMission.find({
+    userId: req.userId,
+    missionId: { $in: missions.map(m => m._id) }
+  });
+  
+  const allCompleted = allUserMissions.length === missions.length && 
+                      allUserMissions.every(um => um.status === 'completed');
+  
+  if (allCompleted && !user.completedSkills.some(cs => cs.skillId.toString() === skill._id.toString())) {
+    user.completedSkills.push({
+      skillId: skill._id,
+      completedAt: new Date(),
+      xpEarned: skill.xpReward
     });
-
-    const completedMissions = userMissions.filter(um => um.status === 'completed').length;
-    const progress = skill.missions.length > 0 ? (completedMissions / skill.missions.length) * 100 : 0;
-
-    res.json({
-      skill: {
-        ...skill.toObject(),
-        isActive,
-        isCompleted,
-        progress
-      }
-    });
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
-  }
-};
-
-export const takeSkill = async (req, res) => {
-  try {
-    const skill = await Skill.findById(req.params.id);
-    if (!skill) {
-      return res.status(404).json({ message: 'Skill not found' });
-    }
-
-    const user = await User.findById(req.userId);
-
-    if (user.activeSkills.includes(skill._id)) {
-      return res.status(400).json({ message: 'Skill already active' });
-    }
-
-    user.activeSkills.push(skill._id);
+    user.addXP(skill.xpReward);
+    
+    user.activeSkills = user.activeSkills.filter(s => s.toString() !== skill._id.toString());
     await user.save();
-
-    // Check for "Skill Starter" achievement
-    const newAchievements = await checkAndAwardAchievements(user);
-
-    const missions = await Mission.find({ skillId: skill._id }).sort('order');
     
-    for (let i = 0; i < missions.length; i++) {
-      const existingUserMission = await UserMission.findOne({
-        userId: req.userId,
-        missionId: missions[i]._id
-      });
-
-      if (!existingUserMission) {
-        await UserMission.create({
-          userId: req.userId,
-          missionId: missions[i]._id,
-          status: i === 0 ? 'available' : 'locked'
-        });
-      }
-    }
-
-    res.json({
-      message: 'Skill activated successfully',
-      skill,
-      newAchievements: newAchievements.length > 0 ? newAchievements : undefined
-    });
-  } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    await checkAndAwardAchievements(user);
   }
-};
+
+  successResponse(res, {
+    skill,
+    newAchievements: newAchievements.length > 0 ? newAchievements : undefined
+  }, 'Skill activated successfully');
+});

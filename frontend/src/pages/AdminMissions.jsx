@@ -1,0 +1,733 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import axios from 'axios';
+
+const AdminMissions = () => {
+  const navigate = useNavigate();
+  const [missions, setMissions] = useState([]);
+  const [skills, setSkills] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingMission, setEditingMission] = useState(null);
+  const [selectedSkill, setSelectedSkill] = useState('');
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    type: 'mcq',
+    skillId: '',
+    order: 1,
+    xpReward: 50,
+    difficulty: 'medium',
+    content: {},
+    monster: {
+      name: 'Code Goblin',
+      type: 'bug',
+      health: 50,
+      attack: 10,
+      image: '👾'
+    }
+  });
+
+  useEffect(() => {
+    const token = localStorage.getItem('adminToken');
+    if (!token) {
+      navigate('/admin/login');
+      return;
+    }
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const token = localStorage.getItem('adminToken');
+      const [missionsRes, skillsRes] = await Promise.all([
+        axios.get('http://localhost:5000/api/admin/missions', {
+          headers: { Authorization: `Bearer ${token}` }
+        }),
+        axios.get('http://localhost:5000/api/admin/skills', {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+      ]);
+      setMissions(missionsRes.data.missions);
+      setSkills(skillsRes.data.skills);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const token = localStorage.getItem('adminToken');
+
+    try {
+      if (editingMission) {
+        await axios.put(
+          `http://localhost:5000/api/admin/missions/${editingMission._id}`,
+          formData,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+      } else {
+        await axios.post(
+          'http://localhost:5000/api/admin/missions',
+          formData,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+      }
+      
+      setShowForm(false);
+      setEditingMission(null);
+      resetForm();
+      fetchData();
+    } catch (error) {
+      console.error('Error saving mission:', error);
+      alert(error.response?.data?.message || 'Error saving mission');
+    }
+  };
+
+  const handleEdit = (mission) => {
+    setEditingMission(mission);
+    setFormData({
+      title: mission.title,
+      description: mission.description,
+      type: mission.type,
+      skillId: mission.skillId._id,
+      order: mission.order,
+      xpReward: mission.xpReward,
+      difficulty: mission.difficulty,
+      content: mission.content || {},
+      monster: mission.monster || {
+        name: 'Code Goblin',
+        type: 'bug',
+        health: 50,
+        attack: 10,
+        image: '👾'
+      }
+    });
+    setShowForm(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (!confirm('Are you sure you want to delete this mission?')) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('adminToken');
+      await axios.delete(`http://localhost:5000/api/admin/missions/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      fetchData();
+    } catch (error) {
+      console.error('Error deleting mission:', error);
+      alert(error.response?.data?.message || 'Error deleting mission');
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      title: '',
+      description: '',
+      type: 'mcq',
+      skillId: '',
+      order: 1,
+      xpReward: 50,
+      difficulty: 'medium',
+      content: {},
+      monster: {
+        name: 'Code Goblin',
+        type: 'bug',
+        health: 50,
+        attack: 10,
+        image: '👾'
+      }
+    });
+  };
+
+  const renderContentFields = () => {
+    switch (formData.type) {
+      case 'mcq':
+        const questions = formData.content.questions || [{ question: '', options: ['', '', '', ''], correctAnswer: '' }];
+        return (
+          <div className="space-y-6">
+            {questions.map((q, qIndex) => (
+              <div key={qIndex} className="space-y-3 p-4 bg-white/5 rounded-lg">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-gray-900 font-medium">Question {qIndex + 1}</h4>
+                  {questions.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newQuestions = questions.filter((_, i) => i !== qIndex);
+                        setFormData({ ...formData, content: { questions: newQuestions } });
+                      }}
+                      className="text-red-400 hover:text-red-300 text-sm"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">Question</label>
+                  <textarea
+                    required
+                    rows={2}
+                    value={q.question}
+                    onChange={(e) => {
+                      const newQuestions = [...questions];
+                      newQuestions[qIndex].question = e.target.value;
+                      setFormData({ ...formData, content: { questions: newQuestions } });
+                    }}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">Options (4 options)</label>
+                  {[0, 1, 2, 3].map((optIndex) => (
+                    <input
+                      key={optIndex}
+                      type="text"
+                      required
+                      placeholder={`Option ${optIndex + 1}`}
+                      value={q.options[optIndex] || ''}
+                      onChange={(e) => {
+                        const newQuestions = [...questions];
+                        newQuestions[qIndex].options[optIndex] = e.target.value;
+                        setFormData({ ...formData, content: { questions: newQuestions } });
+                      }}
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent mb-2"
+                    />
+                  ))}
+                </div>
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">Correct Answer</label>
+                  <select
+                    required
+                    value={q.correctAnswer}
+                    onChange={(e) => {
+                      const newQuestions = [...questions];
+                      newQuestions[qIndex].correctAnswer = e.target.value;
+                      setFormData({ ...formData, content: { questions: newQuestions } });
+                    }}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  >
+                    <option value="">Select Correct Answer</option>
+                    {q.options.filter(opt => opt).map((opt, i) => (
+                      <option key={i} value={opt}>{opt}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setFormData({
+                  ...formData,
+                  content: {
+                    questions: [...questions, { question: '', options: ['', '', '', ''], correctAnswer: '' }]
+                  }
+                });
+              }}
+              className="w-full py-2 bg-green-500/20 hover:bg-green-500/30 text-green-300 rounded-lg"
+            >
+              + Add Question
+            </button>
+          </div>
+        );
+
+      case 'writing':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">Prompt</label>
+              <textarea
+                required
+                rows={3}
+                value={formData.content.prompt || ''}
+                onChange={(e) => setFormData({ 
+                  ...formData, 
+                  content: { ...formData.content, prompt: e.target.value }
+                })}
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">Minimum Words</label>
+              <input
+                type="number"
+                required
+                value={formData.content.minWords || 50}
+                onChange={(e) => setFormData({ 
+                  ...formData, 
+                  content: { ...formData.content, minWords: parseInt(e.target.value) }
+                })}
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+              />
+            </div>
+          </div>
+        );
+
+      case 'reading':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">Reading Material (Markdown supported)</label>
+              <textarea
+                required
+                rows={10}
+                value={formData.content.readingMaterial || ''}
+                onChange={(e) => setFormData({ 
+                  ...formData, 
+                  content: { readingMaterial: e.target.value }
+                })}
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent font-mono text-sm"
+                placeholder="# Title\n\nYour content here with **markdown** support"
+              />
+            </div>
+          </div>
+        );
+
+      case 'coding':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">Problem Description</label>
+              <textarea
+                required
+                rows={3}
+                value={formData.content.prompt || ''}
+                onChange={(e) => setFormData({ 
+                  ...formData, 
+                  content: { ...formData.content, prompt: e.target.value }
+                })}
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">Starter Code</label>
+              <textarea
+                rows={5}
+                value={formData.content.starterCode || ''}
+                onChange={(e) => setFormData({ 
+                  ...formData, 
+                  content: { ...formData.content, starterCode: e.target.value }
+                })}
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent font-mono"
+              />
+            </div>
+          </div>
+        );
+
+      case 'matching':
+        const pairs = formData.content.pairs || [{ left: '', right: '' }];
+        return (
+          <div className="space-y-4">
+            {pairs.map((pair, pIndex) => (
+              <div key={pIndex} className="grid grid-cols-2 gap-4 p-4 bg-white/5 rounded-lg">
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">Left Item {pIndex + 1}</label>
+                  <input
+                    type="text"
+                    required
+                    value={pair.left}
+                    onChange={(e) => {
+                      const newPairs = [...pairs];
+                      newPairs[pIndex].left = e.target.value;
+                      setFormData({ ...formData, content: { pairs: newPairs } });
+                    }}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">Right Item {pIndex + 1}</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      required
+                      value={pair.right}
+                      onChange={(e) => {
+                        const newPairs = [...pairs];
+                        newPairs[pIndex].right = e.target.value;
+                        setFormData({ ...formData, content: { pairs: newPairs } });
+                      }}
+                      className="flex-1 px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                    />
+                    {pairs.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newPairs = pairs.filter((_, i) => i !== pIndex);
+                          setFormData({ ...formData, content: { pairs: newPairs } });
+                        }}
+                        className="px-3 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setFormData({
+                  ...formData,
+                  content: { pairs: [...pairs, { left: '', right: '' }] }
+                });
+              }}
+              className="w-full py-2 bg-green-500/20 hover:bg-green-500/30 text-green-300 rounded-lg"
+            >
+              + Add Pair
+            </button>
+          </div>
+        );
+
+      case 'project':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">Project Requirements</label>
+              <textarea
+                required
+                rows={5}
+                value={formData.content.prompt || ''}
+                onChange={(e) => setFormData({ 
+                  ...formData, 
+                  content: { ...formData.content, prompt: e.target.value }
+                })}
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                placeholder="Describe the project requirements..."
+              />
+            </div>
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">Starter Code (optional)</label>
+              <textarea
+                rows={5}
+                value={formData.content.starterCode || ''}
+                onChange={(e) => setFormData({ 
+                  ...formData, 
+                  content: { ...formData.content, starterCode: e.target.value }
+                })}
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent font-mono"
+              />
+            </div>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  const filteredMissions = selectedSkill 
+    ? missions.filter(m => m.skillId._id === selectedSkill)
+    : missions;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 shadow-sm">
+        <div className="container mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Link to="/admin/dashboard" className="text-gray-600 hover:text-gray-900">
+                ← Back
+              </Link>
+              <h1 className="text-2xl font-bold text-gray-900">Manage Missions</h1>
+            </div>
+            <button
+              onClick={() => {
+                setEditingMission(null);
+                resetForm();
+                setShowForm(true);
+              }}
+              className="px-6 py-2 bg-gray-900 text-white rounded-lg font-semibold hover:bg-gray-800 transition-all"
+            >
+              + Add Mission
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-6 py-8">
+        {/* Filter */}
+        <div className="mb-6">
+          <label className="block text-gray-700 text-sm font-medium mb-2">Filter by Skill</label>
+          <select
+            value={selectedSkill}
+            onChange={(e) => setSelectedSkill(e.target.value)}
+            className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+          >
+            <option value="">All Skills</option>
+            {skills.map((skill) => (
+              <option key={skill._id} value={skill._id}>{skill.title}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Form Modal */}
+        {showForm && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-2xl p-8 max-w-2xl w-full border border-gray-200 max-h-[90vh] overflow-y-auto">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">
+                {editingMission ? 'Edit Mission' : 'Create New Mission'}
+              </h2>
+              
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">Title</label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">Skill</label>
+                    <select
+                      required
+                      value={formData.skillId}
+                      onChange={(e) => setFormData({ ...formData, skillId: e.target.value })}
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                    >
+                      <option value="">Select Skill</option>
+                      {skills.map((skill) => (
+                        <option key={skill._id} value={skill._id}>{skill.title}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">Description</label>
+                  <textarea
+                    required
+                    rows={2}
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  />
+                </div>
+
+                <div className="grid grid-cols-4 gap-4">
+                  <div>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">Type</label>
+                    <select
+                      value={formData.type}
+                      onChange={(e) => setFormData({ ...formData, type: e.target.value, content: {} })}
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                    >
+                      <option value="mcq">MCQ</option>
+                      <option value="writing">Writing</option>
+                      <option value="reading">Reading</option>
+                      <option value="coding">Coding</option>
+                      <option value="matching">Matching</option>
+                      <option value="project">Project</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">Order</label>
+                    <input
+                      type="number"
+                      required
+                      value={formData.order}
+                      onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) })}
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">XP</label>
+                    <input
+                      type="number"
+                      required
+                      value={formData.xpReward}
+                      onChange={(e) => setFormData({ ...formData, xpReward: parseInt(e.target.value) })}
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">Difficulty</label>
+                    <select
+                      value={formData.difficulty}
+                      onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                    >
+                      <option value="easy">Easy</option>
+                      <option value="medium">Medium</option>
+                      <option value="hard">Hard</option>
+                      <option value="advanced">Advanced</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="border-t border-white/20 pt-4">
+                  <h3 className="text-gray-900 font-semibold mb-4">Mission Content</h3>
+                  {renderContentFields()}
+                </div>
+
+                <div className="border-t border-white/20 pt-4">
+                  <h3 className="text-gray-900 font-semibold mb-4">Monster Settings</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-gray-700 text-sm font-medium mb-2">Monster Name</label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.monster?.name || ''}
+                        onChange={(e) => setFormData({ 
+                          ...formData, 
+                          monster: { ...formData.monster, name: e.target.value }
+                        })}
+                        className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-700 text-sm font-medium mb-2">Monster Type</label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.monster?.type || ''}
+                        onChange={(e) => setFormData({ 
+                          ...formData, 
+                          monster: { ...formData.monster, type: e.target.value }
+                        })}
+                        className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                        placeholder="bug, error, logic, etc."
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-700 text-sm font-medium mb-2">Health</label>
+                      <input
+                        type="number"
+                        required
+                        value={formData.monster?.health || 50}
+                        onChange={(e) => setFormData({ 
+                          ...formData, 
+                          monster: { ...formData.monster, health: parseInt(e.target.value) }
+                        })}
+                        className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-700 text-sm font-medium mb-2">Attack</label>
+                      <input
+                        type="number"
+                        required
+                        value={formData.monster?.attack || 10}
+                        onChange={(e) => setFormData({ 
+                          ...formData, 
+                          monster: { ...formData.monster, attack: parseInt(e.target.value) }
+                        })}
+                        className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                      />
+                    </div>
+                    <div className="col-span-2">
+                      <label className="block text-gray-700 text-sm font-medium mb-2">Monster Image (Emoji)</label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.monster?.image || ''}
+                        onChange={(e) => setFormData({ 
+                          ...formData, 
+                          monster: { ...formData.monster, image: e.target.value }
+                        })}
+                        className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent text-2xl text-center"
+                        placeholder="👾"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-4 mt-6">
+                  <button
+                    type="submit"
+                    className="flex-1 bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition-all"
+                  >
+                    {editingMission ? 'Update' : 'Create'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowForm(false);
+                      setEditingMission(null);
+                      resetForm();
+                    }}
+                    className="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-all"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Missions List */}
+        {loading ? (
+          <div className="text-gray-900 text-center text-2xl">Loading...</div>
+        ) : (
+          <div className="space-y-4">
+            {filteredMissions.map((mission) => (
+              <div
+                key={mission._id}
+                className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h3 className="text-xl font-bold text-gray-900">{mission.title}</h3>
+                      <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-medium">
+                        {mission.skillId.title}
+                      </span>
+                    </div>
+                    <p className="text-gray-600 text-sm mb-3">{mission.description}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium capitalize">
+                        {mission.type}
+                      </span>
+                      <span className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-medium">
+                        Order: {mission.order}
+                      </span>
+                      <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-medium">
+                        {mission.xpReward} XP
+                      </span>
+                      <span className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-medium capitalize">
+                        {mission.difficulty}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleEdit(mission)}
+                      className="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded font-medium"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(mission._id)}
+                      className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded font-medium"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AdminMissions;

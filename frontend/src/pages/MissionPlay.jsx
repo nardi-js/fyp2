@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Zap, CheckCircle, BookOpen, Code, PenTool } from 'lucide-react';
+import { ArrowLeft, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
-import ReactMarkdown from 'react-markdown';
-import api from '../lib/api';
+import { missionService } from '../services';
+import { cacheManager } from '../lib/cache';
 import { useAuthStore } from '../store/authStore';
 import BattleArena from '../components/BattleArena';
+import QuestionProgress from '../components/mission/QuestionProgress';
+import AnswerOption from '../components/mission/AnswerOption';
+import ReadingContent from '../components/mission/ReadingContent';
+import CodingChallenge from '../components/mission/CodingChallenge';
+import WritingPrompt from '../components/mission/WritingPrompt';
+import MatchingQuestion from '../components/mission/MatchingQuestion';
+import LoadingSpinner from '../components/shared/LoadingSpinner';
+import MissionResult from '../components/shared/MissionResult';
 
 const MissionPlay = () => {
   const { id } = useParams();
@@ -35,7 +43,7 @@ const MissionPlay = () => {
 
   const fetchMission = async () => {
     try {
-      const { data } = await api.get(`/missions/${id}`);
+      const data = await missionService.getMissionById(id);
       setMission(data.mission);
       
       if (data.mission.status === 'locked') {
@@ -44,7 +52,7 @@ const MissionPlay = () => {
       }
       
       if (data.mission.status !== 'in_progress' && data.mission.status !== 'completed') {
-        await api.post(`/missions/${id}/start`);
+        await missionService.startMission(id);
       }
     } catch (error) {
       toast.error('Failed to load mission');
@@ -60,19 +68,31 @@ const MissionPlay = () => {
       
       if (mission.type === 'mcq') {
         const questions = mission.content.questions || [];
-        score = (correctAnswers / questions.length) * 100;
+        // Calculate score from answers object to ensure accuracy
+        let correctCount = 0;
+        questions.forEach((question, index) => {
+          if (answers[index] === question.correctAnswer) {
+            correctCount++;
+          }
+        });
+        score = (correctCount / questions.length) * 100;
         finalAnswer = answers;
       } else if (mission.type === 'matching') {
         const pairs = mission.content.pairs || [];
         const matchingAnswer = {};
+        let correctCount = 0;
         
         pairs.forEach((pair, index) => {
           if (answers[index]) {
             matchingAnswer[pair.left] = answers[index];
+            // Check if answer is correct
+            if (answers[index] === pair.right) {
+              correctCount++;
+            }
           }
         });
         
-        score = (correctAnswers / pairs.length) * 100;
+        score = (correctCount / pairs.length) * 100;
         finalAnswer = matchingAnswer;
       } else if (mission.type === 'coding') {
         finalAnswer = answers[0];
@@ -84,17 +104,41 @@ const MissionPlay = () => {
         score = 100;
       }
       
-      const { data } = await api.post(`/missions/${id}/submit`, { 
+      const data = await missionService.submitMission(id, { 
         answer: finalAnswer,
         success,
         score 
       });
 
+      // Invalidate cache after mission complete to refresh data
+      cacheManager.remove('dashboard');
+      cacheManager.remove('skills');
+      cacheManager.remove(`missions_${mission.skillId}`);
+
       if (success) {
         updateUser({ xp: user.xp + (data.xpEarned || mission.xpReward) });
-        setTimeout(() => {
-          navigate(`/dashboard/missions/${mission.skillId}`);
-        }, 3000);
+        
+        // Check if skill is completed
+        if (data.skillCompleted) {
+          // Skill completed! Show special notification
+          toast.success('🎉 Skill Completed! Redirecting to Skills page...', {
+            duration: 3000,
+            style: {
+              background: '#10b981',
+              color: '#fff',
+              fontWeight: 'bold'
+            }
+          });
+          
+          setTimeout(() => {
+            navigate('/dashboard/skills');
+          }, 3000);
+        } else {
+          // Still have more missions, go to mission list
+          setTimeout(() => {
+            navigate(`/dashboard/missions/${mission.skillId}`);
+          }, 3000);
+        }
       } else {
         setTimeout(() => {
           navigate(`/dashboard/missions/${mission.skillId}`);
@@ -107,56 +151,21 @@ const MissionPlay = () => {
 
   const renderReadingContent = () => {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center gap-3 mb-4">
-          <BookOpen className="w-5 h-5 md:w-6 md:h-6 text-game-cyan" />
-          <h2 className="text-xl md:text-2xl font-bold">Reading Material</h2>
-        </div>
-        
-        <div className="prose prose-invert prose-sm md:prose-base lg:prose-lg max-w-none text-gray-300 leading-relaxed">
-          <ReactMarkdown
-            components={{
-              h1: ({node, ...props}) => <h1 className="text-2xl md:text-3xl font-bold text-white mb-4 mt-6" {...props} />,
-              h2: ({node, ...props}) => <h2 className="text-xl md:text-2xl font-bold text-white mb-3 mt-5" {...props} />,
-              h3: ({node, ...props}) => <h3 className="text-lg md:text-xl font-bold text-white mb-2 mt-4" {...props} />,
-              p: ({node, ...props}) => <p className="text-sm md:text-base text-gray-300 mb-4 leading-relaxed" {...props} />,
-              ul: ({node, ...props}) => <ul className="list-disc list-inside mb-4 space-y-2 text-sm md:text-base" {...props} />,
-              ol: ({node, ...props}) => <ol className="list-decimal list-inside mb-4 space-y-2 text-sm md:text-base" {...props} />,
-              li: ({node, ...props}) => <li className="text-gray-300 ml-4" {...props} />,
-              code: ({node, inline, ...props}) => 
-                inline 
-                  ? <code className="bg-game-purple/30 text-game-cyan px-1.5 py-0.5 rounded text-sm" {...props} />
-                  : <code className="block bg-black/50 text-green-400 p-3 md:p-4 rounded-lg overflow-x-auto text-xs md:text-sm font-mono" {...props} />,
-              pre: ({node, ...props}) => <pre className="bg-black/50 p-3 md:p-4 rounded-lg overflow-x-auto mb-4" {...props} />,
-              blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-game-cyan pl-4 italic text-gray-400 my-4" {...props} />,
-              strong: ({node, ...props}) => <strong className="text-white font-bold" {...props} />,
-              em: ({node, ...props}) => <em className="text-game-cyan italic" {...props} />,
-              a: ({node, ...props}) => <a className="text-game-cyan hover:text-game-purple underline" {...props} />,
-            }}
-          >
-            {mission.content.readingMaterial}
-          </ReactMarkdown>
-        </div>
-
-        <button
-          onClick={() => {
-            setReadingComplete(true);
-            setIsAttacking(true);
-            setTimeout(() => {
-              setMonsterHealth(0);
-              setIsAttacking(false);
-            }, 500);
-            setTimeout(() => {
-              setShowVictory(true);
-              handleMissionComplete(true);
-            }, 1500);
-          }}
-          className="w-full px-4 md:px-6 py-3 md:py-4 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all flex items-center justify-center gap-2 text-sm md:text-base"
-        >
-          <CheckCircle className="w-4 h-4 md:w-5 md:h-5" />
-          I've Read This - Continue
-        </button>
-      </div>
+      <ReadingContent 
+        content={mission.content.readingMaterial}
+        onComplete={() => {
+          setReadingComplete(true);
+          setIsAttacking(true);
+          setTimeout(() => {
+            setMonsterHealth(0);
+            setIsAttacking(false);
+          }, 500);
+          setTimeout(() => {
+            setShowVictory(true);
+            handleMissionComplete(true);
+          }, 1500);
+        }}
+      />
     );
   };
 
@@ -164,10 +173,12 @@ const MissionPlay = () => {
     const questions = mission.content.questions || [];
     const currentQuestion = questions[currentQuestionIndex];
     
-    setAnswers({
+    // Update answers state immediately
+    const newAnswers = {
       ...answers,
       [currentQuestionIndex]: answer
-    });
+    };
+    setAnswers(newAnswers);
 
     if (answer === currentQuestion.correctAnswer) {
       setCorrectAnswers(correctAnswers + 1);
@@ -179,22 +190,24 @@ const MissionPlay = () => {
       
       // Check if this is the last question
       if (currentQuestionIndex === questions.length - 1) {
-        // Last question - check if we won
-        const finalCorrect = correctAnswers + 1;
-        const successRate = (finalCorrect / questions.length) * 100;
-        
-        if (successRate >= 70) {
-          setTimeout(() => {
-            setMonsterHealth(0);
-            setShowVictory(true);
-            handleMissionComplete(true);
-          }, 1000);
-        } else {
-          setTimeout(() => {
-            setShowDefeat(true);
-            handleMissionComplete(false);
-          }, 1000);
-        }
+        // Last question - wait a bit for UI to update (show green dot)
+        setTimeout(() => {
+          const finalCorrect = correctAnswers + 1;
+          const successRate = (finalCorrect / questions.length) * 100;
+          
+          if (successRate >= 70) {
+            setTimeout(() => {
+              setMonsterHealth(0);
+              setShowVictory(true);
+              handleMissionComplete(true);
+            }, 800);
+          } else {
+            setTimeout(() => {
+              setShowDefeat(true);
+              handleMissionComplete(false);
+            }, 800);
+          }
+        }, 400); // Wait 400ms for green dot to show
       } else {
         // Not last question, continue
         setTimeout(() => {
@@ -240,66 +253,25 @@ const MissionPlay = () => {
 
     return (
       <div className="space-y-6">
-        <div className="mb-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2 gap-2">
-            <div className="flex items-center gap-2 md:gap-4">
-              <span className="text-xs md:text-sm text-gray-400">
-                Question {currentQuestionIndex + 1} of {questions.length}
-              </span>
-              <span className="text-xs md:text-sm text-green-400 font-semibold">
-                Score: {correctAnswers}/{questions.length}
-              </span>
-            </div>
-            <div className="flex gap-1">
-              {questions.map((_, idx) => (
-                <div
-                  key={idx}
-                  className={`w-2 h-2 rounded-full ${
-                    idx === currentQuestionIndex
-                      ? 'bg-game-purple'
-                      : answers[idx]
-                      ? 'bg-green-500'
-                      : 'bg-gray-600'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="w-full bg-white/10 rounded-full h-2">
-            <div
-              className="bg-gradient-to-r from-game-purple to-game-pink h-2 rounded-full transition-all"
-              style={{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }}
-            />
-          </div>
-        </div>
+        <QuestionProgress 
+          currentIndex={currentQuestionIndex}
+          total={questions.length}
+          correctAnswers={correctAnswers}
+          answers={answers}
+        />
 
         <h2 className="text-lg md:text-2xl font-bold mb-4 md:mb-6">{currentQuestion.question}</h2>
         
         <div className="space-y-3">
           {currentQuestion.options.map((option, index) => (
-            <motion.button
+            <AnswerOption
               key={index}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => handleAnswerQuestion(option)}
-              disabled={answers[currentQuestionIndex]}
-              className={`w-full p-3 md:p-4 rounded-lg text-left transition-all text-sm md:text-base ${
-                answers[currentQuestionIndex] === option
-                  ? 'bg-gradient-to-r from-game-purple to-game-pink border-2 border-game-purple'
-                  : 'bg-white/5 border-2 border-white/10 hover:border-game-purple/50'
-              } disabled:opacity-50 disabled:cursor-not-allowed`}
-            >
-              <div className="flex items-center gap-3">
-                <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                  answers[currentQuestionIndex] === option ? 'border-white bg-white' : 'border-gray-400'
-                }`}>
-                  {answers[currentQuestionIndex] === option && (
-                    <div className="w-3 h-3 rounded-full bg-game-purple"></div>
-                  )}
-                </div>
-                <span className="flex-1">{option}</span>
-              </div>
-            </motion.button>
+              option={option}
+              index={index}
+              isSelected={answers[currentQuestionIndex] === option}
+              isDisabled={!!answers[currentQuestionIndex]}
+              onClick={handleAnswerQuestion}
+            />
           ))}
         </div>
       </div>
@@ -467,67 +439,12 @@ const MissionPlay = () => {
 
   const renderCodingContent = () => {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center gap-3 mb-4">
-          <Code className="w-6 h-6 text-game-cyan" />
-          <h2 className="text-2xl font-bold">Coding Challenge</h2>
-        </div>
-        
-        <div className="bg-white/5 p-4 rounded-lg border-l-4 border-game-cyan mb-6">
-          <h3 className="font-bold text-lg mb-2 text-white">Task:</h3>
-          <p className="text-gray-300">{mission.content.prompt}</p>
-        </div>
-
-        <div className="relative group">
-          <div className="absolute -inset-1 bg-gradient-to-r from-game-cyan to-game-purple rounded-xl opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
-          <div className="relative bg-[#1e1e1e] p-4 rounded-xl shadow-2xl border border-white/10">
-            <div className="flex items-center justify-between mb-2 border-b border-white/10 pb-2">
-              <span className="text-xs text-gray-500 font-mono">Component.jsx</span>
-              <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-red-500/20"></div>
-                <div className="w-3 h-3 rounded-full bg-yellow-500/20"></div>
-                <div className="w-3 h-3 rounded-full bg-green-500/20"></div>
-              </div>
-            </div>
-            <textarea
-              value={answers[0] || mission.content.starterCode}
-              onChange={(e) => setAnswers({...answers, 0: e.target.value})}
-              className="w-full h-64 bg-black/50 focus:outline-none text-green-400 font-mono text-sm resize-none leading-relaxed p-4 rounded-lg"
-              spellCheck="false"
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <h4 className="font-bold text-sm text-gray-400 uppercase tracking-wider">Test Cases:</h4>
-          <div className="space-y-2">
-            {mission.content.testCases?.map((test, idx) => (
-              <div key={idx} className="flex items-center gap-2 text-sm text-gray-400">
-                <div className={`w-4 h-4 rounded-full border-2 ${submitting ? 'bg-green-500 border-green-500' : 'border-gray-600'}`}></div>
-                {test}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <button
-          onClick={handleSubmitCoding}
-          disabled={submitting}
-          className="w-full px-8 py-4 bg-gradient-to-r from-game-cyan to-game-blue-600 rounded-lg font-bold hover:shadow-lg hover:shadow-game-cyan/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-4"
-        >
-          {submitting ? (
-            <>
-              <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
-              Running Tests...
-            </>
-          ) : (
-            <>
-              <Code className="w-5 h-5" />
-              Run Code & Submit
-            </>
-          )}
-        </button>
-      </div>
+      <CodingChallenge
+        content={mission.content}
+        answer={answers[0] || mission.content.starterCode || ''}
+        onAnswerChange={(value) => setAnswers({...answers, 0: value})}
+        onSubmit={handleSubmitCoding}
+      />
     );
   };
 
@@ -547,72 +464,13 @@ const MissionPlay = () => {
   };
 
   const renderWritingContent = () => {
-    const answerText = answers[0] || '';
-    const wordCount = answerText.trim().split(/\s+/).filter(w => w.length > 0).length;
-    const minWords = mission.content.minWords || 50;
-    const progress = Math.min(100, (wordCount / minWords) * 100);
-
     return (
-      <div className="space-y-6">
-        <div className="flex items-center gap-3 mb-4">
-          <PenTool className="w-6 h-6 text-game-cyan" />
-          <h2 className="text-2xl font-bold">Essay Challenge</h2>
-        </div>
-
-        <div className="bg-white/5 p-6 rounded-xl border border-white/10">
-          <h3 className="text-lg font-semibold mb-2 text-game-gold">Topic:</h3>
-          <p className="text-gray-300 leading-relaxed">{mission.content.prompt}</p>
-        </div>
-
-        <div className="relative">
-          <textarea
-            value={answerText}
-            onChange={(e) => setAnswers({...answers, 0: e.target.value})}
-            className="w-full h-64 bg-black p-6 rounded-xl border border-white/10 focus:border-game-purple focus:outline-none text-gray-200 leading-relaxed resize-none transition-colors placeholder-gray-600"
-            placeholder="Type your explanation here..."
-            spellCheck="false"
-            style={{ backgroundColor: '#000000' }}
-          />
-          <div className="absolute bottom-4 right-4 text-sm text-gray-400 bg-black/80 px-3 py-1 rounded-lg border border-white/5">
-            {wordCount} / {minWords} words
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex justify-between text-sm">
-            <span className={wordCount >= minWords ? "text-green-400" : "text-gray-400"}>
-              Minimum Requirement
-            </span>
-            <span className={wordCount >= minWords ? "text-green-400 font-bold" : "text-gray-400"}>
-              {Math.round(progress)}%
-            </span>
-          </div>
-          <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
-            <div 
-              className={`h-full transition-all duration-500 ${wordCount >= minWords ? "bg-green-500" : "bg-game-purple"}`}
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-
-        <button
-          onClick={handleSubmitWriting}
-          disabled={submitting || wordCount < minWords}
-          className="w-full px-6 py-4 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-        >
-          {submitting ? (
-            <>
-              <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
-              Submitting...
-            </>
-          ) : (
-            <>
-              <PenTool className="w-5 h-5" />
-              Submit Essay
-            </>
-          )}
-        </button>
-      </div>
+      <WritingPrompt
+        content={mission.content}
+        answer={answers[0] || ''}
+        onAnswerChange={(value) => setAnswers({...answers, 0: value})}
+        onSubmit={handleSubmitWriting}
+      />
     );
   };
 
@@ -654,11 +512,7 @@ const MissionPlay = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-game-purple"></div>
-      </div>
-    );
+    return <LoadingSpinner message="Loading mission..." />;
   }
 
   return (
@@ -726,6 +580,31 @@ const MissionPlay = () => {
           </motion.div>
         </div>
       </div>
+
+      {/* Victory/Defeat Modals */}
+      {showVictory && (
+        <MissionResult
+          type="victory"
+          score={mission.type === 'mcq' ? Math.round((correctAnswers / mission.content.questions.length) * 100) : 100}
+          xpEarned={mission.xpReward}
+          onContinue={() => {
+            navigate(`/dashboard/missions/${mission.skillId}`);
+          }}
+          skillName={mission.skillName}
+        />
+      )}
+
+      {showDefeat && (
+        <MissionResult
+          type="defeat"
+          score={mission.type === 'mcq' ? Math.round((correctAnswers / mission.content.questions.length) * 100) : 0}
+          xpEarned={0}
+          onContinue={() => {
+            navigate(`/dashboard/missions/${mission.skillId}`);
+          }}
+          skillName={mission.skillName}
+        />
+      )}
     </div>
   );
 };

@@ -3,7 +3,41 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, MapPin, Briefcase, TrendingUp, ExternalLink, Lightbulb, Target } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api from '../lib/api';
+// import api from '../lib/api'; // Uncomment when implementing API
+
+// DUMMY JOB DETAIL DATA
+const DUMMY_JOB_DETAIL = {
+  id: '1',
+  title: 'Senior Full Stack Developer',
+  company: 'TechCorp Solutions',
+  location: 'San Francisco, CA',
+  type: 'Full-time',
+  category: 'Software Development',
+  description: 'We are looking for an experienced Full Stack Developer to join our team. You will work on cutting-edge projects using React, Node.js, and modern web technologies. This role offers great growth opportunities and competitive compensation.',
+  requirements: [
+    '5+ years of experience in web development',
+    'Strong knowledge of React and Node.js',
+    'Experience with MongoDB or similar NoSQL databases',
+    'Familiarity with cloud platforms (AWS, Azure, or GCP)',
+    'Excellent problem-solving skills'
+  ],
+  responsibilities: [
+    'Design and develop scalable web applications',
+    'Collaborate with cross-functional teams',
+    'Write clean, maintainable code',
+    'Participate in code reviews',
+    'Mentor junior developers'
+  ],
+  salary_min: 120000,
+  salary_max: 160000,
+  matchPercentage: 95,
+  matchedSkills: ['React', 'Node.js', 'MongoDB', 'JavaScript'],
+  missingSkills: ['AWS'],
+  matchedCount: 4,
+  totalUserSkills: 5,
+  applyLink: 'https://example.com/apply',
+  postedDate: new Date('2024-12-15')
+};
 
 const JobDetail = () => {
   const { id } = useParams();
@@ -19,8 +53,20 @@ const JobDetail = () => {
 
   const fetchJobDetail = async () => {
     try {
-      const { data } = await api.get(`/jobs/${id}`);
-      setJob(data.job);
+      // ==========================================
+      // TODO: IMPLEMENTASI API CALL DI SINI
+      // ==========================================
+      // Uncomment kode di bawah untuk call API:
+      // 
+      // const { data } = await api.get(`/jobs/${id}`);
+      // setJob(data.job);
+      // ==========================================
+      
+      // TEMPORARY: Menggunakan dummy data
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 500));
+      setJob(DUMMY_JOB_DETAIL);
+      
     } catch (error) {
       toast.error('Failed to load job details');
     } finally {
@@ -36,10 +82,31 @@ const JobDetail = () => {
 
     setGeneratingRoadmap(true);
     try {
-      const { data } = await api.post(`/jobs/${id}/roadmap`, {
-        missingSkills: job.missingSkills
-      });
-      setRoadmap(data.roadmap);
+      // ==========================================
+      // TODO: IMPLEMENTASI API CALL DI SINI
+      // ==========================================
+      // Uncomment kode di bawah untuk call API:
+      // 
+      // const { data } = await api.post(`/jobs/${id}/roadmap`, {
+      //   missingSkills: job.missingSkills
+      // });
+      // setRoadmap(data.roadmap);
+      // ==========================================
+      
+      // TEMPORARY: Generate dummy roadmap
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      const dummyRoadmap = job.missingSkills.map((skill, index) => ({
+        id: index + 1,
+        skill: skill,
+        estimatedTime: '2-4 weeks',
+        resources: [
+          { type: 'Course', name: `Learn ${skill}`, url: '#' },
+          { type: 'Documentation', name: `${skill} Official Docs`, url: '#' },
+          { type: 'Practice', name: `${skill} Exercises`, url: '#' }
+        ]
+      }));
+      setRoadmap(dummyRoadmap);
+      
       toast.success('Learning roadmap generated!');
     } catch (error) {
       toast.error('Failed to generate roadmap');

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Zap, Mail, Lock, User as UserIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api from '../lib/api';
+import { authService } from '../services';
 import { useAuthStore } from '../store/authStore';
 
 const Signup = () => {
@@ -21,7 +21,7 @@ const Signup = () => {
     setLoading(true);
 
     try {
-      const { data } = await api.post('/auth/signup', formData);
+      const data = await authService.register(formData.username, formData.email, formData.password);
       setAuth(data.user, data.token);
       toast.success('Account created successfully!');
       navigate('/dashboard');

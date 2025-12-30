@@ -4,7 +4,7 @@ import { signup, signin } from '../controllers/authController.js';
 
 const router = express.Router();
 
-router.post('/signup',
+router.post('/register',
   [
     body('email').isEmail().withMessage('Invalid email format'),
     body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
@@ -13,7 +13,7 @@ router.post('/signup',
   signup
 );
 
-router.post('/signin',
+router.post('/login',
   [
     body('email').isEmail().withMessage('Invalid email format'),
     body('password').notEmpty().withMessage('Password is required')
