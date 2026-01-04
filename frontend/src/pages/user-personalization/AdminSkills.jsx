@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
+import { useState, useEffect } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import axios from "axios";
 
 const AdminSkills = () => {
   const navigate = useNavigate();
@@ -9,23 +9,23 @@ const AdminSkills = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingSkill, setEditingSkill] = useState(null);
   const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    category: '',
-    difficulty: 'beginner',
+    title: "",
+    description: "",
+    category: "",
+    difficulty: "beginner",
     duration: 30,
     xpReward: 100,
-    icon: '⚔️',
-    color: '#3b82f6',
+    icon: "⚔️",
+    color: "#3b82f6",
     prerequisites: [],
     relatedSkills: [],
-    isActive: true
+    isActive: true,
   });
 
   useEffect(() => {
-    const token = localStorage.getItem('adminToken');
+    const token = localStorage.getItem("adminToken");
     if (!token) {
-      navigate('/admin/login');
+      navigate("/admin/login");
       return;
     }
     fetchSkills();
@@ -33,14 +33,17 @@ const AdminSkills = () => {
 
   const fetchSkills = async () => {
     try {
-      const token = localStorage.getItem('adminToken');
-      const response = await axios.get('http://localhost:5000/api/admin/skills', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const token = localStorage.getItem("adminToken");
+      const response = await axios.get(
+        "http://localhost:5000/api/admin/skills",
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       // The response is wrapped in response.data.data due to successResponse helper
       setSkills(response.data.data.skills);
     } catch (error) {
-      console.error('Error fetching skills:', error);
+      console.error("Error fetching skills:", error);
     } finally {
       setLoading(false);
     }
@@ -48,7 +51,7 @@ const AdminSkills = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const token = localStorage.getItem('adminToken');
+    const token = localStorage.getItem("adminToken");
 
     try {
       if (editingSkill) {
@@ -58,20 +61,18 @@ const AdminSkills = () => {
           { headers: { Authorization: `Bearer ${token}` } }
         );
       } else {
-        await axios.post(
-          'http://localhost:5000/api/admin/skills',
-          formData,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
+        await axios.post("http://localhost:5000/api/admin/skills", formData, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
       }
-      
+
       setShowForm(false);
       setEditingSkill(null);
       resetForm();
       fetchSkills();
     } catch (error) {
-      console.error('Error saving skill:', error);
-      alert(error.response?.data?.message || 'Error saving skill');
+      console.error("Error saving skill:", error);
+      alert(error.response?.data?.message || "Error saving skill");
     }
   };
 
@@ -86,43 +87,47 @@ const AdminSkills = () => {
       xpReward: skill.xpReward,
       icon: skill.icon,
       color: skill.color,
-      prerequisites: skill.prerequisites?.map(p => p._id || p) || [],
-      relatedSkills: skill.relatedSkills?.map(r => r._id || r) || [],
-      isActive: skill.isActive !== undefined ? skill.isActive : true
+      prerequisites: skill.prerequisites?.map((p) => p._id || p) || [],
+      relatedSkills: skill.relatedSkills?.map((r) => r._id || r) || [],
+      isActive: skill.isActive !== undefined ? skill.isActive : true,
     });
     setShowForm(true);
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Are you sure you want to delete this skill? This will also delete all its missions.')) {
+    if (
+      !confirm(
+        "Are you sure you want to delete this skill? This will also delete all its missions."
+      )
+    ) {
       return;
     }
 
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = localStorage.getItem("adminToken");
       await axios.delete(`http://localhost:5000/api/admin/skills/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       fetchSkills();
     } catch (error) {
-      console.error('Error deleting skill:', error);
-      alert(error.response?.data?.message || 'Error deleting skill');
+      console.error("Error deleting skill:", error);
+      alert(error.response?.data?.message || "Error deleting skill");
     }
   };
 
   const resetForm = () => {
     setFormData({
-      title: '',
-      description: '',
-      category: '',
-      difficulty: 'beginner',
+      title: "",
+      description: "",
+      category: "",
+      difficulty: "beginner",
       duration: 30,
       xpReward: 100,
-      icon: '⚔️',
-      color: '#3b82f6',
+      icon: "⚔️",
+      color: "#3b82f6",
       prerequisites: [],
       relatedSkills: [],
-      isActive: true
+      isActive: true,
     });
   };
 
@@ -133,10 +138,15 @@ const AdminSkills = () => {
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link to="/admin/dashboard" className="text-gray-600 hover:text-gray-900">
+              <Link
+                to="/admin/dashboard"
+                className="text-gray-600 hover:text-gray-900"
+              >
                 ← Back
               </Link>
-              <h1 className="text-2xl font-bold text-gray-900">Manage Skills</h1>
+              <h1 className="text-2xl font-bold text-gray-900">
+                Manage Skills
+              </h1>
             </div>
             <button
               onClick={() => {
@@ -158,51 +168,67 @@ const AdminSkills = () => {
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-2xl p-8 max-w-2xl w-full border border-gray-200 max-h-[90vh] overflow-y-auto">
               <h2 className="text-2xl font-bold text-gray-900 mb-6">
-                {editingSkill ? 'Edit Skill' : 'Create New Skill'}
+                {editingSkill ? "Edit Skill" : "Create New Skill"}
               </h2>
-              
+
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-gray-700 text-sm font-medium mb-2">Title</label>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">
+                      Title
+                    </label>
                     <input
                       type="text"
                       required
                       value={formData.title}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, title: e.target.value })
+                      }
                       className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-gray-700 text-sm font-medium mb-2">Category</label>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">
+                      Category
+                    </label>
                     <input
                       type="text"
                       required
                       value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, category: e.target.value })
+                      }
                       className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 text-sm font-medium mb-2">Description</label>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">
+                    Description
+                  </label>
                   <textarea
                     required
                     rows={3}
                     value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, description: e.target.value })
+                    }
                     className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-gray-700 text-sm font-medium mb-2">Difficulty</label>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">
+                      Difficulty
+                    </label>
                     <select
                       value={formData.difficulty}
-                      onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, difficulty: e.target.value })
+                      }
                       className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                     >
                       <option value="beginner">Beginner</option>
@@ -212,12 +238,19 @@ const AdminSkills = () => {
                   </div>
 
                   <div>
-                    <label className="block text-gray-700 text-sm font-medium mb-2">Duration (minutes)</label>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">
+                      Duration (minutes)
+                    </label>
                     <input
                       type="number"
                       required
                       value={formData.duration}
-                      onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          duration: parseInt(e.target.value),
+                        })
+                      }
                       className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                     />
                   </div>
@@ -225,32 +258,47 @@ const AdminSkills = () => {
 
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-gray-700 text-sm font-medium mb-2">XP Reward</label>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">
+                      XP Reward
+                    </label>
                     <input
                       type="number"
                       required
                       value={formData.xpReward}
-                      onChange={(e) => setFormData({ ...formData, xpReward: parseInt(e.target.value) })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          xpReward: parseInt(e.target.value),
+                        })
+                      }
                       className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-gray-700 text-sm font-medium mb-2">Icon</label>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">
+                      Icon
+                    </label>
                     <input
                       type="text"
                       value={formData.icon}
-                      onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, icon: e.target.value })
+                      }
                       className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-gray-700 text-sm font-medium mb-2">Color</label>
+                    <label className="block text-gray-700 text-sm font-medium mb-2">
+                      Color
+                    </label>
                     <input
                       type="color"
                       value={formData.color}
-                      onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, color: e.target.value })
+                      }
                       className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg"
                     />
                   </div>
@@ -263,10 +311,14 @@ const AdminSkills = () => {
                     </label>
                     <div className="bg-gray-50 border border-gray-300 rounded-lg p-3 max-h-[180px] overflow-y-auto space-y-2">
                       {skills.length === 0 && (
-                        <p className="text-sm text-gray-400">No skills available yet</p>
+                        <p className="text-sm text-gray-400">
+                          No skills available yet
+                        </p>
                       )}
                       {skills
-                        .filter(s => !editingSkill || s._id !== editingSkill._id)
+                        .filter(
+                          (s) => !editingSkill || s._id !== editingSkill._id
+                        )
                         .map((skill) => (
                           <label
                             key={skill._id}
@@ -274,12 +326,22 @@ const AdminSkills = () => {
                           >
                             <input
                               type="checkbox"
-                              checked={formData.prerequisites?.includes(skill._id)}
+                              checked={formData.prerequisites?.includes(
+                                skill._id
+                              )}
                               onChange={(e) => {
                                 const newPrerequisites = e.target.checked
-                                  ? [...(formData.prerequisites || []), skill._id]
-                                  : (formData.prerequisites || []).filter(id => id !== skill._id);
-                                setFormData({ ...formData, prerequisites: newPrerequisites });
+                                  ? [
+                                      ...(formData.prerequisites || []),
+                                      skill._id,
+                                    ]
+                                  : (formData.prerequisites || []).filter(
+                                      (id) => id !== skill._id
+                                    );
+                                setFormData({
+                                  ...formData,
+                                  prerequisites: newPrerequisites,
+                                });
                               }}
                               className="w-4 h-4 text-gray-900 rounded focus:ring-gray-900"
                             />
@@ -300,10 +362,14 @@ const AdminSkills = () => {
                     </label>
                     <div className="bg-gray-50 border border-gray-300 rounded-lg p-3 max-h-[180px] overflow-y-auto space-y-2">
                       {skills.length === 0 && (
-                        <p className="text-sm text-gray-400">No skills available yet</p>
+                        <p className="text-sm text-gray-400">
+                          No skills available yet
+                        </p>
                       )}
                       {skills
-                        .filter(s => !editingSkill || s._id !== editingSkill._id)
+                        .filter(
+                          (s) => !editingSkill || s._id !== editingSkill._id
+                        )
                         .map((skill) => (
                           <label
                             key={skill._id}
@@ -311,12 +377,22 @@ const AdminSkills = () => {
                           >
                             <input
                               type="checkbox"
-                              checked={formData.relatedSkills?.includes(skill._id)}
+                              checked={formData.relatedSkills?.includes(
+                                skill._id
+                              )}
                               onChange={(e) => {
                                 const newRelatedSkills = e.target.checked
-                                  ? [...(formData.relatedSkills || []), skill._id]
-                                  : (formData.relatedSkills || []).filter(id => id !== skill._id);
-                                setFormData({ ...formData, relatedSkills: newRelatedSkills });
+                                  ? [
+                                      ...(formData.relatedSkills || []),
+                                      skill._id,
+                                    ]
+                                  : (formData.relatedSkills || []).filter(
+                                      (id) => id !== skill._id
+                                    );
+                                setFormData({
+                                  ...formData,
+                                  relatedSkills: newRelatedSkills,
+                                });
                               }}
                               className="w-4 h-4 text-gray-900 rounded focus:ring-gray-900"
                             />
@@ -337,10 +413,14 @@ const AdminSkills = () => {
                     <input
                       type="checkbox"
                       checked={formData.isActive}
-                      onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, isActive: e.target.checked })
+                      }
                       className="w-4 h-4 rounded"
                     />
-                    <span className="text-sm font-medium">Active (visible to users)</span>
+                    <span className="text-sm font-medium">
+                      Active (visible to users)
+                    </span>
                   </label>
                 </div>
 
@@ -349,7 +429,7 @@ const AdminSkills = () => {
                     type="submit"
                     className="flex-1 bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition-all"
                   >
-                    {editingSkill ? 'Update' : 'Create'}
+                    {editingSkill ? "Update" : "Create"}
                   </button>
                   <button
                     type="button"
@@ -395,10 +475,14 @@ const AdminSkills = () => {
                     </button>
                   </div>
                 </div>
-                
-                <h3 className="text-xl font-bold text-gray-900 mb-2">{skill.title}</h3>
-                <p className="text-gray-600 text-sm mb-4">{skill.description}</p>
-                
+
+                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                  {skill.title}
+                </h3>
+                <p className="text-gray-600 text-sm mb-4">
+                  {skill.description}
+                </p>
+
                 <div className="flex flex-wrap gap-2 mb-4">
                   <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-medium">
                     {skill.category}
@@ -425,7 +509,7 @@ const AdminSkills = () => {
                     </span>
                   )}
                 </div>
-                
+
                 <div className="flex justify-between text-sm text-gray-500">
                   <span>⏱️ {skill.duration}m</span>
                   <span>⭐ {skill.xpReward} XP</span>
