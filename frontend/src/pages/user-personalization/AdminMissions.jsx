@@ -48,8 +48,9 @@ const AdminMissions = () => {
           headers: { Authorization: `Bearer ${token}` }
         })
       ]);
-      setMissions(missionsRes.data.missions);
-      setSkills(skillsRes.data.skills);
+      // The response is wrapped in response.data.data due to successResponse helper
+      setMissions(missionsRes.data.data.missions);
+      setSkills(skillsRes.data.data.skills);
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {

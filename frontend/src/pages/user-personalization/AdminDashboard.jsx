@@ -22,7 +22,8 @@ const AdminDashboard = () => {
       const response = await axios.get('http://localhost:5000/api/admin/statistics', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setStatistics(response.data.statistics);
+      // The response is wrapped in response.data.data due to successResponse helper
+      setStatistics(response.data.data.statistics);
     } catch (error) {
       console.error('Error fetching statistics:', error);
       if (error.response?.status === 401) {

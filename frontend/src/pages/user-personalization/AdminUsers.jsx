@@ -26,7 +26,8 @@ const AdminUsers = () => {
       const response = await axios.get('http://localhost:5000/api/admin/users', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setUsers(response.data.users);
+      // The response is wrapped in response.data.data due to successResponse helper
+      setUsers(response.data.data.users);
     } catch (error) {
       console.error('Error fetching users:', error);
     } finally {

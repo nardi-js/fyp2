@@ -18,8 +18,10 @@ const AdminLogin = () => {
 
     try {
       const response = await axios.post('http://localhost:5000/api/admin/login', formData);
-      localStorage.setItem('adminToken', response.data.token);
-      localStorage.setItem('adminData', JSON.stringify(response.data.admin));
+      // The response is wrapped in response.data.data due to successResponse helper
+      const { token, admin } = response.data.data;
+      localStorage.setItem('adminToken', token);
+      localStorage.setItem('adminData', JSON.stringify(admin));
       navigate('/admin/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');

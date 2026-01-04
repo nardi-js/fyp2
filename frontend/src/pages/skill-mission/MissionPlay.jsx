@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Zap } from 'lucide-react';
+import { ArrowLeft, Zap, CheckCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { missionService } from '../../services';
 import { cacheManager } from '../../lib/cache';
@@ -36,6 +36,7 @@ const MissionPlay = () => {
   const [isAttacking, setIsAttacking] = useState(false);
   const [monsterAttack, setMonsterAttack] = useState(false);
   const [readingComplete, setReadingComplete] = useState(false);
+  const [finalScore, setFinalScore] = useState(0);
 
   useEffect(() => {
     fetchMission();
@@ -61,9 +62,11 @@ const MissionPlay = () => {
     }
   };
 
-  const handleMissionComplete = async (success) => {
+  const handleMissionComplete = async (success, currentAnswers = null) => {
     try {
-      let finalAnswer = answers[0];
+      // Use passed answers if available (for when state hasn't updated yet), otherwise fall back to state
+      const answersToUse = currentAnswers || answers;
+      let finalAnswer = answersToUse[0];
       let score = 0;
       
       if (mission.type === 'mcq') {
@@ -71,38 +74,43 @@ const MissionPlay = () => {
         // Calculate score from answers object to ensure accuracy
         let correctCount = 0;
         questions.forEach((question, index) => {
-          if (answers[index] === question.correctAnswer) {
+          if (answersToUse[index] === question.correctAnswer) {
             correctCount++;
           }
         });
-        score = (correctCount / questions.length) * 100;
-        finalAnswer = answers;
+        score = Math.round((correctCount / questions.length) * 100);
+        finalAnswer = answersToUse;
       } else if (mission.type === 'matching') {
         const pairs = mission.content.pairs || [];
         const matchingAnswer = {};
         let correctCount = 0;
         
         pairs.forEach((pair, index) => {
-          if (answers[index]) {
-            matchingAnswer[pair.left] = answers[index];
+          if (answersToUse[index]) {
+            matchingAnswer[pair.left] = answersToUse[index];
             // Check if answer is correct
-            if (answers[index] === pair.right) {
+            if (answersToUse[index] === pair.right) {
               correctCount++;
             }
           }
         });
         
-        score = (correctCount / pairs.length) * 100;
+        score = Math.round((correctCount / pairs.length) * 100);
         finalAnswer = matchingAnswer;
       } else if (mission.type === 'coding') {
-        finalAnswer = answers[0];
+        finalAnswer = answersToUse[0];
         score = 100;
       } else if (mission.type === 'writing') {
-        finalAnswer = answers[0];
+        finalAnswer = answersToUse[0];
         // Score calculation logic is handled by backend based on word count
         // But we can estimate it here for immediate feedback if needed
         score = 100;
+      } else if (mission.type === 'reading') {
+        score = 100;
       }
+      
+      // Set the final score for display in MissionResult
+      setFinalScore(score);
       
       const data = await missionService.submitMission(id, { 
         answer: finalAnswer,
@@ -199,12 +207,12 @@ const MissionPlay = () => {
             setTimeout(() => {
               setMonsterHealth(0);
               setShowVictory(true);
-              handleMissionComplete(true);
+              handleMissionComplete(true, newAnswers);
             }, 800);
           } else {
             setTimeout(() => {
               setShowDefeat(true);
-              handleMissionComplete(false);
+              handleMissionComplete(false, newAnswers);
             }, 800);
           }
         }, 400); // Wait 400ms for green dot to show
@@ -226,7 +234,7 @@ const MissionPlay = () => {
       if (newPlayerHealth === 0) {
         setShowDefeat(true);
         setTimeout(() => {
-          handleMissionComplete(false);
+          handleMissionComplete(false, newAnswers);
         }, 2000);
       } else {
         // Still alive, continue to next question after showing error
@@ -238,7 +246,7 @@ const MissionPlay = () => {
           // Last question and failed - show defeat
           setTimeout(() => {
             setShowDefeat(true);
-            handleMissionComplete(false);
+            handleMissionComplete(false, newAnswers);
           }, 1500);
         }
       }
@@ -282,10 +290,12 @@ const MissionPlay = () => {
     const pairs = mission.content.pairs || [];
     const currentPair = pairs[currentQuestionIndex];
     
-    setAnswers({
+    // Create newAnswers with the current selection included
+    const newAnswers = {
       ...answers,
       [currentQuestionIndex]: selectedOption
-    });
+    };
+    setAnswers(newAnswers);
 
     if (selectedOption === currentPair.right) {
       const newCorrect = correctAnswers + 1;
@@ -303,12 +313,12 @@ const MissionPlay = () => {
          if (successRate >= 70) {
             setTimeout(() => {
                setShowVictory(true);
-               handleMissionComplete(true);
+               handleMissionComplete(true, newAnswers);
             }, 1000);
          } else {
             setTimeout(() => {
                setShowDefeat(true);
-               handleMissionComplete(false);
+               handleMissionComplete(false, newAnswers);
             }, 1000);
          }
       } else {
@@ -328,7 +338,7 @@ const MissionPlay = () => {
       if (newPlayerHealth === 0) {
         setShowDefeat(true);
         setTimeout(() => {
-           handleMissionComplete(false);
+           handleMissionComplete(false, newAnswers);
         }, 2000);
       } else {
          if (currentQuestionIndex === pairs.length - 1) {
@@ -336,12 +346,12 @@ const MissionPlay = () => {
              if (successRate >= 70) {
                 setTimeout(() => {
                    setShowVictory(true);
-                   handleMissionComplete(true);
+                   handleMissionComplete(true, newAnswers);
                 }, 1000);
              } else {
                 setTimeout(() => {
                    setShowDefeat(true);
-                   handleMissionComplete(false);
+                   handleMissionComplete(false, newAnswers);
                 }, 1000);
              }
          } else {
@@ -585,7 +595,7 @@ const MissionPlay = () => {
       {showVictory && (
         <MissionResult
           type="victory"
-          score={mission.type === 'mcq' ? Math.round((correctAnswers / mission.content.questions.length) * 100) : 100}
+          score={finalScore}
           xpEarned={mission.xpReward}
           onContinue={() => {
             navigate(`/dashboard/missions/${mission.skillId}`);
@@ -597,7 +607,7 @@ const MissionPlay = () => {
       {showDefeat && (
         <MissionResult
           type="defeat"
-          score={mission.type === 'mcq' ? Math.round((correctAnswers / mission.content.questions.length) * 100) : 0}
+          score={finalScore}
           xpEarned={0}
           onContinue={() => {
             navigate(`/dashboard/missions/${mission.skillId}`);

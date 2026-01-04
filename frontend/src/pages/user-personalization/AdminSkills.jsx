@@ -37,7 +37,8 @@ const AdminSkills = () => {
       const response = await axios.get('http://localhost:5000/api/admin/skills', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setSkills(response.data.skills);
+      // The response is wrapped in response.data.data due to successResponse helper
+      setSkills(response.data.data.skills);
     } catch (error) {
       console.error('Error fetching skills:', error);
     } finally {
