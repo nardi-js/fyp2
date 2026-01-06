@@ -1,31 +1,38 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Zap, Mail, Lock } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { authService } from '../../services';
-import { useAuthStore } from '../../store/user-personalization/authStore';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Zap, Mail, Lock, Eye, EyeOff, AlertCircle } from "lucide-react";
+import toast from "react-hot-toast";
+import { authService } from "../../services";
+import { useAuthStore } from "../../store/user-personalization/authStore";
 
 const Login = () => {
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
+    email: "",
+    password: "",
   });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setError(""); // Clear previous error
 
     try {
       const data = await authService.login(formData.email, formData.password);
       setAuth(data.user, data.token);
-      toast.success('Welcome back!');
-      navigate('/dashboard');
+      toast.success("Welcome back!");
+      navigate("/dashboard");
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Login failed');
+      const errorMessage =
+        error.response?.data?.message || "Invalid email or password!";
+      setError(errorMessage);
+      // Reset password field
+      setFormData({ ...formData, password: "" });
     } finally {
       setLoading(false);
     }
@@ -54,6 +61,18 @@ const Login = () => {
             <p className="text-gray-400">Sign in to continue your quest</p>
           </div>
 
+          {/* Error Message Box */}
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-lg flex items-start gap-3"
+            >
+              <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+              <p className="text-red-400 text-sm">{error}</p>
+            </motion.div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -65,7 +84,9 @@ const Login = () => {
                   type="email"
                   required
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, email: e.target.value })
+                  }
                   className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
                   placeholder="your@email.com"
                 />
@@ -79,13 +100,31 @@ const Login = () => {
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                  onChange={(e) =>
+                    setFormData({ ...formData, password: e.target.value })
+                  }
+                  autoComplete="current-password"
+                  className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden [&::-webkit-contacts-auto-fill-button]:hidden"
+                  style={{
+                    WebkitTextSecurity: showPassword ? "none" : "disc",
+                  }}
                   placeholder="••••••••"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300 transition-colors focus:outline-none"
+                  tabIndex={-1}
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-5 h-5" />
+                  ) : (
+                    <Eye className="w-5 h-5" />
+                  )}
+                </button>
               </div>
             </div>
 
@@ -94,13 +133,16 @@ const Login = () => {
               disabled={loading}
               className="w-full py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-game-purple/50 transition-all disabled:opacity-50"
             >
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
 
           <p className="text-center text-gray-400 mt-6">
-            Don't have an account?{' '}
-            <Link to="/signup" className="text-game-purple hover:text-game-pink transition-colors font-semibold">
+            Don't have an account?{" "}
+            <Link
+              to="/signup"
+              className="text-game-purple hover:text-game-pink transition-colors font-semibold"
+            >
               Sign Up
             </Link>
           </p>
