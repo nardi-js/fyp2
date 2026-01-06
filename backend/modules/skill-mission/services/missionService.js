@@ -1,14 +1,14 @@
-import Mission from '../models/Mission.js';
-import UserMission from '../models/UserMission.js';
-import User from '../../user-personalization/models/User.js';
-import * as userService from '../../user-personalization/services/userService.js';
-import { XP_REWARDS, MISSION_STATUS } from '../../../constants/index.js';
-import { NotFoundError } from '../../../utils/asyncHandler.js';
+import Mission from "../models/Mission.js";
+import UserMission from "../models/UserMission.js";
+import User from "../../user-personalization/models/User.js";
+import * as userService from "../../user-personalization/services/userService.js";
+import { XP_REWARDS, MISSION_STATUS } from "../../../constants/index.js";
+import { NotFoundError } from "../../../utils/asyncHandler.js";
 
 /**
  * Mission Service
  * Handles all mission-related business logic with optimized queries
- * 
+ *
  * @module missionService
  */
 
@@ -24,8 +24,10 @@ export async function getMissionsBySkill(skillId, userId) {
     Mission.find({ skillId }).sort({ order: 1 }).lean(),
     UserMission.find({
       userId,
-      missionId: { $in: await Mission.find({ skillId }).distinct('_id') }
-    }).select('missionId status score attempts completedAt').lean()
+      missionId: { $in: await Mission.find({ skillId }).distinct("_id") },
+    })
+      .select("missionId status score attempts completedAt")
+      .lean(),
   ]);
 
   // Create map of user missions for O(1) lookup
@@ -35,7 +37,7 @@ export async function getMissionsBySkill(skillId, userId) {
   }, {});
 
   // Map user progress to missions
-  return missions.map(mission => {
+  return missions.map((mission) => {
     const userMission = userMissionMap[mission._id.toString()];
 
     return {
@@ -56,12 +58,12 @@ export async function getMissionsBySkill(skillId, userId) {
  */
 export async function getMissionById(missionId, userId) {
   const [mission, userMission] = await Promise.all([
-    Mission.findById(missionId).populate('skillId', 'title icon').lean(),
-    UserMission.findOne({ userId, missionId }).lean()
+    Mission.findById(missionId).populate("skillId", "title icon").lean(),
+    UserMission.findOne({ userId, missionId }).lean(),
   ]);
 
   if (!mission) {
-    throw new NotFoundError('Mission not found');
+    throw new NotFoundError("Mission not found");
   }
 
   return {
@@ -81,9 +83,9 @@ export async function getMissionById(missionId, userId) {
  */
 export async function startMission(userId, missionId) {
   const mission = await Mission.findById(missionId).lean();
-  
+
   if (!mission) {
-    throw new NotFoundError('Mission not found');
+    throw new NotFoundError("Mission not found");
   }
 
   // Find or create user mission
@@ -91,10 +93,10 @@ export async function startMission(userId, missionId) {
     { userId, missionId },
     {
       $setOnInsert: { userId, missionId },
-      $set: { 
+      $set: {
         status: MISSION_STATUS.IN_PROGRESS,
-        startedAt: new Date()
-      }
+        startedAt: new Date(),
+      },
     },
     { upsert: true, new: true }
   );
@@ -112,11 +114,26 @@ export async function startMission(userId, missionId) {
 export async function submitMission(userId, missionId, submissionData) {
   const { answer, success, score } = submissionData;
 
-  const mission = await Mission.findById(missionId).select('xpReward skillId order').lean();
-  
+  const mission = await Mission.findById(missionId)
+    .select("xpReward skillId order")
+    .lean();
+
   if (!mission) {
-    throw new NotFoundError('Mission not found');
+    throw new NotFoundError("Mission not found");
   }
+
+  // Check if this mission was already completed before (for retake tracking)
+  const existingUserMission = await UserMission.findOne({
+    userId,
+    missionId,
+  }).lean();
+  const isFirstCompletion =
+    success &&
+    (!existingUserMission ||
+      existingUserMission.status !== MISSION_STATUS.COMPLETED);
+  const isRetake =
+    existingUserMission &&
+    existingUserMission.status === MISSION_STATUS.COMPLETED;
 
   // Update user mission
   const userMission = await UserMission.findOneAndUpdate(
@@ -127,44 +144,49 @@ export async function submitMission(userId, missionId, submissionData) {
         score: score || 0,
         status: success ? MISSION_STATUS.COMPLETED : MISSION_STATUS.IN_PROGRESS,
         ...(success && { completedAt: new Date() }),
-        monsterDefeated: success
+        monsterDefeated: success,
       },
-      $inc: { attempts: 1 }
+      $inc: { attempts: 1 },
     },
     { upsert: true, new: true }
   );
 
-  // Calculate XP reward
-  let xpEarned = mission.xpReward || XP_REWARDS.MISSION_COMPLETE;
-  if (score >= 100) {
-    xpEarned += XP_REWARDS.PERFECT_SCORE || 50;
+  // Calculate XP reward (only for first completion)
+  let xpEarned = 0;
+  if (isFirstCompletion) {
+    xpEarned = mission.xpReward || XP_REWARDS.MISSION_COMPLETE;
+    if (score >= 100) {
+      xpEarned += XP_REWARDS.PERFECT_SCORE || 50;
+    }
   }
 
-  // Award XP if successful
+  // Award XP if successful and first completion
   let xpResult = { leveledUp: false, level: 1 };
   let newAchievements = [];
-  
-  if (success) {
+
+  if (success && isFirstCompletion) {
     xpResult = await userService.addXP(userId, xpEarned);
-    
+
     // Update streak and check achievements
     const user = await User.findById(userId);
     if (user) {
       user.updateStreak();
-      
-      // Update mission stats
+
+      // Update mission stats (only on first completion)
       user.completedMissionsCount = (user.completedMissionsCount || 0) + 1;
       if (score >= 100) {
         user.perfectMissionsCount = (user.perfectMissionsCount || 0) + 1;
       }
-      
+
       await user.save();
-      
+
       // Check and award achievements
-      const { checkAndAwardAchievements } = await import('../../../utils/achievementHelper.js');
+      const { checkAndAwardAchievements } = await import(
+        "../../../utils/achievementHelper.js"
+      );
       newAchievements = await checkAndAwardAchievements(user);
     }
-    
+
     // Unlock next mission
     await unlockNextMission(mission.skillId, mission.order, userId);
   }
@@ -172,16 +194,17 @@ export async function submitMission(userId, missionId, submissionData) {
   return {
     success,
     score: score || 0,
-    xpEarned: success ? xpEarned : 0,
+    xpEarned,
     leveledUp: xpResult.leveledUp,
     newLevel: xpResult.level,
     attempts: userMission.attempts,
-    newAchievements: newAchievements.map(a => ({
+    isRetake,
+    newAchievements: newAchievements.map((a) => ({
       title: a.title,
       description: a.description,
       icon: a.icon,
-      xpReward: a.xpReward
-    }))
+      xpReward: a.xpReward,
+    })),
   };
 }
 
@@ -195,15 +218,17 @@ export async function submitMission(userId, missionId, submissionData) {
 export async function unlockNextMission(skillId, currentOrder, userId) {
   const nextMission = await Mission.findOne({
     skillId,
-    order: currentOrder + 1
-  }).select('_id').lean();
+    order: currentOrder + 1,
+  })
+    .select("_id")
+    .lean();
 
   if (nextMission) {
     await UserMission.findOneAndUpdate(
       { userId, missionId: nextMission._id },
       {
         $setOnInsert: { userId, missionId: nextMission._id },
-        $set: { status: MISSION_STATUS.AVAILABLE }
+        $set: { status: MISSION_STATUS.AVAILABLE },
       },
       { upsert: true }
     );
@@ -227,14 +252,13 @@ export async function createMission(missionData) {
  * @returns {Promise<Object>} Updated mission
  */
 export async function updateMission(missionId, updateData) {
-  const mission = await Mission.findByIdAndUpdate(
-    missionId,
-    updateData,
-    { new: true, runValidators: true }
-  );
+  const mission = await Mission.findByIdAndUpdate(missionId, updateData, {
+    new: true,
+    runValidators: true,
+  });
 
   if (!mission) {
-    throw new NotFoundError('Mission not found');
+    throw new NotFoundError("Mission not found");
   }
 
   return mission;
@@ -248,15 +272,15 @@ export async function updateMission(missionId, updateData) {
 export async function deleteMission(missionId) {
   const [mission] = await Promise.all([
     Mission.findByIdAndDelete(missionId),
-    UserMission.deleteMany({ missionId })
+    UserMission.deleteMany({ missionId }),
   ]);
 
   if (!mission) {
-    throw new NotFoundError('Mission not found');
+    throw new NotFoundError("Mission not found");
   }
 
-  return { 
-    message: 'Mission and user records deleted successfully' 
+  return {
+    message: "Mission and user records deleted successfully",
   };
 }
 
@@ -267,13 +291,13 @@ export async function deleteMission(missionId) {
  * @returns {Promise<Array>} Top user scores
  */
 export async function getMissionLeaderboard(missionId, limit = 10) {
-  const leaderboard = await UserMission.find({ 
+  const leaderboard = await UserMission.find({
     missionId,
-    status: MISSION_STATUS.COMPLETED 
+    status: MISSION_STATUS.COMPLETED,
   })
     .sort({ score: -1, completedAt: 1 })
     .limit(limit)
-    .populate('userId', 'username profileImage level')
+    .populate("userId", "username profileImage level")
     .lean();
 
   return leaderboard.map((entry, index) => ({
@@ -281,6 +305,6 @@ export async function getMissionLeaderboard(missionId, limit = 10) {
     user: entry.userId,
     score: entry.score,
     completedAt: entry.completedAt,
-    attempts: entry.attempts
+    attempts: entry.attempts,
   }));
 }

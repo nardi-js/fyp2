@@ -50,14 +50,11 @@ const MissionPlay = () => {
       if (data.mission.status === "locked") {
         toast.error("This mission is locked");
         navigate(`/dashboard/missions/${data.mission.skillId}`);
+        return;
       }
 
-      if (
-        data.mission.status !== "in_progress" &&
-        data.mission.status !== "completed"
-      ) {
-        await missionService.startMission(id);
-      }
+      // Start mission for any status except locked (allows retaking completed missions)
+      await missionService.startMission(id);
     } catch (error) {
       toast.error("Failed to load mission");
     } finally {

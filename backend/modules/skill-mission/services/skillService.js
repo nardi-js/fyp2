@@ -1,14 +1,14 @@
-import Skill from '../models/Skill.js';
-import Mission from '../models/Mission.js';
-import User from '../../user-personalization/models/User.js';
-import UserMission from '../models/UserMission.js';
-import { MISSION_STATUS } from '../../../constants/index.js';
-import { NotFoundError, ConflictError } from '../../../utils/asyncHandler.js';
+import Skill from "../models/Skill.js";
+import Mission from "../models/Mission.js";
+import User from "../../user-personalization/models/User.js";
+import UserMission from "../models/UserMission.js";
+import { MISSION_STATUS } from "../../../constants/index.js";
+import { NotFoundError, ConflictError } from "../../../utils/asyncHandler.js";
 
 /**
  * Skill Service
  * Handles all skill-related business logic with optimized database queries
- * 
+ *
  * @module skillService
  */
 
@@ -21,9 +21,14 @@ export async function getAllSkills(filters = {}) {
   const { search, difficulty, category } = filters;
   const query = { isActive: true };
 
-  // Text search using indexed field
+  // Use regex for flexible case-insensitive search
   if (search) {
-    query.$text = { $search: search };
+    const searchRegex = new RegExp(search, "i"); // 'i' = case-insensitive
+    query.$or = [
+      { title: searchRegex },
+      { description: searchRegex },
+      { category: searchRegex },
+    ];
   }
 
   if (difficulty) {
@@ -35,12 +40,12 @@ export async function getAllSkills(filters = {}) {
   }
 
   const skills = await Skill.find(query)
-    .select('-__v')
-    .populate('prerequisites', 'title icon difficulty')
-    .populate('relatedSkills', 'title icon difficulty')
+    .select("-__v")
+    .populate("prerequisites", "title icon difficulty")
+    .populate("relatedSkills", "title icon difficulty")
     .sort({ createdAt: -1 })
     .lean();
-    
+
   return skills;
 }
 
@@ -54,21 +59,25 @@ export async function getAllSkillsWithProgress(userId, filters = {}) {
   // Parallel fetch of skills and user data
   const [skills, user] = await Promise.all([
     getAllSkills(filters),
-    User.findById(userId).select('activeSkills completedSkills').lean()
+    User.findById(userId).select("activeSkills completedSkills").lean(),
   ]);
 
   if (!user) {
-    throw new NotFoundError('User not found');
+    throw new NotFoundError("User not found");
   }
 
   // Get all missions and user progress in parallel
-  const skillIds = skills.map(s => s._id);
+  const skillIds = skills.map((s) => s._id);
   const [missions, userMissions] = await Promise.all([
-    Mission.find({ skillId: { $in: skillIds } }).select('skillId').lean(),
-    UserMission.find({ 
-      userId, 
-      status: 'completed'
-    }).select('missionId').lean()
+    Mission.find({ skillId: { $in: skillIds } })
+      .select("skillId")
+      .lean(),
+    UserMission.find({
+      userId,
+      status: "completed",
+    })
+      .select("missionId")
+      .lean(),
   ]);
 
   // Group missions by skill for O(1) lookup
@@ -79,7 +88,9 @@ export async function getAllSkillsWithProgress(userId, filters = {}) {
   }, {});
 
   // Create set of completed mission IDs for O(1) lookup
-  const completedMissionIds = new Set(userMissions.map(um => um.missionId.toString()));
+  const completedMissionIds = new Set(
+    userMissions.map((um) => um.missionId.toString())
+  );
 
   // Group completed missions by skill
   const completedBySkill = missions.reduce((acc, mission) => {
@@ -91,7 +102,7 @@ export async function getAllSkillsWithProgress(userId, filters = {}) {
   }, {});
 
   // Map progress to skills
-  return skills.map(skill => {
+  return skills.map((skill) => {
     const skillId = skill._id.toString();
     const totalMissions = missionsBySkill[skillId] || 0;
     const completed = completedBySkill[skillId] || 0;
@@ -100,10 +111,12 @@ export async function getAllSkillsWithProgress(userId, filters = {}) {
     return {
       ...skill,
       progress: Math.round(progress),
-      isActive: user.activeSkills?.some(s => s.toString() === skillId),
-      isCompleted: user.completedSkills?.some(s => s.skillId?.toString() === skillId),
+      isActive: user.activeSkills?.some((s) => s.toString() === skillId),
+      isCompleted: user.completedSkills?.some(
+        (s) => s.skillId?.toString() === skillId
+      ),
       totalMissions,
-      completedMissions: completed
+      completedMissions: completed,
     };
   });
 }
@@ -115,11 +128,11 @@ export async function getAllSkillsWithProgress(userId, filters = {}) {
  */
 export async function getSkillById(skillId) {
   const skill = await Skill.findById(skillId).lean();
-  
+
   if (!skill) {
-    throw new NotFoundError('Skill not found');
+    throw new NotFoundError("Skill not found");
   }
-  
+
   return skill;
 }
 
@@ -133,47 +146,58 @@ export async function getSkillWithProgress(skillId, userId) {
   // Parallel fetch of skill and user data
   const [skill, user] = await Promise.all([
     Skill.findById(skillId)
-      .populate('prerequisites', 'title icon difficulty')
-      .populate('relatedSkills', 'title icon difficulty')
-      .populate('missions', 'title type difficulty order')
+      .populate("prerequisites", "title icon difficulty")
+      .populate("relatedSkills", "title icon difficulty")
+      .populate("missions", "title type difficulty order")
       .lean(),
-    User.findById(userId).select('activeSkills completedSkills').lean()
+    User.findById(userId).select("activeSkills completedSkills").lean(),
   ]);
 
   if (!skill) {
-    throw new NotFoundError('Skill not found');
+    throw new NotFoundError("Skill not found");
   }
 
   if (!user) {
-    throw new NotFoundError('User not found');
+    throw new NotFoundError("User not found");
   }
 
   // Get user mission progress
   const userMissions = await UserMission.find({
     userId,
-    missionId: { $in: skill.missions.map(m => m._id) },
-    status: 'completed'
-  }).select('missionId').lean();
+    missionId: { $in: skill.missions.map((m) => m._id) },
+    status: "completed",
+  })
+    .select("missionId")
+    .lean();
 
   const completedMissions = userMissions.length;
-  const progress = skill.missions.length > 0 
-    ? Math.round((completedMissions / skill.missions.length) * 100) 
-    : 0;
+  const progress =
+    skill.missions.length > 0
+      ? Math.round((completedMissions / skill.missions.length) * 100)
+      : 0;
 
   const skillIdStr = skillId.toString();
-  const isActive = user.activeSkills?.some(s => s.toString() === skillIdStr);
-  const isCompleted = user.completedSkills?.some(s => s.skillId?.toString() === skillIdStr);
+  const isActive = user.activeSkills?.some((s) => s.toString() === skillIdStr);
+  const isCompleted = user.completedSkills?.some(
+    (s) => s.skillId?.toString() === skillIdStr
+  );
 
   // Add completion status to prerequisites and related skills
-  const prerequisitesWithStatus = skill.prerequisites?.map(prereq => ({
-    ...prereq,
-    isCompleted: user.completedSkills?.some(s => s.skillId?.toString() === prereq._id.toString())
-  })) || [];
+  const prerequisitesWithStatus =
+    skill.prerequisites?.map((prereq) => ({
+      ...prereq,
+      isCompleted: user.completedSkills?.some(
+        (s) => s.skillId?.toString() === prereq._id.toString()
+      ),
+    })) || [];
 
-  const relatedSkillsWithStatus = skill.relatedSkills?.map(related => ({
-    ...related,
-    isCompleted: user.completedSkills?.some(s => s.skillId?.toString() === related._id.toString())
-  })) || [];
+  const relatedSkillsWithStatus =
+    skill.relatedSkills?.map((related) => ({
+      ...related,
+      isCompleted: user.completedSkills?.some(
+        (s) => s.skillId?.toString() === related._id.toString()
+      ),
+    })) || [];
 
   return {
     ...skill,
@@ -183,7 +207,7 @@ export async function getSkillWithProgress(skillId, userId) {
     completedMissions,
     totalMissions: skill.missions.length,
     prerequisites: prerequisitesWithStatus,
-    relatedSkills: relatedSkillsWithStatus
+    relatedSkills: relatedSkillsWithStatus,
   };
 }
 
@@ -196,21 +220,21 @@ export async function getSkillWithProgress(skillId, userId) {
 export async function takeSkill(userId, skillId) {
   const [user, skill] = await Promise.all([
     User.findById(userId),
-    Skill.findById(skillId).lean()
+    Skill.findById(skillId).lean(),
   ]);
 
   if (!skill) {
-    throw new NotFoundError('Skill not found');
+    throw new NotFoundError("Skill not found");
   }
 
   if (!user) {
-    throw new NotFoundError('User not found');
+    throw new NotFoundError("User not found");
   }
 
   // Check if already taken
-  const alreadyTaken = user.activeSkills?.some(s => s.toString() === skillId);
+  const alreadyTaken = user.activeSkills?.some((s) => s.toString() === skillId);
   if (alreadyTaken) {
-    throw new ConflictError('Skill already activated');
+    throw new ConflictError("Skill already activated");
   }
 
   // Add skill to user's active skills
@@ -228,9 +252,9 @@ export async function takeSkill(userId, skillId) {
     );
   }
 
-  return { 
-    message: 'Skill activated successfully', 
-    skill 
+  return {
+    message: "Skill activated successfully",
+    skill,
   };
 }
 
@@ -245,28 +269,28 @@ export async function updateSkillProgress(userId, skillId, progress) {
   const user = await User.findById(userId);
 
   if (!user) {
-    throw new NotFoundError('User not found');
+    throw new NotFoundError("User not found");
   }
 
   // Check if skill is completed
   if (progress >= 100) {
     const alreadyCompleted = user.completedSkills?.some(
-      s => s.skillId?.toString() === skillId
+      (s) => s.skillId?.toString() === skillId
     );
 
     if (!alreadyCompleted) {
       user.completedSkills = user.completedSkills || [];
       user.completedSkills.push({
         skillId,
-        completedAt: new Date()
+        completedAt: new Date(),
       });
       await user.save();
     }
   }
 
-  return { 
-    progress, 
-    completed: progress >= 100 
+  return {
+    progress,
+    completed: progress >= 100,
   };
 }
 
@@ -287,14 +311,13 @@ export async function createSkill(skillData) {
  * @returns {Promise<Object>} Updated skill
  */
 export async function updateSkill(skillId, updateData) {
-  const skill = await Skill.findByIdAndUpdate(
-    skillId,
-    updateData,
-    { new: true, runValidators: true }
-  );
+  const skill = await Skill.findByIdAndUpdate(skillId, updateData, {
+    new: true,
+    runValidators: true,
+  });
 
   if (!skill) {
-    throw new NotFoundError('Skill not found');
+    throw new NotFoundError("Skill not found");
   }
 
   return skill;
@@ -307,20 +330,20 @@ export async function updateSkill(skillId, updateData) {
  */
 export async function deleteSkill(skillId) {
   const skill = await Skill.findByIdAndDelete(skillId);
-  
+
   if (!skill) {
-    throw new NotFoundError('Skill not found');
+    throw new NotFoundError("Skill not found");
   }
 
   // Delete related missions and user mission records in parallel
   await Promise.all([
     Mission.deleteMany({ skillId }),
-    UserMission.deleteMany({ 
-      missionId: { $in: skill.missions } 
-    })
+    UserMission.deleteMany({
+      missionId: { $in: skill.missions },
+    }),
   ]);
 
-  return { 
-    message: 'Skill and related missions deleted successfully' 
+  return {
+    message: "Skill and related missions deleted successfully",
   };
 }
