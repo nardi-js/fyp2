@@ -18,6 +18,12 @@ export const userService = {
     return response.data.data;
   },
 
+  // Update profile image
+  updateProfileImage: async (profileData) => {
+    const response = await api.put('/user/profile/image', profileData);
+    return response.data.data;
+  },
+
   // Change password
   changePassword: async (currentPassword, newPassword) => {
     const response = await api.put('/user/password', {

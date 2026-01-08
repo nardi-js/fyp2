@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Zap, Heart, Shield, Sword, Crown, Award, Star, Target, Flame, Medal, Gem } from 'lucide-react';
+import { Trophy, Zap, Heart, Shield, Sword, Crown, Award, Star, Target, Flame, Medal, Gem, Camera, Upload } from 'lucide-react';
 import { userService } from '../../services';
 import { cacheManager } from '../../lib/cache';
 import toast from 'react-hot-toast';
@@ -8,6 +8,9 @@ import toast from 'react-hot-toast';
 const Profile = () => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [previewImage, setPreviewImage] = useState(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     fetchProfile();
@@ -34,6 +37,55 @@ const Profile = () => {
     } catch (error) {
       toast.error('Failed to load profile');
       setLoading(false);
+    }
+  };
+
+  const handleImageClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleImageChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select an image file');
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image size should be less than 5MB');
+      return;
+    }
+
+    // Upload image
+    setUploading(true);
+    try {
+      // Convert to base64
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const base64String = reader.result;
+        setPreviewImage(base64String);
+
+        try {
+          const data = await userService.updateProfileImage({ profileImage: base64String });
+          setProfile(data.user);
+          cacheManager.set('profile', data.user);
+          toast.success('Profile picture updated successfully!');
+          setPreviewImage(null);
+        } catch (error) {
+          toast.error(error.response?.data?.message || 'Failed to upload image');
+          setPreviewImage(null);
+        } finally {
+          setUploading(false);
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      toast.error('Failed to process image');
+      setUploading(false);
     }
   };
 
@@ -74,14 +126,56 @@ const Profile = () => {
 
             {/* Avatar Section */}
             <div className="text-center mb-6">
-              <div className="relative inline-block">
-                <div className="w-28 h-28 bg-gradient-to-br from-game-cyan to-game-purple rounded-full flex items-center justify-center text-4xl font-bold mx-auto">
-                  {profile?.username?.charAt(0).toUpperCase()}
+              <div className="relative inline-block group">
+                {/* Hidden file input */}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="hidden"
+                />
+                
+                {/* Avatar */}
+                <div 
+                  className="w-28 h-28 bg-gradient-to-br from-game-cyan to-game-purple rounded-full flex items-center justify-center text-4xl font-bold mx-auto cursor-pointer relative overflow-hidden"
+                  onClick={handleImageClick}
+                >
+                  {previewImage || profile?.profileImage ? (
+                    <img 
+                      src={previewImage || profile?.profileImage} 
+                      alt={profile?.username}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-white">
+                      {profile?.username?.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  
+                  {/* Upload overlay on hover */}
+                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    {uploading ? (
+                      <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
+                    ) : (
+                      <Camera className="w-8 h-8 text-white" />
+                    )}
+                  </div>
                 </div>
+                
                 {/* Crown for high level */}
                 {profile?.level >= 5 && (
                   <Crown className="w-6 h-6 text-game-gold absolute -top-2 left-1/2 -translate-x-1/2" />
                 )}
+                
+                {/* Upload button badge */}
+                <button
+                  onClick={handleImageClick}
+                  disabled={uploading}
+                  className="absolute bottom-0 right-0 bg-gradient-to-r from-game-purple to-game-pink rounded-full p-2 shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50"
+                >
+                  <Upload className="w-4 h-4 text-white" />
+                </button>
               </div>
               <h2 className="text-xl font-bold mt-3 mb-1">{profile?.username}</h2>
               <p className="text-gray-400 text-sm">{profile?.email}</p>

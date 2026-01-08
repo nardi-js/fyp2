@@ -89,6 +89,29 @@ export const updateProfile = asyncHandler(async (req, res) => {
   }, 'Profile updated successfully');
 });
 
+export const updateProfileImage = asyncHandler(async (req, res) => {
+  const { profileImage } = req.body;
+  
+  if (!profileImage) {
+    return errorResponse(res, 'Profile image is required', 400);
+  }
+
+  const updatedUser = await userService.updateProfile(req.userId, { profileImage });
+
+  successResponse(res, {
+    user: {
+      id: updatedUser._id,
+      username: updatedUser.username,
+      email: updatedUser.email,
+      profileImage: updatedUser.profileImage,
+      level: updatedUser.level,
+      xp: updatedUser.xp,
+      totalXP: updatedUser.totalXP,
+      streak: updatedUser.streak
+    }
+  }, 'Profile image updated successfully');
+});
+
 export const updateInterests = asyncHandler(async (req, res) => {
   const { interests } = req.body;
   const user = await User.findById(req.userId);

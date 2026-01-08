@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Sword,
   Target,
@@ -9,13 +9,37 @@ import {
   Zap,
   Star,
   Shield,
+  Mail,
+  Lock,
+  User as UserIcon,
+  Eye,
+  EyeOff,
+  AlertCircle,
 } from "lucide-react";
 import { useSoundEffect } from "../../utils/sounds";
 import { useState, useEffect } from "react";
+import toast from "react-hot-toast";
+import { authService } from "../../services";
+import { useAuthStore } from "../../store/user-personalization/authStore";
 
 const Landing = () => {
   const { playSound } = useSoundEffect();
+  const navigate = useNavigate();
+  const setAuth = useAuthStore((state) => state.setAuth);
   const [isMobile, setIsMobile] = useState(false);
+  const [authMode, setAuthMode] = useState("login"); // "login" or "signup"
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [loginData, setLoginData] = useState({
+    email: "",
+    password: "",
+  });
+  const [signupData, setSignupData] = useState({
+    username: "",
+    email: "",
+    password: "",
+  });
 
   useEffect(() => {
     const checkMobile = () => {
@@ -25,6 +49,48 @@ const Landing = () => {
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await authService.login(loginData.email, loginData.password);
+      setAuth(data.user, data.token);
+      toast.success("Welcome back!");
+      navigate("/dashboard");
+    } catch (error) {
+      const errorMessage =
+        error.response?.data?.message || "Invalid email or password!";
+      setError(errorMessage);
+      setLoginData({ ...loginData, password: "" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await authService.register(
+        signupData.username,
+        signupData.email,
+        signupData.password
+      );
+      setAuth(data.user, data.token);
+      toast.success("Account created successfully!");
+      navigate("/dashboard");
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || "Signup failed";
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const stats = [
     { icon: Sword, label: "Interactive Missions", value: "100+" },
@@ -132,7 +198,7 @@ const Landing = () => {
           ))}
       </div>
 
-      {/* Main Content Container - Single Screen */}
+      {/* Main Content Container - Split View */}
       <div className="relative z-10 w-full h-full flex items-center px-4 sm:px-6 lg:px-12">
         <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 items-center">
           {/* Left Side - Hero Content */}
@@ -161,7 +227,7 @@ const Landing = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black mb-3 md:mb-4 leading-none">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-3 md:mb-4 leading-none">
                 <span className="bg-gradient-to-r from-game-purple via-game-pink to-game-cyan bg-clip-text text-transparent">
                   Skill Quest
                 </span>
@@ -183,50 +249,19 @@ const Landing = () => {
               your learning journey into an unforgettable adventure!
             </motion.p>
 
-            {/* CTA Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2"
-            >
-              <Link
-                to="/signup"
-                onClick={() => playSound("button")}
-                className="group relative px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-game-purple to-game-pink rounded-xl font-bold text-base sm:text-lg overflow-hidden transition-all hover:scale-105 hover:shadow-2xl hover:shadow-game-purple/50 active:scale-95"
-              >
-                <span className="relative z-10 flex items-center justify-center gap-2">
-                  <Sword className="w-5 h-5" />
-                  Start Your Quest
-                </span>
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-game-pink to-game-purple opacity-0 group-hover:opacity-100 transition-opacity"
-                  initial={false}
-                />
-              </Link>
-
-              <Link
-                to="/login"
-                onClick={() => playSound("click")}
-                className="px-6 sm:px-8 py-3 sm:py-4 bg-white/5 backdrop-blur-sm border-2 border-white/20 rounded-xl font-bold text-base sm:text-lg hover:bg-white/10 hover:border-white/30 transition-all active:scale-95"
-              >
-                Continue Journey
-              </Link>
-            </motion.div>
-
             {/* Stats */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 pt-4 md:pt-8"
+              transition={{ delay: 0.5 }}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 pt-4"
             >
               {stats.map((stat, index) => (
                 <motion.div
                   key={stat.label}
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.7 + index * 0.1 }}
+                  transition={{ delay: 0.6 + index * 0.1 }}
                   className="text-center lg:text-left"
                 >
                   <div className="flex items-center justify-center lg:justify-start gap-2 mb-1">
@@ -241,273 +276,235 @@ const Landing = () => {
             </motion.div>
           </motion.div>
 
-          {/* Right Side - Animated Mascot */}
+          {/* Right Side - Auth Forms */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
-            className="relative flex items-center justify-center h-full mt-8 lg:mt-0"
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+            className="relative w-full max-w-md mx-auto lg:mx-20"
           >
-            {/* Multi-layered Glow Effect */}
-            {!isMobile && (
-              <motion.div
-                className="absolute w-64 h-64 md:w-96 md:h-96 bg-gradient-to-r from-game-purple to-game-pink rounded-full blur-3xl opacity-50"
-                style={{ willChange: "transform, opacity" }}
-                animate={{
-                  scale: [1, 1.2, 1],
-                  opacity: [0.3, 0.6, 0.3],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              />
-            )}
+            <div className="glass rounded-2xl p-6 sm:p-8 shadow-2xl">
+              {/* Toggle Buttons */}
+              <div className="flex gap-2 mb-6 p-1 bg-white/5 rounded-xl">
+                <button
+                  onClick={() => {
+                    setAuthMode("login");
+                    setError("");
+                    playSound("click");
+                  }}
+                  className={`flex-1 py-2.5 rounded-lg font-semibold transition-all ${
+                    authMode === "login"
+                      ? "bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                >
+                  Sign In
+                </button>
+                <button
+                  onClick={() => {
+                    setAuthMode("signup");
+                    setError("");
+                    playSound("click");
+                  }}
+                  className={`flex-1 py-2.5 rounded-lg font-semibold transition-all ${
+                    authMode === "signup"
+                      ? "bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                >
+                  Sign Up
+                </button>
+              </div>
 
-            {/* Main Mascot Container */}
-            <motion.div
-              className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-[450px] lg:h-[450px] z-20"
-              style={{ willChange: "transform" }}
-              animate={{
-                y: isMobile ? [0, -15, 0] : [0, -25, 0],
-              }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              {/* Rotating rings */}
-              <motion.div
-                className="absolute inset-0"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-              >
-                {/* Outer dashed ring */}
-                <div className="absolute inset-0 rounded-full border-4 border-dashed border-game-purple/30" />
-
-                {/* Middle solid ring with gradient */}
-                <div className="absolute inset-[10%] rounded-full border-2 border-game-pink/20" />
-              </motion.div>
-
-              {/* Mascot Body - Bigger */}
-              <motion.div
-                className="absolute inset-[15%] bg-gradient-to-br from-game-purple to-game-pink rounded-full flex items-center justify-center border-2 sm:border-4 border-white/50 backdrop-blur-sm shadow-2xl"
-                style={{ willChange: "transform" }}
-                animate={{
-                  rotate: isMobile ? [-2, 2, -2] : [-3, 3, -3],
-                }}
-                transition={{
-                  duration: 2.5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              >
-                {/* Mascot glow */}
-                {!isMobile && (
-                  <motion.div
-                    className="absolute inset-0 rounded-full bg-gradient-to-br from-game-purple/30 to-game-pink/30 blur-2xl"
-                    style={{ willChange: "transform, opacity" }}
-                    animate={{
-                      scale: [1, 1.15, 1],
-                      opacity: [0.3, 0.6, 0.3],
-                    }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                  />
-                )}
-
-                {/* Shine effect */}
-                {!isMobile && (
-                  <motion.div
-                    className="absolute inset-0 rounded-full bg-gradient-to-tr from-white/20 to-transparent"
-                    style={{ willChange: "opacity" }}
-                    animate={{
-                      opacity: [0.2, 0.4, 0.2],
-                    }}
-                    transition={{
-                      duration: 2.5,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                  />
-                )}
-
-                {/* Face */}
-                <div className="relative text-center z-10">
-                  {/* Eyes */}
-                  <div className="flex justify-center gap-4 sm:gap-6 md:gap-8 lg:gap-10 mb-3 sm:mb-4 lg:mb-6">
-                    <motion.div
-                      className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-white rounded-full flex items-center justify-center shadow-lg"
-                      style={{ willChange: "transform" }}
-                      animate={{ scaleY: [1, 0.1, 1] }}
-                      transition={{
-                        duration: 4,
-                        repeat: Infinity,
-                        repeatDelay: 3,
-                      }}
-                    >
-                      <motion.div
-                        className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 bg-game-darker rounded-full"
-                        style={{ willChange: "transform" }}
-                        animate={{ x: isMobile ? [-1, 1, -1] : [-2, 2, -2] }}
-                        transition={{ duration: 3, repeat: Infinity }}
-                      />
-                    </motion.div>
-                    <motion.div
-                      className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-white rounded-full flex items-center justify-center shadow-lg"
-                      style={{ willChange: "transform" }}
-                      animate={{ scaleY: [1, 0.1, 1] }}
-                      transition={{
-                        duration: 4,
-                        repeat: Infinity,
-                        repeatDelay: 3,
-                        delay: 0.1,
-                      }}
-                    >
-                      <motion.div
-                        className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 bg-game-darker rounded-full"
-                        style={{ willChange: "transform" }}
-                        animate={{ x: isMobile ? [-1, 1, -1] : [-2, 2, -2] }}
-                        transition={{ duration: 3, repeat: Infinity }}
-                      />
-                    </motion.div>
-                  </div>
-
-                  {/* Mouth */}
-                  <motion.div
-                    className="w-14 h-7 sm:w-16 sm:h-8 md:w-18 md:h-9 lg:w-20 lg:h-10 bg-gradient-to-b from-white to-game-pink/80 rounded-b-full mx-auto shadow-inner"
-                    style={{ willChange: "transform" }}
-                    animate={{ scaleY: [1, 1.2, 1] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  />
-
-                  {/* Sword Icon */}
-                  <motion.div
-                    className="mt-3 sm:mt-4 lg:mt-6"
-                    style={{ willChange: "transform" }}
-                    animate={{
-                      rotate: isMobile ? [-8, 8, -8] : [-12, 12, -12],
-                      y: isMobile ? [0, -5, 0] : [0, -8, 0],
-                    }}
-                    transition={{ duration: 2.5, repeat: Infinity }}
-                  >
-                    {!isMobile ? (
-                      <motion.div
-                        style={{ willChange: "filter" }}
-                        animate={{
-                          filter: [
-                            "drop-shadow(0 0 10px rgba(253, 224, 71, 0.8))",
-                            "drop-shadow(0 0 20px rgba(253, 224, 71, 1))",
-                            "drop-shadow(0 0 10px rgba(253, 224, 71, 0.8))",
-                          ],
-                        }}
-                        transition={{ duration: 1.5, repeat: Infinity }}
-                      >
-                        <Sword className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 text-game-gold mx-auto" />
-                      </motion.div>
-                    ) : (
-                      <Sword className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 text-game-gold mx-auto" />
-                    )}
-                  </motion.div>
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-game-purple to-game-pink rounded-2xl mb-4">
+                  <Zap className="w-8 h-8 text-white" />
                 </div>
-              </motion.div>
+                <h2 className="text-2xl font-bold bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent mb-2">
+                  {authMode === "login" ? "Welcome Back" : "Start Your Quest"}
+                </h2>
+                <p className="text-gray-400 text-sm">
+                  {authMode === "login"
+                    ? "Sign in to continue your quest"
+                    : "Create an account to begin learning"}
+                </p>
+              </div>
 
-              {/* Floating Elements around mascot */}
-              {!isMobile && (
-                <>
-                  <motion.div
-                    className="absolute -top-6 -right-6 text-4xl md:text-5xl"
-                    style={{ willChange: "transform" }}
-                    animate={{
-                      y: [0, -15, 0],
-                      rotate: [0, 20, 0],
-                    }}
-                    transition={{ duration: 2.5, repeat: Infinity }}
-                  >
-                    ⭐
-                  </motion.div>
-                  <motion.div
-                    className="absolute -bottom-6 -left-6 text-4xl md:text-5xl"
-                    style={{ willChange: "transform" }}
-                    animate={{
-                      y: [0, 15, 0],
-                      rotate: [0, -20, 0],
-                    }}
-                    transition={{ duration: 2.5, repeat: Infinity, delay: 0.5 }}
-                  >
-                    ✨
-                  </motion.div>
-                  <motion.div
-                    className="absolute top-1/2 -right-10 text-3xl md:text-4xl"
-                    style={{ willChange: "transform, opacity" }}
-                    animate={{
-                      x: [0, 15, 0],
-                      opacity: [1, 0.5, 1],
-                    }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  >
-                    💫
-                  </motion.div>
-                  <motion.div
-                    className="absolute top-1/4 -left-10 text-3xl md:text-4xl"
-                    style={{ willChange: "transform, opacity" }}
-                    animate={{
-                      x: [0, -15, 0],
-                      opacity: [1, 0.5, 1],
-                    }}
-                    transition={{ duration: 2, repeat: Infinity, delay: 0.3 }}
-                  >
-                    🔥
-                  </motion.div>
-                  <motion.div
-                    className="absolute bottom-1/4 -right-8 text-2xl md:text-3xl"
-                    style={{ willChange: "transform" }}
-                    animate={{
-                      y: [0, 10, 0],
-                      rotate: [0, 360, 0],
-                    }}
-                    transition={{ duration: 3, repeat: Infinity, delay: 0.7 }}
-                  >
-                    ⚡
-                  </motion.div>
-                </>
+              {/* Error Message */}
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-lg flex items-start gap-3"
+                >
+                  <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                  <p className="text-red-400 text-sm">{error}</p>
+                </motion.div>
               )}
 
-              {/* Additional small sparkles */}
-              {!isMobile &&
-                [...Array(12)].map((_, i) => {
-                  const angle = (i * 30 * Math.PI) / 180;
-                  const radius = 55;
-                  const x = 50 + radius * Math.cos(angle);
-                  const y = 50 + radius * Math.sin(angle);
+              {/* Login Form */}
+              {authMode === "login" && (
+                <form onSubmit={handleLogin} className="space-y-5">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Email
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type="email"
+                        required
+                        value={loginData.email}
+                        onChange={(e) =>
+                          setLoginData({ ...loginData, email: e.target.value })
+                        }
+                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        placeholder="your@email.com"
+                      />
+                    </div>
+                  </div>
 
-                  return (
-                    <motion.div
-                      key={`sparkle-${i}`}
-                      className="absolute w-2 h-2 bg-white rounded-full"
-                      style={{
-                        left: `${x}%`,
-                        top: `${y}%`,
-                        willChange: "transform, opacity",
-                      }}
-                      animate={{
-                        scale: [0, 1.5, 0],
-                        opacity: [0, 1, 0],
-                      }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                        delay: i * 0.15,
-                      }}
-                    />
-                  );
-                })}
-            </motion.div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        value={loginData.password}
+                        onChange={(e) =>
+                          setLoginData({
+                            ...loginData,
+                            password: e.target.value,
+                          })
+                        }
+                        className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        placeholder="••••••••"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300 transition-colors"
+                        tabIndex={-1}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-5 h-5" />
+                        ) : (
+                          <Eye className="w-5 h-5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    onClick={() => playSound("button")}
+                    className="w-full py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-game-purple/50 transition-all disabled:opacity-50"
+                  >
+                    {loading ? "Signing in..." : "Sign In"}
+                  </button>
+                </form>
+              )}
+
+              {/* Signup Form */}
+              {authMode === "signup" && (
+                <form onSubmit={handleSignup} className="space-y-5">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Username
+                    </label>
+                    <div className="relative">
+                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type="text"
+                        required
+                        value={signupData.username}
+                        onChange={(e) =>
+                          setSignupData({
+                            ...signupData,
+                            username: e.target.value,
+                          })
+                        }
+                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        placeholder="Choose a username"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Email
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type="email"
+                        required
+                        value={signupData.email}
+                        onChange={(e) =>
+                          setSignupData({
+                            ...signupData,
+                            email: e.target.value,
+                          })
+                        }
+                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        placeholder="your@email.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={6}
+                        value={signupData.password}
+                        onChange={(e) =>
+                          setSignupData({
+                            ...signupData,
+                            password: e.target.value,
+                          })
+                        }
+                        className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        placeholder="••••••••"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300 transition-colors"
+                        tabIndex={-1}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-5 h-5" />
+                        ) : (
+                          <Eye className="w-5 h-5" />
+                        )}
+                      </button>
+                    </div>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Must be at least 6 characters
+                    </p>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    onClick={() => playSound("button")}
+                    className="w-full py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-game-purple/50 transition-all disabled:opacity-50"
+                  >
+                    {loading ? "Creating account..." : "Sign Up"}
+                  </button>
+                </form>
+              )}
+            </div>
           </motion.div>
         </div>
       </div>
