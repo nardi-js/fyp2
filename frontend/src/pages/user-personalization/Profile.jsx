@@ -1,9 +1,24 @@
-import { useEffect, useState, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { Trophy, Zap, Heart, Shield, Sword, Crown, Award, Star, Target, Flame, Medal, Gem, Camera, Upload } from 'lucide-react';
-import { userService } from '../../services';
-import { cacheManager } from '../../lib/cache';
-import toast from 'react-hot-toast';
+import { useEffect, useState, useRef } from "react";
+import { motion } from "framer-motion";
+import {
+  Trophy,
+  Zap,
+  Heart,
+  Shield,
+  Sword,
+  Crown,
+  Award,
+  Star,
+  Target,
+  Flame,
+  Medal,
+  Gem,
+  Camera,
+  Upload,
+} from "lucide-react";
+import { userService } from "../../services";
+import { cacheManager } from "../../lib/cache";
+import toast from "react-hot-toast";
 
 const Profile = () => {
   const [profile, setProfile] = useState(null);
@@ -19,23 +34,23 @@ const Profile = () => {
   const fetchProfile = async () => {
     try {
       // Try cached data first
-      const cached = cacheManager.get('profile');
+      const cached = cacheManager.get("profile");
       if (cached) {
         setProfile(cached);
         setLoading(false);
-        
+
         // Update in background
         const data = await userService.getProfile();
         setProfile(data.user);
-        cacheManager.set('profile', data.user);
+        cacheManager.set("profile", data.user);
       } else {
         const data = await userService.getProfile();
         setProfile(data.user);
-        cacheManager.set('profile', data.user);
+        cacheManager.set("profile", data.user);
         setLoading(false);
       }
     } catch (error) {
-      toast.error('Failed to load profile');
+      toast.error("Failed to load profile");
       setLoading(false);
     }
   };
@@ -49,14 +64,14 @@ const Profile = () => {
     if (!file) return;
 
     // Validate file type
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file');
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
       return;
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image size should be less than 5MB');
+      toast.error("Image size should be less than 5MB");
       return;
     }
 
@@ -70,13 +85,17 @@ const Profile = () => {
         setPreviewImage(base64String);
 
         try {
-          const data = await userService.updateProfileImage({ profileImage: base64String });
+          const data = await userService.updateProfileImage({
+            profileImage: base64String,
+          });
           setProfile(data.user);
-          cacheManager.set('profile', data.user);
-          toast.success('Profile picture updated successfully!');
+          cacheManager.set("profile", data.user);
+          toast.success("Profile picture updated successfully!");
           setPreviewImage(null);
         } catch (error) {
-          toast.error(error.response?.data?.message || 'Failed to upload image');
+          toast.error(
+            error.response?.data?.message || "Failed to upload image"
+          );
           setPreviewImage(null);
         } finally {
           setUploading(false);
@@ -84,7 +103,7 @@ const Profile = () => {
       };
       reader.readAsDataURL(file);
     } catch (error) {
-      toast.error('Failed to process image');
+      toast.error("Failed to process image");
       setUploading(false);
     }
   };
@@ -135,15 +154,15 @@ const Profile = () => {
                   onChange={handleImageChange}
                   className="hidden"
                 />
-                
+
                 {/* Avatar */}
-                <div 
+                <div
                   className="w-28 h-28 bg-gradient-to-br from-game-cyan to-game-purple rounded-full flex items-center justify-center text-4xl font-bold mx-auto cursor-pointer relative overflow-hidden"
                   onClick={handleImageClick}
                 >
                   {previewImage || profile?.profileImage ? (
-                    <img 
-                      src={previewImage || profile?.profileImage} 
+                    <img
+                      src={previewImage || profile?.profileImage}
                       alt={profile?.username}
                       className="w-full h-full object-cover"
                     />
@@ -152,7 +171,7 @@ const Profile = () => {
                       {profile?.username?.charAt(0).toUpperCase()}
                     </span>
                   )}
-                  
+
                   {/* Upload overlay on hover */}
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     {uploading ? (
@@ -162,12 +181,12 @@ const Profile = () => {
                     )}
                   </div>
                 </div>
-                
+
                 {/* Crown for high level */}
                 {profile?.level >= 5 && (
                   <Crown className="w-6 h-6 text-game-gold absolute -top-2 left-1/2 -translate-x-1/2" />
                 )}
-                
+
                 {/* Upload button badge */}
                 <button
                   onClick={handleImageClick}
@@ -177,10 +196,12 @@ const Profile = () => {
                   <Upload className="w-4 h-4 text-white" />
                 </button>
               </div>
-              <h2 className="text-xl font-bold mt-3 mb-1">{profile?.username}</h2>
+              <h2 className="text-xl font-bold mt-3 mb-1">
+                {profile?.username}
+              </h2>
               <p className="text-gray-400 text-sm">{profile?.email}</p>
             </div>
-            
+
             {/* Stats */}
             <div className="space-y-3 flex-grow flex flex-col justify-end">
               <div className="p-3 bg-white/5 rounded-lg">
@@ -189,7 +210,9 @@ const Profile = () => {
                     <span className="text-lg">⚔️</span>
                     <span className="text-gray-400">Level</span>
                   </div>
-                  <span className="font-bold text-game-purple">{profile?.level}</span>
+                  <span className="font-bold text-game-purple">
+                    {profile?.level}
+                  </span>
                 </div>
               </div>
               <div className="p-3 bg-white/5 rounded-lg">
@@ -198,7 +221,9 @@ const Profile = () => {
                     <span className="text-lg">⭐</span>
                     <span className="text-gray-400">Total XP</span>
                   </div>
-                  <span className="font-bold text-game-gold">{profile?.totalXP}</span>
+                  <span className="font-bold text-game-gold">
+                    {profile?.totalXP}
+                  </span>
                 </div>
               </div>
               <div className="p-3 bg-white/5 rounded-lg">
@@ -207,7 +232,9 @@ const Profile = () => {
                     <span className="text-lg">🔥</span>
                     <span className="text-gray-400">Streak</span>
                   </div>
-                  <span className="font-bold text-orange-500">{profile?.streak} days</span>
+                  <span className="font-bold text-orange-500">
+                    {profile?.streak} days
+                  </span>
                 </div>
               </div>
             </div>
@@ -232,28 +259,36 @@ const Profile = () => {
                   <Trophy className="w-5 h-5 text-game-gold" />
                   <span className="text-gray-400">Achievements</span>
                 </div>
-                <p className="text-2xl font-bold">{profile?.achievements?.length || 0}</p>
+                <p className="text-2xl font-bold">
+                  {profile?.achievements?.length || 0}
+                </p>
               </div>
               <div className="p-4 bg-white/5 rounded-lg">
                 <div className="flex items-center gap-3 mb-2">
                   <Zap className="w-5 h-5 text-game-purple" />
                   <span className="text-gray-400">Active Skills</span>
                 </div>
-                <p className="text-2xl font-bold">{profile?.activeSkills?.length || 0}</p>
+                <p className="text-2xl font-bold">
+                  {profile?.activeSkills?.length || 0}
+                </p>
               </div>
               <div className="p-4 bg-white/5 rounded-lg">
                 <div className="flex items-center gap-3 mb-2">
                   <Trophy className="w-5 h-5 text-green-400" />
                   <span className="text-gray-400">Completed Skills</span>
                 </div>
-                <p className="text-2xl font-bold">{profile?.completedSkills?.length || 0}</p>
+                <p className="text-2xl font-bold">
+                  {profile?.completedSkills?.length || 0}
+                </p>
               </div>
               <div className="p-4 bg-white/5 rounded-lg">
                 <div className="flex items-center gap-3 mb-2">
                   <Heart className="w-5 h-5 text-red-400" />
                   <span className="text-gray-400">Health</span>
                 </div>
-                <p className="text-2xl font-bold">{profile?.darah}/{profile?.maxDarah}</p>
+                <p className="text-2xl font-bold">
+                  {profile?.darah}/{profile?.maxDarah}
+                </p>
               </div>
             </div>
 
@@ -263,10 +298,13 @@ const Profile = () => {
                 <Trophy className="w-5 h-5 text-game-gold" />
                 <h4 className="text-lg font-bold">Achievements</h4>
                 <span className="text-sm text-gray-400">
-                  ({profile?.allAchievements?.filter(a => a.isEarned).length || 0}/{profile?.allAchievements?.length || 0})
+                  (
+                  {profile?.allAchievements?.filter((a) => a.isEarned).length ||
+                    0}
+                  /{profile?.allAchievements?.length || 0})
                 </span>
               </div>
-              
+
               <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
                 {profile?.allAchievements?.map((achievement) => (
                   <motion.div
@@ -278,34 +316,43 @@ const Profile = () => {
                       className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl transition-all ${
                         achievement.isEarned
                           ? `bg-gradient-to-br ${achievement.color} shadow-lg`
-                          : 'bg-white/5 grayscale opacity-40'
+                          : "bg-white/5 grayscale opacity-40"
                       }`}
                     >
                       {achievement.icon}
                     </div>
-                    
+
                     {/* Tooltip */}
                     <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-game-dark border border-white/20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 whitespace-nowrap">
-                      <p className="text-sm font-semibold text-white">{achievement.title}</p>
-                      <p className="text-xs text-gray-400">{achievement.description}</p>
+                      <p className="text-sm font-semibold text-white">
+                        {achievement.title}
+                      </p>
+                      <p className="text-xs text-gray-400">
+                        {achievement.description}
+                      </p>
                       {!achievement.isEarned && (
                         <>
-                          <p className="text-xs text-game-pink mt-1">🔒 Locked</p>
+                          <p className="text-xs text-game-pink mt-1">
+                            🔒 Locked
+                          </p>
                           <div className="flex items-center gap-1 mt-1">
                             <div className="w-20 bg-white/10 rounded-full h-1.5">
-                              <div 
+                              <div
                                 className="bg-game-purple h-1.5 rounded-full transition-all"
                                 style={{ width: `${achievement.progress}%` }}
                               />
                             </div>
                             <span className="text-xs text-gray-400">
-                              {achievement.currentValue}/{achievement.requirement}
+                              {achievement.currentValue}/
+                              {achievement.requirement}
                             </span>
                           </div>
                         </>
                       )}
                       {achievement.isEarned && (
-                        <p className="text-xs text-green-400 mt-1">+{achievement.xpReward} XP</p>
+                        <p className="text-xs text-green-400 mt-1">
+                          +{achievement.xpReward} XP
+                        </p>
                       )}
                     </div>
 
@@ -323,17 +370,28 @@ const Profile = () => {
                     {/* Category badge */}
                     {achievement.isEarned && (
                       <div className="absolute -bottom-1 -right-1">
-                        <div className={`w-4 h-4 rounded-full flex items-center justify-center text-xs ${
-                          achievement.category === 'diamond' ? 'bg-cyan-400' :
-                          achievement.category === 'platinum' ? 'bg-purple-400' :
-                          achievement.category === 'gold' ? 'bg-yellow-400' :
-                          achievement.category === 'silver' ? 'bg-gray-300' :
-                          'bg-orange-600'
-                        }`}>
-                          {achievement.category === 'diamond' ? '💎' :
-                           achievement.category === 'platinum' ? '⭐' :
-                           achievement.category === 'gold' ? '🥇' :
-                           achievement.category === 'silver' ? '🥈' : '🥉'}
+                        <div
+                          className={`w-4 h-4 rounded-full flex items-center justify-center text-xs ${
+                            achievement.category === "diamond"
+                              ? "bg-cyan-400"
+                              : achievement.category === "platinum"
+                              ? "bg-purple-400"
+                              : achievement.category === "gold"
+                              ? "bg-yellow-400"
+                              : achievement.category === "silver"
+                              ? "bg-gray-300"
+                              : "bg-orange-600"
+                          }`}
+                        >
+                          {achievement.category === "diamond"
+                            ? "💎"
+                            : achievement.category === "platinum"
+                            ? "⭐"
+                            : achievement.category === "gold"
+                            ? "🥇"
+                            : achievement.category === "silver"
+                            ? "🥈"
+                            : "🥉"}
                         </div>
                       </div>
                     )}
