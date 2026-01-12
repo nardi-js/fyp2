@@ -84,7 +84,7 @@ const Profile = () => {
                 )}
               </div>
               <h2 className="text-xl font-bold mt-3 mb-1">{profile?.username}</h2>
-              <p className="text-gray-400 text-sm">{profile?.email}</p>
+              <p className="text-gray-600 text-sm">{profile?.email}</p>
             </div>
             
             {/* Stats */}
@@ -93,7 +93,7 @@ const Profile = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">⚔️</span>
-                    <span className="text-gray-400">Level</span>
+                    <span className="text-gray-600">Level</span>
                   </div>
                   <span className="font-bold text-game-purple">{profile?.level}</span>
                 </div>

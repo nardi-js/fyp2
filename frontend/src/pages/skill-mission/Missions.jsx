@@ -96,7 +96,7 @@ const Missions = () => {
         <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
           Mission Map
         </h1>
-        <p className="text-sm md:text-base text-gray-400">Complete missions to defeat monsters and earn XP</p>
+        <p className="text-sm md:text-base text-gray-600">Complete missions to defeat monsters and earn XP</p>
       </motion.div>
 
       <div className="space-y-4">

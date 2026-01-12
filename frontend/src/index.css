@@ -14,8 +14,8 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #0a0e27;
-  color: white;
+  background: linear-gradient(to bottom right, #dbeafe, #f3e8ff, #cffafe);
+  color: #1f2937;
   overflow-x: hidden;
 }
 
@@ -30,24 +30,24 @@ code {
   }
   
   .glass {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.7);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(168, 85, 247, 0.2);
   }
   
   .game-card {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    border: 2px solid rgba(99, 102, 241, 0.3);
+    border: 2px solid rgba(168, 85, 247, 0.3);
     transition: all 0.3s ease;
   }
   
   .game-card:hover {
-    border-color: rgba(99, 102, 241, 0.6);
+    border-color: rgba(168, 85, 247, 0.5);
     transform: translateY(-4px);
-    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 10px 30px rgba(168, 85, 247, 0.25), 0 0 40px rgba(59, 130, 246, 0.15);
   }
 }
 

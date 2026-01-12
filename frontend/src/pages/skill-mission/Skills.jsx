@@ -87,7 +87,7 @@ const Skills = () => {
         <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
           Skill Library
         </h1>
-        <p className="text-sm md:text-base text-gray-400">Choose your path and master new skills</p>
+        <p className="text-sm md:text-base text-gray-600">Choose your path and master new skills</p>
       </motion.div>
 
       <div className="flex flex-col md:flex-row gap-6 mb-8">
@@ -98,7 +98,7 @@ const Skills = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search skills..."
-            className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+            className="w-full pl-12 pr-4 py-3 bg-white border-2 border-purple-200 rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-gray-800 placeholder-gray-500"
           />
         </div>
 
@@ -114,8 +114,8 @@ const Skills = () => {
               onClick={() => setCategory(cat.id)}
               className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg whitespace-nowrap transition-all ${
                 category === cat.id
-                  ? 'bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg shadow-game-purple/20'
-                  : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
+                  ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg shadow-purple-300'
+                  : 'bg-white/70 text-gray-600 hover:bg-white hover:text-gray-900 border border-purple-200'
               }`}
             >
               <cat.icon className="w-4 h-4" />

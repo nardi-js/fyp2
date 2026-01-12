@@ -164,7 +164,7 @@ const Jobs = () => {
         <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
           Job Recommendations
         </h1>
-        <p className="text-gray-400">Find opportunities that match your skills ({jobs.length} jobs available)</p>
+        <p className="text-gray-600">Find opportunities that match your skills ({jobs.length} jobs available)</p>
       </motion.div>
 
       <div className="space-y-4">
@@ -187,9 +187,9 @@ const Jobs = () => {
                       
                       <div className="flex-1 min-w-0">
                         <h3 className="text-xl font-bold mb-1 truncate">{job.title}</h3>
-                        <p className="text-gray-300 mb-2">{job.company}</p>
+                        <p className="text-gray-600 mb-2">{job.company}</p>
                         
-                        <div className="flex flex-wrap gap-3 text-xs text-gray-400 mb-3">
+                        <div className="flex flex-wrap gap-3 text-xs text-gray-600 mb-3">
                           <div className="flex items-center gap-1">
                             <MapPin className="w-3 h-3" />
                             <span>{job.location}</span>
@@ -242,7 +242,7 @@ const Jobs = () => {
                   {/* Right Side - Actions */}
                   <div className="flex flex-col justify-center gap-3 lg:w-48 lg:border-l lg:border-white/10 lg:pl-4">
                     {/* Match Info */}
-                    <div className="text-xs text-gray-400">
+                    <div className="text-xs text-gray-600">
                       <div className="mb-1">
                         Matched: {job.matchedCount}/{job.totalUserSkills} skills
                       </div>

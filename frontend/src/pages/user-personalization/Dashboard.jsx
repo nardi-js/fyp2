@@ -104,7 +104,7 @@ const Dashboard = () => {
             <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
               Welcome back, {user?.username}!
             </h1>
-            <p className="text-gray-400">Continue your learning journey</p>
+            <p className="text-gray-600">Continue your learning journey</p>
           </div>
           <div className="hidden lg:flex items-center gap-4">
             <InlineMascot type="fox" message="Let's go! 🚀" size="sm" />
@@ -127,7 +127,7 @@ const Dashboard = () => {
             </div>
             <span className="text-2xl font-bold text-game-purple">Lv.{dashboard?.level || 0}</span>
           </div>
-          <h3 className="text-gray-400 text-sm mb-2">Current Level</h3>
+          <h3 className="text-gray-600 text-sm mb-2">Current Level</h3>
           <div className="w-full bg-white/10 rounded-full h-2 mb-2">
             <div
               className="bg-gradient-to-r from-game-purple to-game-pink h-2 rounded-full transition-all"

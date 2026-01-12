@@ -20,12 +20,12 @@ export default {
           900: '#0c4a6e',
         },
         game: {
-          dark: '#0a0e27',
-          darker: '#050816',
-          purple: '#6366f1',
-          pink: '#ec4899',
-          cyan: '#06b6d4',
-          gold: '#fbbf24',
+          dark: '#e0f2fe',     // Light blue background (was dark)
+          darker: '#bae6fd',   // Medium blue background (was darker)
+          purple: '#a855f7',   // Purple-500 matching landing
+          pink: '#ec4899',     // Keep pink
+          cyan: '#06b6d4',     // Cyan-500 matching landing
+          gold: '#f59e0b',     // Amber-500 for better visibility
         }
       },
       backgroundImage: {

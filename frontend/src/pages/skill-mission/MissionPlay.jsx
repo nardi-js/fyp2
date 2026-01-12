@@ -426,16 +426,16 @@ const MissionPlay = () => {
               value=""
               onChange={(e) => handleAnswerMatching(e.target.value)}
               disabled={answers[currentQuestionIndex]}
-              className="w-full p-4 bg-game-darker border-2 border-white/10 rounded-lg focus:outline-none focus:border-game-purple text-white transition-colors appearance-none cursor-pointer hover:border-game-purple/50 text-lg"
+              className="w-full p-4 bg-white border-2 border-purple-300 rounded-lg focus:outline-none focus:border-purple-500 text-gray-800 transition-colors appearance-none cursor-pointer hover:border-purple-400 text-lg"
             >
-              <option value="" className="bg-game-darker text-gray-400">
+              <option value="" className="bg-white text-gray-500">
                 Select matching description...
               </option>
               {availableOptions.map((option, i) => (
                 <option
                   key={i}
                   value={option}
-                  className="bg-game-darker text-white py-2"
+                  className="bg-white text-gray-800 py-2"
                 >
                   {option}
                 </option>
@@ -547,11 +547,11 @@ const MissionPlay = () => {
   }
 
   return (
-    <div className="min-h-screen bg-game-darker pb-20">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-cyan-50 pb-20">
       <div className="p-4 pt-6 md:p-6 md:pt-8 lg:p-8 max-w-7xl mx-auto">
         <button
           onClick={() => navigate(`/dashboard/missions/${mission?.skillId}`)}
-          className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
+          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
           Back to Missions
@@ -569,7 +569,7 @@ const MissionPlay = () => {
                 <h1 className="text-xl md:text-2xl font-bold">
                   {mission?.title}
                 </h1>
-                <p className="text-gray-400 text-xs md:text-sm">
+                <p className="text-gray-600 text-xs md:text-sm">
                   {mission?.description}
                 </p>
               </div>
@@ -590,7 +590,7 @@ const MissionPlay = () => {
           </motion.div>
 
           {/* Battle Arena - Sticky */}
-          <div className="sticky top-2 md:top-6 z-40 bg-game-darker/95 backdrop-blur-sm py-2 -my-2">
+          <div className="sticky top-2 md:top-6 z-40 bg-white/80 backdrop-blur-sm py-2 -my-2 rounded-xl">
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
