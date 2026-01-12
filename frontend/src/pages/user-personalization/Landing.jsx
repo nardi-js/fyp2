@@ -1,10 +1,104 @@
 
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Sword,
+  Target,
+  Briefcase,
+  Trophy,
+  Sparkles,
+  Zap,
+  Star,
+  Shield,
+  Mail,
+  Lock,
+  User as UserIcon,
+  Eye,
+  EyeOff,
+  AlertCircle,
+} from "lucide-react";
 import { useSoundEffect } from "../../utils/sounds";
+import { useState, useEffect } from "react";
+import toast from "react-hot-toast";
+import { authService } from "../../services";
+import { useAuthStore } from "../../store/user-personalization/authStore";
 
 const Landing = () => {
   const { playSound } = useSoundEffect();
+  const navigate = useNavigate();
+  const setAuth = useAuthStore((state) => state.setAuth);
+  const [isMobile, setIsMobile] = useState(false);
+  const [authMode, setAuthMode] = useState("login"); // "login" or "signup"
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [loginData, setLoginData] = useState({
+    email: "",
+    password: "",
+  });
+  const [signupData, setSignupData] = useState({
+    username: "",
+    email: "",
+    password: "",
+  });
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await authService.login(loginData.email, loginData.password);
+      setAuth(data.user, data.token);
+      toast.success("Welcome back!");
+      navigate("/dashboard");
+    } catch (error) {
+      const errorMessage =
+        error.response?.data?.message || "Invalid email or password!";
+      setError(errorMessage);
+      setLoginData({ ...loginData, password: "" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await authService.register(
+        signupData.username,
+        signupData.email,
+        signupData.password
+      );
+      setAuth(data.user, data.token);
+      toast.success("Account created successfully!");
+      navigate("/dashboard");
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || "Signup failed";
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const stats = [
+    { icon: Sword, label: "Interactive Missions", value: "100+" },
+    { icon: Trophy, label: "Achievements", value: "50+" },
+    { icon: Target, label: "Skills to Master", value: "30+" },
+    { icon: Briefcase, label: "Job Opportunities", value: "500+" },
+  ];
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-blue-200 via-purple-100 to-cyan-100 overflow-hidden relative flex items-center justify-center">
@@ -89,77 +183,22 @@ const Landing = () => {
         🪸
       </div>
 
-      {/* Shell - Right */}
-      <motion.div
-        className="absolute top-1/2 right-12 text-5xl sm:text-6xl lg:text-7xl opacity-20"
-        animate={{
-          x: [10, -10, 10],
-          rotate: [0, 15, 0],
-        }}
-        transition={{ duration: 5, repeat: Infinity }}
-      >
-        🐚
-      </motion.div>
-
-      {/* Jellyfish - Top Left */}
-      <div className="absolute top-20 left-1/3 text-3xl sm:text-4xl opacity-30">
-        🪼
-      </div>
-
-      {/* Star (Blue) - Bottom Right */}
-      <div className="absolute bottom-1/3 right-1/4 text-4xl sm:text-5xl opacity-25" style={{ filter: 'hue-rotate(180deg) saturate(1.5)' }}>
-        ⭐
-      </div>
-      {/* Music Logo - Bottom Right */}
-      <div className="absolute bottom-8 right-8 text-3xl sm:text-4xl opacity-30">
-        🎵
-      </div>
-      
-      {/* Main Content */}
-      <div className="relative z-10 flex flex-col items-center justify-center px-4 sm:px-6 max-w-3xl mx-auto text-center">
-        {/* Main Title */}
-        <motion.h1
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-4 sm:mb-6"
-          style={{
-            fontFamily: "'Press Start 2P', monospace",
-            color: "#1E40AF",
-            textShadow: "4px 4px 0px rgba(0,0,0,0.1)",
-            letterSpacing: "0.15em",
-          }}
-        >
-          LARVRA
-        </motion.h1>
-
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.8 }}
-          className="text-base sm:text-lg md:text-xl text-gray-700 opacity-80 mb-6 sm:mb-8 max-w-xl mx-auto leading-relaxed"
-          style={{
-            fontFamily: "'Courier New', monospace",
-          }}
-        >
-          The free, fun, and effective way
-          <br />
-          to master new skills
-        </motion.p>
-
-        {/* Gamification Preview */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.6 }}
-          className="flex items-center gap-4 mb-10 sm:mb-12 bg-white/40 backdrop-blur-sm px-6 py-3 rounded-2xl border-2 border-blue-300/50 shadow-lg"
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-xl">🎯</span>
-            <span 
-              className="text-xs sm:text-sm font-bold text-blue-800"
-              style={{ fontFamily: "'Press Start 2P', monospace" }}
+      {/* Main Content Container - Split View */}
+      <div className="relative z-10 w-full h-full flex items-center px-4 sm:px-6 lg:px-12">
+        <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 items-center">
+          {/* Left Side - Hero Content */}
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+            className="space-y-6 text-center lg:text-left"
+          >
+            {/* Badge */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2 }}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-game-purple/20 to-game-pink/20 border border-game-purple/40 rounded-full backdrop-blur-sm"
             >
               Level 1 Learner
             </span>
@@ -176,73 +215,292 @@ const Landing = () => {
           </div>
         </motion.div>
 
-        {/* Start Button - Primary CTA */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-          className="mb-5"
-        >
-          <Link
-            to="/signup"
-            onClick={() => playSound("button")}
-            className="group relative block"
-          >
+            {/* Main Title */}
             <motion.div
-              whileHover={{ scale: 1.08, y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              className="relative px-20 sm:px-28 py-5 sm:py-6 bg-gradient-to-b from-blue-400 to-blue-500 rounded-xl overflow-hidden"
-              style={{
-                boxShadow: "0 6px 0 #1e40af, 0 10px 25px rgba(30, 64, 175, 0.4)",
-                border: "4px solid #3b82f6",
-                imageRendering: "pixelated",
-              }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
             >
-              <span
-                className="text-2xl sm:text-3xl md:text-4xl font-bold text-white uppercase tracking-wider"
-                style={{
-                  fontFamily: "'Press Start 2P', monospace",
-                  textShadow: "3px 3px 0px rgba(0,0,0,0.3)",
-                }}
-              >
-                start
-              </span>
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-3 md:mb-4 leading-none">
+                <span className="bg-gradient-to-r from-game-purple via-game-pink to-game-cyan bg-clip-text text-transparent">
+                  Skill Quest
+                </span>
+              </h1>
+              <div className="flex items-center justify-center lg:justify-start gap-2 text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 font-medium">
+                <Zap className="w-6 h-6 text-game-gold" />
+                <span>Level Up Your Career</span>
+              </div>
             </motion.div>
-          </Link>
-        </motion.div>
 
-        {/* Login Button - Secondary */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.6, duration: 0.5 }}
-        >
-          <Link
-            to="/login"
-            onClick={() => playSound("click")}
-            className="group relative block"
-          >
-            <motion.div
-              whileHover={{ scale: 1.05, y: -1 }}
-              whileTap={{ scale: 0.95 }}
-              className="relative px-12 sm:px-16 py-3 sm:py-4 bg-white/60 backdrop-blur-sm rounded-xl overflow-hidden border-3 border-blue-400 hover:bg-white/80 transition-all duration-200"
-              style={{
-                boxShadow: "0 4px 0 #93c5fd, 0 6px 15px rgba(59, 130, 246, 0.2)",
-              }}
+            {/* Description */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="text-base sm:text-lg lg:text-xl text-gray-300 leading-relaxed max-w-xl mx-auto lg:mx-0"
             >
-              <span
-                className="text-lg sm:text-xl md:text-2xl font-bold text-blue-600 uppercase tracking-wider"
-                style={{
-                  fontFamily: "'Press Start 2P', monospace",
-                  textShadow: "1px 1px 0px rgba(255,255,255,0.8)",
-                }}
-              >
-                login
-              </span>
+              Battle monsters, complete epic quests, and master new skills. Turn
+              your learning journey into an unforgettable adventure!
+            </motion.p>
+
+            {/* Stats */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 pt-4"
+            >
+              {stats.map((stat, index) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.6 + index * 0.1 }}
+                  className="text-center lg:text-left"
+                >
+                  <div className="flex items-center justify-center lg:justify-start gap-2 mb-1">
+                    <stat.icon className="w-5 h-5 text-game-purple" />
+                    <div className="text-2xl font-bold text-white">
+                      {stat.value}
+                    </div>
+                  </div>
+                  <div className="text-xs text-gray-400">{stat.label}</div>
+                </motion.div>
+              ))}
             </motion.div>
-          </Link>
-        </motion.div>
-      </div>
+          </motion.div>
+
+          {/* Right Side - Auth Forms */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+            className="relative w-full max-w-md mx-auto lg:mx-20"
+          >
+            <div className="glass rounded-2xl p-6 sm:p-8 shadow-2xl">
+              {/* Toggle Buttons */}
+              <div className="flex gap-2 mb-6 p-1 bg-white/5 rounded-xl">
+                <button
+                  onClick={() => {
+                    setAuthMode("login");
+                    setError("");
+                    playSound("click");
+                  }}
+                  className={`flex-1 py-2.5 rounded-lg font-semibold transition-all ${
+                    authMode === "login"
+                      ? "bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                >
+                  Sign In
+                </button>
+                <button
+                  onClick={() => {
+                    setAuthMode("signup");
+                    setError("");
+                    playSound("click");
+                  }}
+                  className={`flex-1 py-2.5 rounded-lg font-semibold transition-all ${
+                    authMode === "signup"
+                      ? "bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                >
+                  Sign Up
+                </button>
+              </div>
+
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-game-purple to-game-pink rounded-2xl mb-4">
+                  <Zap className="w-8 h-8 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent mb-2">
+                  {authMode === "login" ? "Welcome Back" : "Start Your Quest"}
+                </h2>
+                <p className="text-gray-400 text-sm">
+                  {authMode === "login"
+                    ? "Sign in to continue your quest"
+                    : "Create an account to begin learning"}
+                </p>
+              </div>
+
+              {/* Error Message */}
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-lg flex items-start gap-3"
+                >
+                  <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                  <p className="text-red-400 text-sm">{error}</p>
+                </motion.div>
+              )}
+
+              {/* Login Form */}
+              {authMode === "login" && (
+                <form onSubmit={handleLogin} className="space-y-5">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Email
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type="email"
+                        required
+                        value={loginData.email}
+                        onChange={(e) =>
+                          setLoginData({ ...loginData, email: e.target.value })
+                        }
+                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        placeholder="your@email.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        value={loginData.password}
+                        onChange={(e) =>
+                          setLoginData({
+                            ...loginData,
+                            password: e.target.value,
+                          })
+                        }
+                        className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        placeholder="••••••••"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300 transition-colors"
+                        tabIndex={-1}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-5 h-5" />
+                        ) : (
+                          <Eye className="w-5 h-5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    onClick={() => playSound("button")}
+                    className="w-full py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-game-purple/50 transition-all disabled:opacity-50"
+                  >
+                    {loading ? "Signing in..." : "Sign In"}
+                  </button>
+                </form>
+              )}
+
+              {/* Signup Form */}
+              {authMode === "signup" && (
+                <form onSubmit={handleSignup} className="space-y-5">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Username
+                    </label>
+                    <div className="relative">
+                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type="text"
+                        required
+                        value={signupData.username}
+                        onChange={(e) =>
+                          setSignupData({
+                            ...signupData,
+                            username: e.target.value,
+                          })
+                        }
+                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        placeholder="Choose a username"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Email
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type="email"
+                        required
+                        value={signupData.email}
+                        onChange={(e) =>
+                          setSignupData({
+                            ...signupData,
+                            email: e.target.value,
+                          })
+                        }
+                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        placeholder="your@email.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={6}
+                        value={signupData.password}
+                        onChange={(e) =>
+                          setSignupData({
+                            ...signupData,
+                            password: e.target.value,
+                          })
+                        }
+                        className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        placeholder="••••••••"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300 transition-colors"
+                        tabIndex={-1}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-5 h-5" />
+                        ) : (
+                          <Eye className="w-5 h-5" />
+                        )}
+                      </button>
+                    </div>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Must be at least 6 characters
+                    </p>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    onClick={() => playSound("button")}
+                    className="w-full py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-game-purple/50 transition-all disabled:opacity-50"
+                  >
+                    {loading ? "Creating account..." : "Sign Up"}
+                  </button>
+                </form>
+              )}
+            </div>
+          </motion.div>
+        </div>
 
       {/* Wave Bottom */}
       <motion.div
