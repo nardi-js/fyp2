@@ -193,28 +193,6 @@ const Landing = () => {
             transition={{ duration: 0.8 }}
             className="space-y-6 text-center lg:text-left"
           >
-            {/* Badge */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-game-purple/20 to-game-pink/20 border border-game-purple/40 rounded-full backdrop-blur-sm"
-            >
-              Level 1 Learner
-            </span>
-          </div>
-          <div className="h-4 w-px bg-blue-300"></div>
-          <div className="flex items-center gap-2">
-            <span className="text-xl">⭐</span>
-            <span 
-              className="text-xs sm:text-sm font-bold text-purple-700"
-              style={{ fontFamily: "'Press Start 2P', monospace" }}
-            >
-              0 / 100 XP
-            </span>
-          </div>
-        </motion.div>
-
             {/* Main Title */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -317,7 +295,7 @@ const Landing = () => {
                 <h2 className="text-2xl font-bold bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent mb-2">
                   {authMode === "login" ? "Welcome Back" : "Start Your Quest"}
                 </h2>
-                <p className="text-gray-400 text-sm">
+                <p className="text-black text-sm">
                   {authMode === "login"
                     ? "Sign in to continue your quest"
                     : "Create an account to begin learning"}
@@ -340,11 +318,11 @@ const Landing = () => {
               {authMode === "login" && (
                 <form onSubmit={handleLogin} className="space-y-5">
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-black mb-2">
                       Email
                     </label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
                       <input
                         type="email"
                         required
@@ -352,18 +330,18 @@ const Landing = () => {
                         onChange={(e) =>
                           setLoginData({ ...loginData, email: e.target.value })
                         }
-                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
                         placeholder="your@email.com"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-black mb-2">
                       Password
                     </label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
                       <input
                         type={showPassword ? "text" : "password"}
                         required
@@ -374,13 +352,13 @@ const Landing = () => {
                             password: e.target.value,
                           })
                         }
-                        className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
                         placeholder="••••••••"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300 transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800 transition-colors"
                         tabIndex={-1}
                       >
                         {showPassword ? (
@@ -407,11 +385,11 @@ const Landing = () => {
               {authMode === "signup" && (
                 <form onSubmit={handleSignup} className="space-y-5">
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-black mb-2">
                       Username
                     </label>
                     <div className="relative">
-                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
                       <input
                         type="text"
                         required
@@ -422,18 +400,18 @@ const Landing = () => {
                             username: e.target.value,
                           })
                         }
-                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
                         placeholder="Choose a username"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-black mb-2">
                       Email
                     </label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
                       <input
                         type="email"
                         required
@@ -444,18 +422,18 @@ const Landing = () => {
                             email: e.target.value,
                           })
                         }
-                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
                         placeholder="your@email.com"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-black mb-2">
                       Password
                     </label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
                       <input
                         type={showPassword ? "text" : "password"}
                         required
@@ -467,13 +445,13 @@ const Landing = () => {
                             password: e.target.value,
                           })
                         }
-                        className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                        className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
                         placeholder="••••••••"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300 transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800 transition-colors"
                         tabIndex={-1}
                       >
                         {showPassword ? (
@@ -483,7 +461,7 @@ const Landing = () => {
                         )}
                       </button>
                     </div>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-black mt-1">
                       Must be at least 6 characters
                     </p>
                   </div>
@@ -501,6 +479,7 @@ const Landing = () => {
             </div>
           </motion.div>
         </div>
+      </div>
 
       {/* Wave Bottom */}
       <motion.div
