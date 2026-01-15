@@ -15,9 +15,11 @@ import {
   Gem,
   Camera,
   Upload,
+  Palette,
 } from "lucide-react";
 import { userService } from "../../services";
 import { cacheManager } from "../../lib/cache";
+import CharacterAvatar from "../../components/user-personalization/CharacterAvatar";
 import toast from "react-hot-toast";
 
 const Profile = () => {
@@ -238,6 +240,21 @@ const Profile = () => {
                 </div>
               </div>
             </div>
+
+            {/* Character Customization */}
+            {profile?.character && (
+              <div className="mt-4 p-4 bg-gradient-to-br from-indigo-900/20 to-purple-900/20 rounded-lg border border-indigo-500/30">
+                <div className="flex items-center gap-2 mb-3">
+                  <Palette className="w-4 h-4 text-indigo-400" />
+                  <h4 className="text-sm font-bold text-white">My Character</h4>
+                </div>
+                <CharacterAvatar
+                  character={profile.character}
+                  size="sm"
+                  showDetails={true}
+                />
+              </div>
+            )}
           </div>
         </motion.div>
 

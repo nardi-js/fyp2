@@ -27,7 +27,7 @@ const userSchema = new mongoose.Schema(
     // Profile
     username: {
       type: String,
-      required: [true, "Username is required"],
+      required: false, // Will be set during onboarding
       trim: true,
       minlength: [3, "Username must be at least 3 characters"],
       maxlength: [30, "Username cannot exceed 30 characters"],
@@ -40,6 +40,32 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "",
       maxlength: [500, "Bio cannot exceed 500 characters"],
+    },
+
+    // Character Customization
+    character: {
+      body: {
+        type: String,
+        default: "warrior", // warrior, mage, archer, knight
+      },
+      hair: {
+        type: String,
+        default: "short", // short, long, ponytail, bald, curly
+      },
+      skinColor: {
+        type: String,
+        default: "#F5D0A9", // hex color
+      },
+      clothes: {
+        type: String,
+        default: "basic", // basic, armor, robe, casual
+      },
+    },
+
+    // Onboarding
+    hasCompletedOnboarding: {
+      type: Boolean,
+      default: false,
     },
 
     // Gamification Stats

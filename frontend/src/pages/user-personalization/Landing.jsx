@@ -1,4 +1,3 @@
-
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -37,7 +36,6 @@ const Landing = () => {
     password: "",
   });
   const [signupData, setSignupData] = useState({
-    username: "",
     email: "",
     password: "",
   });
@@ -60,7 +58,13 @@ const Landing = () => {
       const data = await authService.login(loginData.email, loginData.password);
       setAuth(data.user, data.token);
       toast.success("Welcome back!");
-      navigate("/dashboard");
+
+      // Check if user has completed onboarding
+      if (!data.user.hasCompletedOnboarding) {
+        navigate("/onboarding");
+      } else {
+        navigate("/dashboard");
+      }
     } catch (error) {
       const errorMessage =
         error.response?.data?.message || "Invalid email or password!";
@@ -78,13 +82,13 @@ const Landing = () => {
 
     try {
       const data = await authService.register(
-        signupData.username,
         signupData.email,
         signupData.password
       );
       setAuth(data.user, data.token);
       toast.success("Account created successfully!");
-      navigate("/dashboard");
+      // Redirect to onboarding instead of dashboard
+      navigate("/onboarding");
     } catch (error) {
       const errorMessage = error.response?.data?.message || "Signup failed";
       setError(errorMessage);
@@ -117,7 +121,7 @@ const Landing = () => {
       </motion.div>
 
       {/* Mission Feature - Top Left */}
-      <motion.div 
+      <motion.div
         className="absolute top-32 left-12 flex flex-col items-center gap-2 opacity-40 hover:opacity-100 transition-opacity duration-300"
         animate={{
           y: [-5, 5, -5],
@@ -125,7 +129,7 @@ const Landing = () => {
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
       >
         <div className="text-3xl sm:text-4xl lg:text-5xl">🎯</div>
-        <div 
+        <div
           className="text-[10px] sm:text-xs font-bold text-cyan-700 bg-white/90 px-2 py-1 rounded-lg border-2 border-cyan-500 shadow-md"
           style={{ fontFamily: "'Press Start 2P', monospace" }}
         >
@@ -134,7 +138,7 @@ const Landing = () => {
       </motion.div>
 
       {/* Job Recommendation Feature - Top Right */}
-      <motion.div 
+      <motion.div
         className="absolute top-12 right-12 flex flex-col items-center gap-2 opacity-40 hover:opacity-100 transition-opacity duration-300"
         animate={{
           y: [-5, 5, -5],
@@ -142,7 +146,7 @@ const Landing = () => {
         transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
       >
         <div className="text-3xl sm:text-4xl lg:text-5xl">💼</div>
-        <div 
+        <div
           className="text-[10px] sm:text-xs font-bold text-blue-700 bg-white/90 px-2 py-1 rounded-lg border-2 border-blue-500 shadow-md"
           style={{ fontFamily: "'Press Start 2P', monospace" }}
         >
@@ -162,7 +166,7 @@ const Landing = () => {
       </motion.div>
 
       {/* Skills Feature - Bottom Left */}
-      <motion.div 
+      <motion.div
         className="absolute bottom-20 left-16 flex flex-col items-center gap-2 opacity-40 hover:opacity-100 transition-opacity duration-300"
         animate={{
           y: [-5, 5, -5],
@@ -170,7 +174,7 @@ const Landing = () => {
         transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
       >
         <div className="text-3xl sm:text-4xl lg:text-5xl">⚔️</div>
-        <div 
+        <div
           className="text-[10px] sm:text-xs font-bold text-purple-700 bg-white/90 px-2 py-1 rounded-lg border-2 border-purple-500 shadow-md"
           style={{ fontFamily: "'Press Start 2P', monospace" }}
         >
@@ -384,28 +388,6 @@ const Landing = () => {
               {/* Signup Form */}
               {authMode === "signup" && (
                 <form onSubmit={handleSignup} className="space-y-5">
-                  <div>
-                    <label className="block text-sm font-medium text-black mb-2">
-                      Username
-                    </label>
-                    <div className="relative">
-                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
-                      <input
-                        type="text"
-                        required
-                        value={signupData.username}
-                        onChange={(e) =>
-                          setSignupData({
-                            ...signupData,
-                            username: e.target.value,
-                          })
-                        }
-                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
-                        placeholder="Choose a username"
-                      />
-                    </div>
-                  </div>
-
                   <div>
                     <label className="block text-sm font-medium text-black mb-2">
                       Email

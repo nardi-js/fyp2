@@ -1,12 +1,16 @@
-import { validationResult } from 'express-validator';
-import * as authService from '../services/authService.js';
-import { successResponse, errorResponse, validationErrorResponse } from '../../../utils/responseHelper.js';
-import { asyncHandler } from '../../../utils/asyncHandler.js';
+import { validationResult } from "express-validator";
+import * as authService from "../services/authService.js";
+import {
+  successResponse,
+  errorResponse,
+  validationErrorResponse,
+} from "../../../utils/responseHelper.js";
+import { asyncHandler } from "../../../utils/asyncHandler.js";
 
 /**
  * Authentication Controller
  * Handles HTTP requests for user authentication
- * 
+ *
  * @module authController
  */
 
@@ -22,12 +26,12 @@ export const signup = asyncHandler(async (req, res) => {
     return validationErrorResponse(res, errors.array());
   }
 
-  const { email, password, username } = req.body;
+  const { email, password } = req.body;
 
   // Register user
-  const result = await authService.register({ username, email, password });
-  
-  return successResponse(res, result, 'User registered successfully', 201);
+  const result = await authService.register({ email, password });
+
+  return successResponse(res, result, "User registered successfully", 201);
 });
 
 /**
@@ -46,6 +50,21 @@ export const signin = asyncHandler(async (req, res) => {
 
   // Authenticate user
   const result = await authService.login(email, password);
-  
-  return successResponse(res, result, 'Login successful');
+
+  return successResponse(res, result, "Login successful");
+});
+
+/**
+ * Complete user onboarding
+ * @route POST /api/auth/onboarding
+ * @access Private
+ */
+export const completeOnboarding = asyncHandler(async (req, res) => {
+  const userId = req.userId; // From auth middleware (already set as user._id)
+  const onboardingData = req.body;
+
+  // Complete onboarding
+  const result = await authService.completeOnboarding(userId, onboardingData);
+
+  return successResponse(res, result, "Onboarding completed successfully");
 });
