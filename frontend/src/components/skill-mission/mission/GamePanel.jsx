@@ -15,7 +15,9 @@ const GamePanel = ({
         className="w-full lg:w-1/2 bg-white/80 backdrop-blur-sm rounded-xl shadow-xl overflow-hidden"
         style={{ minHeight: "600px", maxHeight: "800px" }}
       >
-        <div className="h-full overflow-y-auto overflow-x-hidden">{leftPanel}</div>
+        <div className="h-full overflow-y-auto overflow-x-hidden">
+          {leftPanel}
+        </div>
       </motion.div>
 
       {/* Right Panel - Mission Content */}
