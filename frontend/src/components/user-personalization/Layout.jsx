@@ -16,6 +16,7 @@ import { useAuthStore } from "../../store/user-personalization/authStore";
 import { motion, AnimatePresence } from "framer-motion";
 import { userService } from "../../services";
 import { useSoundEffect } from "../../utils/sounds";
+import CharacterAvatar from "./CharacterAvatar";
 
 const Layout = () => {
   const location = useLocation();
@@ -130,11 +131,9 @@ const Layout = () => {
           }}
           className="p-2 text-gray-700 hover:text-gray-900 bg-purple-100 rounded-lg border border-purple-200 hover:bg-purple-200 transition-colors"
         >
-          {isMobileMenuOpen ? (
+          {isMobileMenuOpen ?
             <X className="w-6 h-6" />
-          ) : (
-            <Menu className="w-6 h-6" />
-          )}
+          : <Menu className="w-6 h-6" />}
         </button>
       </div>
 
@@ -143,15 +142,15 @@ const Layout = () => {
         ref={mobileMenuRef}
         initial={false}
         animate={
-          isMobile
-            ? {
-                x: isMobileMenuOpen ? 0 : -300,
-                opacity: isMobileMenuOpen ? 1 : 0,
-              }
-            : {
-                x: 0,
-                opacity: 1,
-              }
+          isMobile ?
+            {
+              x: isMobileMenuOpen ? 0 : -300,
+              opacity: isMobileMenuOpen ? 1 : 0,
+            }
+          : {
+              x: 0,
+              opacity: 1,
+            }
         }
         transition={{ duration: 0.3 }}
         className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white/90 backdrop-blur-md border-r border-purple-200 flex flex-col ${
@@ -162,9 +161,20 @@ const Layout = () => {
         {user && (
           <div className="p-4 lg:p-6 border-b border-purple-200">
             <div className="flex lg:flex-row flex-col items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-blue-400 rounded-full flex items-center justify-center text-xl font-bold text-white">
-                {user.username?.charAt(0).toUpperCase()}
-              </div>
+              {user.profileImage ?
+                <img
+                  src={user.profileImage}
+                  alt={user.username}
+                  className="w-12 h-12 rounded-full object-cover border-2 border-purple-300"
+                />
+              : user.character ?
+                <div className="w-12 h-12">
+                  <CharacterAvatar character={user.character} size="sm" />
+                </div>
+              : <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-blue-400 rounded-full flex items-center justify-center text-xl font-bold text-white">
+                  {user.username?.charAt(0).toUpperCase()}
+                </div>
+              }
               <div className="hidden lg:block flex-1">
                 <p className="font-semibold text-gray-800">{user.username}</p>
                 <div className="flex items-center gap-2 mt-1">
@@ -190,9 +200,9 @@ const Layout = () => {
                 to={item.path}
                 onClick={() => playSound("nav")}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                  isActive
-                    ? "bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-purple-50"
+                  isActive ?
+                    "bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-purple-50"
                 }`}
               >
                 <item.icon className="w-5 h-5" />
@@ -243,9 +253,9 @@ const Layout = () => {
               setShowSettingsMenu(!showSettingsMenu);
             }}
             className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-all w-full ${
-              showSettingsMenu
-                ? "bg-purple-100 text-gray-900"
-                : "text-gray-600 hover:text-gray-900 hover:bg-purple-50"
+              showSettingsMenu ?
+                "bg-purple-100 text-gray-900"
+              : "text-gray-600 hover:text-gray-900 hover:bg-purple-50"
             }`}
           >
             <div className="flex items-center gap-3">

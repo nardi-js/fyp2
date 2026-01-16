@@ -27,7 +27,7 @@ const Landing = () => {
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
   const [isMobile, setIsMobile] = useState(false);
-  const [authMode, setAuthMode] = useState("login"); // "login" or "signup"
+  const [authMode, setAuthMode] = useState("login");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -59,7 +59,6 @@ const Landing = () => {
       setAuth(data.user, data.token);
       toast.success("Welcome back!");
 
-      // Check if user has completed onboarding
       if (!data.user.hasCompletedOnboarding) {
         navigate("/onboarding");
       } else {
@@ -83,11 +82,10 @@ const Landing = () => {
     try {
       const data = await authService.register(
         signupData.email,
-        signupData.password
+        signupData.password,
       );
       setAuth(data.user, data.token);
       toast.success("Account created successfully!");
-      // Redirect to onboarding instead of dashboard
       navigate("/onboarding");
     } catch (error) {
       const errorMessage = error.response?.data?.message || "Signup failed";
@@ -269,9 +267,9 @@ const Landing = () => {
                     playSound("click");
                   }}
                   className={`flex-1 py-2.5 rounded-lg font-semibold transition-all ${
-                    authMode === "login"
-                      ? "bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg"
-                      : "text-gray-400 hover:text-white"
+                    authMode === "login" ?
+                      "bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg"
+                    : "text-gray-400 hover:text-white"
                   }`}
                 >
                   Sign In
@@ -283,9 +281,9 @@ const Landing = () => {
                     playSound("click");
                   }}
                   className={`flex-1 py-2.5 rounded-lg font-semibold transition-all ${
-                    authMode === "signup"
-                      ? "bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg"
-                      : "text-gray-400 hover:text-white"
+                    authMode === "signup" ?
+                      "bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg"
+                    : "text-gray-400 hover:text-white"
                   }`}
                 >
                   Sign Up
@@ -300,9 +298,9 @@ const Landing = () => {
                   {authMode === "login" ? "Welcome Back" : "Start Your Quest"}
                 </h2>
                 <p className="text-black text-sm">
-                  {authMode === "login"
-                    ? "Sign in to continue your quest"
-                    : "Create an account to begin learning"}
+                  {authMode === "login" ?
+                    "Sign in to continue your quest"
+                  : "Create an account to begin learning"}
                 </p>
               </div>
 
@@ -365,12 +363,18 @@ const Landing = () => {
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800 transition-colors"
                         tabIndex={-1}
                       >
-                        {showPassword ? (
+                        {showPassword ?
                           <EyeOff className="w-5 h-5" />
-                        ) : (
-                          <Eye className="w-5 h-5" />
-                        )}
+                        : <Eye className="w-5 h-5" />}
                       </button>
+                    </div>
+                    <div className="text-right mt-2">
+                      <Link
+                        to="/forgot-password"
+                        className="text-sm text-gray-800 hover:text-gray-600 transition-colors"
+                      >
+                        Forgot Password?
+                      </Link>
                     </div>
                   </div>
 
@@ -436,11 +440,9 @@ const Landing = () => {
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800 transition-colors"
                         tabIndex={-1}
                       >
-                        {showPassword ? (
+                        {showPassword ?
                           <EyeOff className="w-5 h-5" />
-                        ) : (
-                          <Eye className="w-5 h-5" />
-                        )}
+                        : <Eye className="w-5 h-5" />}
                       </button>
                     </div>
                     <p className="text-xs text-black mt-1">
