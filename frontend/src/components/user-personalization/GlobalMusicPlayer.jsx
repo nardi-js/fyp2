@@ -21,7 +21,7 @@ const GlobalMusicPlayer = () => {
       {/* Floating Music Button */}
       <motion.button
         onClick={() => setShowPlayer(!showPlayer)}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-gradient-to-br from-game-purple to-game-pink rounded-full flex items-center justify-center shadow-lg shadow-game-purple/50 hover:scale-110 transition-transform"
+        className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-gradient-to-br from-blue-500 to-sky-400 rounded-full flex items-center justify-center shadow-lg shadow-blue-500/50 hover:scale-110 transition-transform"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
       >
@@ -42,12 +42,12 @@ const GlobalMusicPlayer = () => {
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-24 right-6 z-50 w-80 bg-game-dark/95 backdrop-blur-lg border border-game-purple/30 rounded-xl p-4 shadow-2xl"
+            className="fixed bottom-24 right-6 z-50 w-80 bg-game-dark/95 backdrop-blur-lg border border-blue-500/30 rounded-xl p-4 shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-game-purple to-game-pink rounded-lg flex items-center justify-center">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-sky-400 rounded-lg flex items-center justify-center">
                   <Music className="w-5 h-5 text-white" />
                 </div>
                 <div>
@@ -71,7 +71,7 @@ const GlobalMusicPlayer = () => {
             <div className="flex justify-center mb-4">
               <motion.button
                 onClick={toggle}
-                className="w-16 h-16 bg-gradient-to-r from-game-purple to-game-pink rounded-full flex items-center justify-center hover:shadow-lg hover:shadow-game-purple/50 transition-all"
+                className="w-16 h-16 bg-gradient-to-r from-blue-500 to-sky-400 rounded-full flex items-center justify-center hover:shadow-lg hover:shadow-blue-500/50 transition-all"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
@@ -102,7 +102,7 @@ const GlobalMusicPlayer = () => {
                 step="0.01"
                 value={volume}
                 onChange={(e) => changeVolume(parseFloat(e.target.value))}
-                className="flex-1 h-2 bg-white/20 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-gradient-to-r [&::-webkit-slider-thumb]:from-game-purple [&::-webkit-slider-thumb]:to-game-pink [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer"
+                className="flex-1 h-2 bg-white/20 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-gradient-to-r [&::-webkit-slider-thumb]:from-blue-500 [&::-webkit-slider-thumb]:to-sky-400 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer"
               />
               <span className="text-xs text-gray-400 w-8">{Math.round(volume * 100)}%</span>
             </div>
@@ -117,12 +117,12 @@ const GlobalMusicPlayer = () => {
                     onClick={() => changeTrack(track.src)}
                     className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-all flex items-center gap-2 ${
                       currentTrack === track.src
-                        ? 'bg-game-purple/30 text-white'
+                        ? 'bg-blue-500/30 text-white'
                         : 'text-gray-400 hover:bg-white/5 hover:text-white'
                     }`}
                   >
                     {currentTrack === track.src && isPlaying && (
-                      <span className="text-game-pink">♪</span>
+                      <span className="text-sky-400">♪</span>
                     )}
                     <span className={currentTrack === track.src ? 'ml-0' : 'ml-5'}>
                       {track.name}

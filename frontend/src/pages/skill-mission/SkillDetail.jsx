@@ -77,7 +77,7 @@ const SkillDetail = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-game-purple"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
       </div>
     );
   }
@@ -125,7 +125,7 @@ const SkillDetail = () => {
                 <span>{skill.xpReward} XP reward</span>
               </div>
               <div className="flex items-center gap-2">
-                <Target className="w-4 h-4 text-game-purple" />
+                <Target className="w-4 h-4 text-blue-500" />
                 <span>{skill.missions?.length || 0} missions</span>
               </div>
             </div>
@@ -140,7 +140,7 @@ const SkillDetail = () => {
             </div>
             <div className="w-full bg-white/10 rounded-full h-3">
               <div
-                className="bg-gradient-to-r from-game-purple to-game-pink h-3 rounded-full transition-all"
+                className="bg-gradient-to-r from-blue-500 to-sky-400 h-3 rounded-full transition-all"
                 style={{ width: `${skill.progress}%` }}
               ></div>
             </div>
@@ -163,8 +163,8 @@ const SkillDetail = () => {
                     hasIncompletePrereqs
                       ? 'bg-gray-700 cursor-not-allowed opacity-60'
                       : taking
-                      ? 'bg-gradient-to-r from-game-purple to-game-pink opacity-50 cursor-not-allowed'
-                      : 'bg-gradient-to-r from-game-purple to-game-pink hover:shadow-lg hover:shadow-game-purple/50'
+                      ? 'bg-gradient-to-r from-blue-500 to-sky-400 opacity-50 cursor-not-allowed'
+                      : 'bg-gradient-to-r from-blue-500 to-sky-400 hover:shadow-lg hover:shadow-blue-500/50'
                   }`}
                 >
                   {hasIncompletePrereqs ? (
@@ -191,7 +191,7 @@ const SkillDetail = () => {
           {skill.isActive && (
             <Link
               to={`/dashboard/missions/${id}`}
-              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-game-cyan to-game-purple rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-game-cyan to-blue-500 rounded-lg font-semibold hover:shadow-lg hover:shadow-game-cyan/50 transition-all flex items-center justify-center gap-2"
             >
               <Target className="w-5 h-5" />
               Continue Missions

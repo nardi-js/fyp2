@@ -48,7 +48,7 @@ const Missions = () => {
       case 'available':
         return 'border-game-cyan/50 bg-game-cyan/10';
       case 'in_progress':
-        return 'border-game-purple/50 bg-game-purple/10';
+        return 'border-blue-500/50 bg-blue-500/10';
       case 'failed':
         return 'border-red-500/50 bg-red-500/10';
       default:
@@ -73,7 +73,7 @@ const Missions = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-game-purple"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
       </div>
     );
   }
@@ -93,7 +93,7 @@ const Missions = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
+        <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 bg-clip-text text-transparent">
           Mission Map
         </h1>
         <p className="text-sm md:text-base text-gray-600">Complete missions to defeat monsters and earn XP</p>

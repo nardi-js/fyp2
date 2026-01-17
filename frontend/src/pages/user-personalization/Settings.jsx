@@ -102,7 +102,7 @@ const Settings = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-game-purple"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
       </div>
     );
   }
@@ -114,7 +114,7 @@ const Settings = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
+        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 bg-clip-text text-transparent">
           Settings
         </h1>
         <p className="text-gray-400">Manage your account settings</p>
@@ -128,7 +128,7 @@ const Settings = () => {
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
               activeTab === tab.id
-                ? 'bg-gradient-to-r from-game-purple to-game-pink text-white'
+                ? 'bg-gradient-to-r from-blue-500 to-sky-400 text-white'
                 : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10'
             }`}
           >
@@ -146,7 +146,7 @@ const Settings = () => {
           className="game-card p-6 rounded-xl"
         >
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <User className="w-5 h-5 text-game-purple" />
+            <User className="w-5 h-5 text-blue-500" />
             Personal Information
           </h2>
 
@@ -159,7 +159,7 @@ const Settings = () => {
                 type="text"
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white"
+                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition-colors text-white"
                 placeholder="Your username"
               />
             </div>
@@ -186,7 +186,7 @@ const Settings = () => {
                 value={formData.bio}
                 onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                 rows={4}
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white resize-none"
+                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition-colors text-white resize-none"
                 placeholder="Tell us about yourself..."
               />
             </div>
@@ -194,7 +194,7 @@ const Settings = () => {
             <button
               onClick={handleSavePersonal}
               disabled={saving}
-              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-sky-400 rounded-lg font-semibold hover:shadow-lg hover:shadow-blue-500/50 transition-all disabled:opacity-50"
             >
               <Save className="w-5 h-5" />
               {saving ? 'Saving...' : 'Save Changes'}
@@ -211,7 +211,7 @@ const Settings = () => {
           className="game-card p-6 rounded-xl"
         >
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <Lock className="w-5 h-5 text-game-purple" />
+            <Lock className="w-5 h-5 text-blue-500" />
             Change Password
           </h2>
 
@@ -225,7 +225,7 @@ const Settings = () => {
                   type={showPasswords.current ? 'text' : 'password'}
                   value={passwordData.currentPassword}
                   onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white pr-12"
+                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition-colors text-white pr-12"
                   placeholder="Enter current password"
                 />
                 <button
@@ -247,7 +247,7 @@ const Settings = () => {
                   type={showPasswords.new ? 'text' : 'password'}
                   value={passwordData.newPassword}
                   onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white pr-12"
+                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition-colors text-white pr-12"
                   placeholder="Enter new password"
                 />
                 <button
@@ -269,7 +269,7 @@ const Settings = () => {
                   type={showPasswords.confirm ? 'text' : 'password'}
                   value={passwordData.confirmPassword}
                   onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-white pr-12"
+                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 transition-colors text-white pr-12"
                   placeholder="Confirm new password"
                 />
                 <button
@@ -285,7 +285,7 @@ const Settings = () => {
             <button
               onClick={handleChangePassword}
               disabled={saving || !passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword}
-              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-sky-400 rounded-lg font-semibold hover:shadow-lg hover:shadow-blue-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Lock className="w-5 h-5" />
               {saving ? 'Changing...' : 'Change Password'}

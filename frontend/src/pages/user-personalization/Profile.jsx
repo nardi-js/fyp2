@@ -111,7 +111,7 @@ const Profile = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-game-purple"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
       </div>
     );
   }
@@ -123,7 +123,7 @@ const Profile = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
+        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 bg-clip-text text-transparent">
           Profile
         </h1>
         <p className="text-gray-400">View your stats and achievements</p>
@@ -140,7 +140,7 @@ const Profile = () => {
             <div className="flex items-center gap-2 mb-6">
               <Shield className="w-5 h-5 text-game-cyan" />
               <h3 className="text-xl font-bold">Hero Profile</h3>
-              <Sword className="w-5 h-5 text-game-pink" />
+              <Sword className="w-5 h-5 text-sky-400" />
             </div>
 
             {/* Avatar Section */}
@@ -157,7 +157,7 @@ const Profile = () => {
 
                 {/* Avatar */}
                 <div
-                  className="w-28 h-28 bg-gradient-to-br from-game-cyan to-game-purple rounded-full flex items-center justify-center text-4xl font-bold mx-auto cursor-pointer relative overflow-hidden"
+                  className="w-28 h-28 bg-gradient-to-br from-game-cyan to-blue-500 rounded-full flex items-center justify-center text-4xl font-bold mx-auto cursor-pointer relative overflow-hidden"
                   onClick={handleImageClick}
                 >
                   {previewImage || profile?.profileImage ? (
@@ -191,7 +191,7 @@ const Profile = () => {
                 <button
                   onClick={handleImageClick}
                   disabled={uploading}
-                  className="absolute bottom-0 right-0 bg-gradient-to-r from-game-purple to-game-pink rounded-full p-2 shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50"
+                  className="absolute bottom-0 right-0 bg-gradient-to-r from-blue-500 to-sky-400 rounded-full p-2 shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50"
                 >
                   <Upload className="w-4 h-4 text-white" />
                 </button>
@@ -210,7 +210,7 @@ const Profile = () => {
                     <span className="text-lg">⚔️</span>
                     <span className="text-gray-600">Level</span>
                   </div>
-                  <span className="font-bold text-game-purple">
+                  <span className="font-bold text-blue-500">
                     {profile?.level}
                   </span>
                 </div>
@@ -251,7 +251,7 @@ const Profile = () => {
             <div className="flex items-center gap-2 mb-6">
               <Trophy className="w-5 h-5 text-game-gold" />
               <h3 className="text-xl font-bold">Statistics</h3>
-              <Zap className="w-5 h-5 text-game-purple" />
+              <Zap className="w-5 h-5 text-blue-500" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-white/5 rounded-lg">
@@ -265,7 +265,7 @@ const Profile = () => {
               </div>
               <div className="p-4 bg-white/5 rounded-lg">
                 <div className="flex items-center gap-3 mb-2">
-                  <Zap className="w-5 h-5 text-game-purple" />
+                  <Zap className="w-5 h-5 text-blue-500" />
                   <span className="text-gray-400">Active Skills</span>
                 </div>
                 <p className="text-2xl font-bold">
@@ -332,13 +332,13 @@ const Profile = () => {
                       </p>
                       {!achievement.isEarned && (
                         <>
-                          <p className="text-xs text-game-pink mt-1">
+                          <p className="text-xs text-sky-400 mt-1">
                             🔒 Locked
                           </p>
                           <div className="flex items-center gap-1 mt-1">
                             <div className="w-20 bg-white/10 rounded-full h-1.5">
                               <div
-                                className="bg-game-purple h-1.5 rounded-full transition-all"
+                                className="bg-blue-500 h-1.5 rounded-full transition-all"
                                 style={{ width: `${achievement.progress}%` }}
                               />
                             </div>

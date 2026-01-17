@@ -87,7 +87,7 @@ const Dashboard = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-game-purple"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
       </div>
     );
   }
@@ -101,7 +101,7 @@ const Dashboard = () => {
       >
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
+            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 bg-clip-text text-transparent">
               Welcome back, {user?.username}!
             </h1>
             <p className="text-gray-600">Continue your learning journey</p>
@@ -122,15 +122,15 @@ const Dashboard = () => {
           className="game-card p-6 rounded-xl"
         >
           <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-game-purple/20 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-game-purple" />
+            <div className="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
+              <TrendingUp className="w-6 h-6 text-blue-500" />
             </div>
-            <span className="text-2xl font-bold text-game-purple">Lv.{dashboard?.level || 0}</span>
+            <span className="text-2xl font-bold text-blue-500">Lv.{dashboard?.level || 0}</span>
           </div>
           <h3 className="text-gray-600 text-sm mb-2">Current Level</h3>
           <div className="w-full bg-white/10 rounded-full h-2 mb-2">
             <div
-              className="bg-gradient-to-r from-game-purple to-game-pink h-2 rounded-full transition-all"
+              className="bg-gradient-to-r from-blue-500 to-sky-400 h-2 rounded-full transition-all"
               style={{ width: `${dashboard?.xpProgress || 0}%` }}
             ></div>
           </div>
@@ -245,7 +245,7 @@ const Dashboard = () => {
                 <p className="text-gray-400 mb-4">No active skills yet</p>
                 <Link
                   to="/dashboard/skills"
-                  className="inline-block px-6 py-2 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all"
+                  className="inline-block px-6 py-2 bg-gradient-to-r from-blue-500 to-sky-400 rounded-lg font-semibold hover:shadow-lg hover:shadow-blue-500/50 transition-all"
                 >
                   Browse Skills
                 </Link>

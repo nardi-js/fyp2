@@ -72,7 +72,7 @@ const Skills = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-game-purple"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
       </div>
     );
   }
@@ -84,7 +84,7 @@ const Skills = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
+        <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 bg-clip-text text-transparent">
           Skill Library
         </h1>
         <p className="text-sm md:text-base text-gray-600">Choose your path and master new skills</p>
@@ -114,8 +114,8 @@ const Skills = () => {
               onClick={() => setCategory(cat.id)}
               className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg whitespace-nowrap transition-all ${
                 category === cat.id
-                  ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg shadow-purple-300'
-                  : 'bg-white/70 text-gray-600 hover:bg-white hover:text-gray-900 border border-purple-200'
+                  ? 'bg-gradient-to-r from-blue-500 to-sky-400 text-white shadow-lg shadow-blue-300'
+                  : 'bg-white/70 text-gray-600 hover:bg-white hover:text-gray-900 border border-blue-200'
               }`}
             >
               <cat.icon className="w-4 h-4" />
@@ -180,7 +180,7 @@ const Skills = () => {
                       </div>
                       <div className="w-full bg-white/10 rounded-full h-2">
                         <div
-                          className="bg-gradient-to-r from-game-purple to-game-pink h-2 rounded-full transition-all"
+                          className="bg-gradient-to-r from-blue-500 to-sky-400 h-2 rounded-full transition-all"
                           style={{ width: `${skill.progress}%` }}
                         ></div>
                       </div>

@@ -101,88 +101,34 @@ const Landing = () => {
   ];
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-blue-200 via-purple-100 to-cyan-100 overflow-hidden relative flex items-center justify-center">
-      {/* Logo - Top Left Corner with Border */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 border-4 border-blue-600 bg-white p-2 sm:p-3 rounded-lg shadow-lg"
-      >
-        <img
-          src="/picture/LARVRA-logo.png"
-          alt="LARVRA Logo"
-          className="h-12 sm:h-16 lg:h-20 w-auto object-contain"
-        />
-      </motion.div>
-
-      {/* Mission Feature - Top Left */}
-      <motion.div 
-        className="absolute top-32 left-12 flex flex-col items-center gap-2 opacity-40 hover:opacity-100 transition-opacity duration-300"
-        animate={{
-          y: [-5, 5, -5],
-        }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <div className="text-3xl sm:text-4xl lg:text-5xl">🎯</div>
-        <div 
-          className="text-[10px] sm:text-xs font-bold text-cyan-700 bg-white/90 px-2 py-1 rounded-lg border-2 border-cyan-500 shadow-md"
-          style={{ fontFamily: "'Press Start 2P', monospace" }}
-        >
-          Mission
-        </div>
-      </motion.div>
-
-      {/* Job Recommendation Feature - Top Right */}
-      <motion.div 
-        className="absolute top-12 right-12 flex flex-col items-center gap-2 opacity-40 hover:opacity-100 transition-opacity duration-300"
-        animate={{
-          y: [-5, 5, -5],
-        }}
-        transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <div className="text-3xl sm:text-4xl lg:text-5xl">💼</div>
-        <div 
-          className="text-[10px] sm:text-xs font-bold text-blue-700 bg-white/90 px-2 py-1 rounded-lg border-2 border-blue-500 shadow-md"
-          style={{ fontFamily: "'Press Start 2P', monospace" }}
-        >
-          Jobs
-        </div>
-      </motion.div>
-
-      {/* Wave - Left */}
-      <motion.div
-        className="absolute top-1/3 left-12 text-5xl sm:text-6xl lg:text-7xl opacity-15"
-        animate={{
-          x: [-10, 10, -10],
-        }}
-        transition={{ duration: 6, repeat: Infinity }}
-      >
-        🌊
-      </motion.div>
-
-      {/* Skills Feature - Bottom Left */}
-      <motion.div 
-        className="absolute bottom-20 left-16 flex flex-col items-center gap-2 opacity-40 hover:opacity-100 transition-opacity duration-300"
-        animate={{
-          y: [-5, 5, -5],
-        }}
-        transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <div className="text-3xl sm:text-4xl lg:text-5xl">⚔️</div>
-        <div 
-          className="text-[10px] sm:text-xs font-bold text-purple-700 bg-white/90 px-2 py-1 rounded-lg border-2 border-purple-500 shadow-md"
-          style={{ fontFamily: "'Press Start 2P', monospace" }}
-        >
-          Skills
-        </div>
-      </motion.div>
-
-      {/* Coral - Left Bottom */}
-      <div className="absolute bottom-1/3 left-16 text-4xl sm:text-5xl opacity-25">
-        🪸
+    <div className="min-h-screen w-full overflow-hidden relative flex items-center justify-center bg-gradient-to-br from-blue-400 to-blue-500">
+      {/* Decorative Cactus - Left */}
+      <div className="absolute bottom-0 left-8 text-8xl z-0">
+        🌵
       </div>
-
+      
+      {/* Decorative Bushes - Bottom Center */}
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex gap-4 text-6xl z-0">
+        🌳🌳🌳
+      </div>
+      
+      {/* Brick Pattern - Bottom */}
+      <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-orange-600 to-orange-500 z-0" style={{
+        backgroundImage: 'repeating-linear-gradient(90deg, #c2410c 0px, #c2410c 30px, #ea580c 30px, #ea580c 32px)',
+        backgroundSize: '32px 100%'
+      }}>
+        <div className="h-full" style={{
+          backgroundImage: 'repeating-linear-gradient(0deg, transparent 0px, transparent 12px, #92400e 12px, #92400e 14px)',
+        }} />
+      </div>
+      
+      {/* Sun Mascot - Top Right */}
+      <div className="absolute -top-16 -right-12 w-56 h-56 z-50">
+        <img src="/picture/sun.png" alt="sun" className="w-full h-full object-contain" />
+      </div>
+      
+      {/* Content Container */}
+      <div className="relative z-10 w-full h-full">
       {/* Main Content Container - Split View */}
       <div className="relative z-10 w-full h-full flex items-center px-4 sm:px-6 lg:px-12">
         <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 items-center">
@@ -199,27 +145,25 @@ const Landing = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-3 md:mb-4 leading-none">
-                <span className="bg-gradient-to-r from-game-purple via-game-pink to-game-cyan bg-clip-text text-transparent">
-                  Skill Quest
+              <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-4 md:mb-6 leading-none">
+                <span className="text-white" style={{ 
+                  textShadow: '3px 3px 0px rgba(59, 130, 246, 0.5), 6px 6px 0px rgba(37, 99, 235, 0.3)',
+                  fontFamily: "'Fredoka One', 'Rounded Mplus 1c', 'Arial Rounded MT Bold', sans-serif",
+                  letterSpacing: '0.02em'
+                }}>
+                  SKILL QUEST
                 </span>
               </h1>
-              <div className="flex items-center justify-center lg:justify-start gap-2 text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 font-medium">
-                <Zap className="w-6 h-6 text-game-gold" />
-                <span>Level Up Your Career</span>
+              <div className="flex items-center justify-center lg:justify-start gap-2 text-base sm:text-lg md:text-xl lg:text-2xl font-bold">
+                <span className="text-white">Level up your future skills in a fun way.</span>
+              </div>
+              <div className="flex items-center justify-center lg:justify-start gap-2 text-base sm:text-lg md:text-xl lg:text-2xl font-bold">
+                <span className="text-white">Complete missions, develop abilities,</span>
+              </div>
+              <div className="flex items-center justify-center lg:justify-start gap-2 text-base sm:text-lg md:text-xl lg:text-2xl font-bold">
+                <span className="text-white">and achieve your dream career!</span>
               </div>
             </motion.div>
-
-            {/* Description */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="text-base sm:text-lg lg:text-xl text-gray-300 leading-relaxed max-w-xl mx-auto lg:mx-0"
-            >
-              Battle monsters, complete epic quests, and master new skills. Turn
-              your learning journey into an unforgettable adventure!
-            </motion.p>
 
             {/* Stats */}
             <motion.div
@@ -234,15 +178,14 @@ const Landing = () => {
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.6 + index * 0.1 }}
-                  className="text-center lg:text-left"
+                  className="text-center lg:text-left bg-black text-white px-4 py-3 rounded-2xl"
                 >
                   <div className="flex items-center justify-center lg:justify-start gap-2 mb-1">
-                    <stat.icon className="w-5 h-5 text-game-purple" />
-                    <div className="text-2xl font-bold text-white">
+                    <div className="text-xl font-bold">
                       {stat.value}
                     </div>
                   </div>
-                  <div className="text-xs text-gray-400">{stat.label}</div>
+                  <div className="text-xs font-semibold">{stat.label}</div>
                 </motion.div>
               ))}
             </motion.div>
@@ -255,22 +198,22 @@ const Landing = () => {
             transition={{ duration: 0.8 }}
             className="relative w-full max-w-md mx-auto lg:mx-20"
           >
-            <div className="glass rounded-2xl p-6 sm:p-8 shadow-2xl">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl">
               {/* Toggle Buttons */}
-              <div className="flex gap-2 mb-6 p-1 bg-white/5 rounded-xl">
+              <div className="flex gap-2 mb-6 p-1 bg-gray-100 rounded-xl">
                 <button
                   onClick={() => {
                     setAuthMode("login");
                     setError("");
                     playSound("click");
                   }}
-                  className={`flex-1 py-2.5 rounded-lg font-semibold transition-all ${
+                  className={`flex-1 py-3 rounded-2xl font-bold transition-all ${
                     authMode === "login"
-                      ? "bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg"
-                      : "text-gray-400 hover:text-white"
+                      ? "bg-cyan-300 text-white shadow-md"
+                      : "text-gray-500 hover:text-cyan-400"
                   }`}
                 >
-                  Sign In
+                  sign in
                 </button>
                 <button
                   onClick={() => {
@@ -278,28 +221,14 @@ const Landing = () => {
                     setError("");
                     playSound("click");
                   }}
-                  className={`flex-1 py-2.5 rounded-lg font-semibold transition-all ${
+                  className={`flex-1 py-3 rounded-2xl font-bold transition-all ${
                     authMode === "signup"
-                      ? "bg-gradient-to-r from-game-purple to-game-pink text-white shadow-lg"
-                      : "text-gray-400 hover:text-white"
+                      ? "bg-cyan-300 text-white shadow-md"
+                      : "text-gray-500 hover:text-cyan-400"
                   }`}
                 >
-                  Sign Up
+                  sign up
                 </button>
-              </div>
-
-              <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-game-purple to-game-pink rounded-2xl mb-4">
-                  <Zap className="w-8 h-8 text-white" />
-                </div>
-                <h2 className="text-2xl font-bold bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent mb-2">
-                  {authMode === "login" ? "Welcome Back" : "Start Your Quest"}
-                </h2>
-                <p className="text-black text-sm">
-                  {authMode === "login"
-                    ? "Sign in to continue your quest"
-                    : "Create an account to begin learning"}
-                </p>
               </div>
 
               {/* Error Message */}
@@ -318,11 +247,11 @@ const Landing = () => {
               {authMode === "login" && (
                 <form onSubmit={handleLogin} className="space-y-5">
                   <div>
-                    <label className="block text-sm font-medium text-black mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Email
                     </label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                       <input
                         type="email"
                         required
@@ -330,18 +259,18 @@ const Landing = () => {
                         onChange={(e) =>
                           setLoginData({ ...loginData, email: e.target.value })
                         }
-                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
+                        className="w-full pl-10 pr-4 py-3 bg-white border border-cyan-200 rounded-lg focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 transition-all text-slate-700"
                         placeholder="your@email.com"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-black mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Password
                     </label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                       <input
                         type={showPassword ? "text" : "password"}
                         required
@@ -352,13 +281,13 @@ const Landing = () => {
                             password: e.target.value,
                           })
                         }
-                        className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
+                        className="w-full pl-10 pr-12 py-3 bg-white border border-blue-200 rounded-lg focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all text-slate-700"
                         placeholder="••••••••"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800 transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors"
                         tabIndex={-1}
                       >
                         {showPassword ? (
@@ -374,7 +303,7 @@ const Landing = () => {
                     type="submit"
                     disabled={loading}
                     onClick={() => playSound("button")}
-                    className="w-full py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-game-purple/50 transition-all disabled:opacity-50"
+                    className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-400 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-cyan-400/50 transition-all disabled:opacity-50 border-2 border-cyan-600"
                   >
                     {loading ? "Signing in..." : "Sign In"}
                   </button>
@@ -385,11 +314,11 @@ const Landing = () => {
               {authMode === "signup" && (
                 <form onSubmit={handleSignup} className="space-y-5">
                   <div>
-                    <label className="block text-sm font-medium text-black mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Username
                     </label>
                     <div className="relative">
-                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
+                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                       <input
                         type="text"
                         required
@@ -400,18 +329,18 @@ const Landing = () => {
                             username: e.target.value,
                           })
                         }
-                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
+                        className="w-full pl-10 pr-4 py-3 bg-white border border-cyan-200 rounded-lg focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 transition-all text-slate-700"
                         placeholder="Choose a username"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-black mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Email
                     </label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                       <input
                         type="email"
                         required
@@ -422,18 +351,18 @@ const Landing = () => {
                             email: e.target.value,
                           })
                         }
-                        className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
+                        className="w-full pl-10 pr-4 py-3 bg-white border border-cyan-200 rounded-lg focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 transition-all text-slate-700"
                         placeholder="your@email.com"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-black mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Password
                     </label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                       <input
                         type={showPassword ? "text" : "password"}
                         required
@@ -445,13 +374,13 @@ const Landing = () => {
                             password: e.target.value,
                           })
                         }
-                        className="w-full pl-10 pr-12 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-purple transition-colors text-black"
+                        className="w-full pl-10 pr-12 py-3 bg-white border border-cyan-200 rounded-lg focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 transition-all text-slate-700"
                         placeholder="••••••••"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800 transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-600 transition-colors"
                         tabIndex={-1}
                       >
                         {showPassword ? (
@@ -461,7 +390,7 @@ const Landing = () => {
                         )}
                       </button>
                     </div>
-                    <p className="text-xs text-black mt-1">
+                    <p className="text-xs text-slate-500 mt-1">
                       Must be at least 6 characters
                     </p>
                   </div>
@@ -470,7 +399,7 @@ const Landing = () => {
                     type="submit"
                     disabled={loading}
                     onClick={() => playSound("button")}
-                    className="w-full py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-game-purple/50 transition-all disabled:opacity-50"
+                    className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-400 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-cyan-400/50 transition-all disabled:opacity-50 border-2 border-cyan-600"
                   >
                     {loading ? "Creating account..." : "Sign Up"}
                   </button>
@@ -480,17 +409,7 @@ const Landing = () => {
           </motion.div>
         </div>
       </div>
-
-      {/* Wave Bottom */}
-      <motion.div
-        className="absolute bottom-8 left-1/4 text-6xl sm:text-7xl opacity-20"
-        animate={{
-          x: [-15, 15, -15],
-        }}
-        transition={{ duration: 7, repeat: Infinity }}
-      >
-        🌊
-      </motion.div>
+      </div>
     </div>
   );
 };
