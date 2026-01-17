@@ -120,13 +120,6 @@ const Missions = () => {
           </h1>
           <p className="text-sm md:text-base text-gray-600">Complete missions to defeat monsters and earn XP</p>
         </motion.div>
-            Mission Map
-          </h1>
-          <p className="text-sm md:text-base text-gray-600">
-            Click to preview • Double-click to start mission
-          </p>
-        </motion.div>
->>>>>>> 89a9d5a66f9cb46eeacb223973e8d2a7a417b0ee
 
         {/* Interactive Mission Map with Preview */}
         <GamePanel
