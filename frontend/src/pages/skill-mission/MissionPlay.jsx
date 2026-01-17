@@ -6,7 +6,9 @@ import toast from "react-hot-toast";
 import { missionService } from "../../services";
 import { cacheManager } from "../../lib/cache";
 import { useAuthStore } from "../../store/user-personalization/authStore";
-import BattleArena from "../../components/skill-mission/BattleArena";
+import GamePanel from "../../components/skill-mission/mission/GamePanel";
+import MissionMap from "../../components/skill-mission/mission/MissionMap";
+import BattleVisualization from "../../components/skill-mission/mission/BattleVisualization";
 import QuestionProgress from "../../components/skill-mission/mission/QuestionProgress";
 import AnswerOption from "../../components/skill-mission/mission/AnswerOption";
 import ReadingContent from "../../components/skill-mission/mission/ReadingContent";
@@ -23,6 +25,9 @@ const MissionPlay = () => {
   const updateUser = useAuthStore((state) => state.updateUser);
 
   const [mission, setMission] = useState(null);
+  const [allMissions, setAllMissions] = useState([]);
+  const [currentMissionIndexInSkill, setCurrentMissionIndexInSkill] =
+    useState(0);
   const [loading, setLoading] = useState(true);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -37,10 +42,27 @@ const MissionPlay = () => {
   const [monsterAttack, setMonsterAttack] = useState(false);
   const [readingComplete, setReadingComplete] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
+  const [showMapView, setShowMapView] = useState(true);
+  const [isAnswering, setIsAnswering] = useState(false);
 
   useEffect(() => {
     fetchMission();
   }, [id]);
+
+  // Auto-switch to battle view when mission loads (show hero and monster immediately)
+  useEffect(() => {
+    if (mission && !loading) {
+      // Automatically show battle view when mission is loaded
+      setShowMapView(false);
+    }
+  }, [mission, loading]);
+
+  // Auto-switch to battle view when user starts answering
+  useEffect(() => {
+    if (isAnswering && showMapView) {
+      setShowMapView(false);
+    }
+  }, [isAnswering]);
 
   const fetchMission = async () => {
     try {
@@ -51,6 +73,22 @@ const MissionPlay = () => {
         toast.error("This mission is locked");
         navigate(`/dashboard/missions/${data.mission.skillId}`);
         return;
+      }
+
+      // Fetch all missions in this skill for the map
+      try {
+        const missionsData = await missionService.getMissionsBySkillId(
+          data.mission.skillId
+        );
+        setAllMissions(missionsData.missions || []);
+
+        // Find current mission index
+        const currentIndex = missionsData.missions.findIndex(
+          (m) => m._id === id
+        );
+        setCurrentMissionIndexInSkill(currentIndex >= 0 ? currentIndex : 0);
+      } catch (error) {
+        console.error("Failed to load all missions for map:", error);
       }
 
       // Start mission for any status except locked (allows retaking completed missions)
@@ -178,6 +216,7 @@ const MissionPlay = () => {
   };
 
   const handleAnswerQuestion = (answer) => {
+    setIsAnswering(true); // Switch to battle view
     const questions = mission.content.questions || [];
     const currentQuestion = questions[currentQuestionIndex];
 
@@ -292,6 +331,7 @@ const MissionPlay = () => {
   };
 
   const handleAnswerMatching = (selectedOption) => {
+    setIsAnswering(true); // Switch to battle view
     const pairs = mission.content.pairs || [];
     const currentPair = pairs[currentQuestionIndex];
 
@@ -448,6 +488,7 @@ const MissionPlay = () => {
   };
 
   const handleSubmitCoding = () => {
+    setIsAnswering(true); // Switch to battle view
     setSubmitting(true);
 
     // Simulate running tests
@@ -467,13 +508,17 @@ const MissionPlay = () => {
       <CodingChallenge
         content={mission.content}
         answer={answers[0] || mission.content.starterCode || ""}
-        onAnswerChange={(value) => setAnswers({ ...answers, 0: value })}
+        onAnswerChange={(value) => {
+          setAnswers({ ...answers, 0: value });
+          setIsAnswering(true); // Show battle when typing
+        }}
         onSubmit={handleSubmitCoding}
       />
     );
   };
 
   const handleSubmitWriting = () => {
+    setIsAnswering(true); // Switch to battle view
     setSubmitting(true);
 
     // Simulate submission and evaluation
@@ -493,7 +538,10 @@ const MissionPlay = () => {
       <WritingPrompt
         content={mission.content}
         answer={answers[0] || ""}
-        onAnswerChange={(value) => setAnswers({ ...answers, 0: value })}
+        onAnswerChange={(value) => {
+          setAnswers({ ...answers, 0: value });
+          setIsAnswering(true); // Show battle when typing
+        }}
         onSubmit={handleSubmitWriting}
       />
     );
@@ -547,77 +595,109 @@ const MissionPlay = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-cyan-50 pb-20">
-      <div className="p-4 pt-6 md:p-6 md:pt-8 lg:p-8 max-w-7xl mx-auto">
-        <button
-          onClick={() => navigate(`/dashboard/missions/${mission?.skillId}`)}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5" />
-          Back to Missions
-        </button>
-
-        <div className="space-y-6">
-          {/* Mission Title - Not Sticky, Can Scroll */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="game-card p-3 md:p-4 rounded-xl shadow-lg"
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-cyan-50 pb-8">
+      <div className="p-4 pt-6 md:p-6 md:pt-8 lg:p-8 max-w-[1800px] mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <button
+            onClick={() => navigate(`/dashboard/missions/${mission?.skillId}`)}
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
           >
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div>
-                <h1 className="text-xl md:text-2xl font-bold">
-                  {mission?.title}
-                </h1>
-                <p className="text-gray-600 text-xs md:text-sm">
-                  {mission?.description}
-                </p>
+            <ArrowLeft className="w-5 h-5" />
+            Back to Missions
+          </button>
+
+          {/* Toggle View Button */}
+          <button
+            onClick={() => setShowMapView(!showMapView)}
+            className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors text-sm font-semibold"
+          >
+            {showMapView ? "Show Battle View" : "Show Map View"}
+          </button>
+        </div>
+
+        {/* Mission Title */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="game-card p-4 rounded-xl shadow-lg mb-6"
+        >
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h1 className="text-xl md:text-2xl font-bold">
+                {mission?.title}
+              </h1>
+              <p className="text-gray-600 text-xs md:text-sm">
+                {mission?.description}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 md:gap-4 flex-wrap">
+              <div className="flex items-center gap-1 md:gap-2 px-3 md:px-4 py-1.5 md:py-2 bg-game-gold/20 rounded-lg">
+                <Zap className="w-4 h-4 md:w-5 md:h-5 text-game-gold" />
+                <span className="font-bold text-game-gold text-sm md:text-base">
+                  +{mission?.xpReward} XP
+                </span>
               </div>
-              <div className="flex items-center gap-2 md:gap-4 flex-wrap">
-                <div className="flex items-center gap-1 md:gap-2 px-3 md:px-4 py-1.5 md:py-2 bg-game-gold/20 rounded-lg">
-                  <Zap className="w-4 h-4 md:w-5 md:h-5 text-game-gold" />
-                  <span className="font-bold text-game-gold text-sm md:text-base">
-                    +{mission?.xpReward} XP
-                  </span>
-                </div>
-                <div className="px-3 md:px-4 py-1.5 md:py-2 bg-purple-500/20 rounded-lg">
-                  <span className="font-bold text-purple-400 uppercase text-xs md:text-sm">
-                    {mission?.type}
-                  </span>
-                </div>
+              <div className="px-3 md:px-4 py-1.5 md:py-2 bg-purple-500/20 rounded-lg">
+                <span className="font-bold text-purple-400 uppercase text-xs md:text-sm">
+                  {mission?.type}
+                </span>
               </div>
             </div>
-          </motion.div>
-
-          {/* Battle Arena - Sticky */}
-          <div className="sticky top-2 md:top-6 z-40 bg-white/80 backdrop-blur-sm py-2 -my-2 rounded-xl">
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="shadow-lg rounded-xl overflow-hidden"
-            >
-              <BattleArena
-                monster={mission?.monster}
-                playerHealth={playerHealth}
-                monsterHealth={monsterHealth}
-                isAttacking={isAttacking}
-                monsterAttack={monsterAttack}
-                showVictory={showVictory}
-                showDefeat={showDefeat}
-              />
-            </motion.div>
           </div>
+        </motion.div>
 
-          {/* Scrollable Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="game-card p-4 md:p-6 lg:p-8 rounded-xl relative z-30"
-          >
-            {renderMissionContent()}
-          </motion.div>
-        </div>
+        {/* Split Panel Layout */}
+        <GamePanel
+          leftPanel={
+            <div className="h-full flex flex-col gap-4">
+              {/* Status Indicator */}
+              {isAnswering && !showMapView && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-red-500/20 border border-red-500/50 rounded-lg px-4 py-2 flex items-center justify-center gap-2"
+                >
+                  <span className="text-red-300 font-bold text-sm">
+                    ⚔️ BATTLE IN PROGRESS
+                  </span>
+                  <motion.span
+                    animate={{ opacity: [1, 0.3, 1] }}
+                    transition={{ duration: 1.5, repeat: Infinity }}
+                    className="w-2 h-2 bg-red-500 rounded-full"
+                  />
+                </motion.div>
+              )}
+
+              {/* Map or Battle View */}
+              <div className="flex-1 min-h-[300px]">
+                {showMapView && !isAnswering ? (
+                  <MissionMap
+                    missions={allMissions}
+                    currentMissionIndex={currentMissionIndexInSkill}
+                    userCharacter={user?.character}
+                    bossData={{
+                      name: mission?.monster?.name || "Final Boss",
+                      icon: mission?.monster?.icon || "👹",
+                    }}
+                  />
+                ) : (
+                  <BattleVisualization
+                    userCharacter={user?.character}
+                    monster={mission?.monster}
+                    playerHealth={playerHealth}
+                    monsterHealth={monsterHealth}
+                    isAttacking={isAttacking}
+                    monsterAttack={monsterAttack}
+                    showVictory={showVictory}
+                    showDefeat={showDefeat}
+                  />
+                )}
+              </div>
+            </div>
+          }
+          rightPanel={<div>{renderMissionContent()}</div>}
+        />
       </div>
 
       {/* Victory/Defeat Modals */}

@@ -1,4 +1,4 @@
-import api from '../../lib/api';
+import api from "../../lib/api";
 
 /**
  * Authentication Service
@@ -7,9 +7,8 @@ import api from '../../lib/api';
 
 export const authService = {
   // Register new user
-  register: async (username, email, password) => {
-    const response = await api.post('/auth/register', {
-      username,
+  register: async (email, password) => {
+    const response = await api.post("/auth/register", {
       email,
       password,
     });
@@ -18,7 +17,7 @@ export const authService = {
 
   // Login user
   login: async (email, password) => {
-    const response = await api.post('/auth/login', {
+    const response = await api.post("/auth/login", {
       email,
       password,
     });
@@ -27,27 +26,33 @@ export const authService = {
 
   // Logout user
   logout: () => {
-    localStorage.removeItem('auth-storage');
+    localStorage.removeItem("auth-storage");
   },
 
   // Get current user info
   getCurrentUser: async () => {
-    const response = await api.get('/auth/me');
+    const response = await api.get("/auth/me");
     return response.data.data; // Extract data from standardized response
   },
 
   // Update user profile
   updateProfile: async (userData) => {
-    const response = await api.put('/auth/profile', userData);
+    const response = await api.put("/auth/profile", userData);
     return response.data.data; // Extract data from standardized response
   },
 
   // Change password
   changePassword: async (currentPassword, newPassword) => {
-    const response = await api.put('/auth/password', {
+    const response = await api.put("/auth/password", {
       currentPassword,
       newPassword,
     });
+    return response.data.data; // Extract data from standardized response
+  },
+
+  // Complete onboarding
+  completeOnboarding: async (onboardingData) => {
+    const response = await api.post("/auth/onboarding", onboardingData);
     return response.data.data; // Extract data from standardized response
   },
 };

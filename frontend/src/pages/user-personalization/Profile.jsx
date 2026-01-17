@@ -15,12 +15,16 @@ import {
   Gem,
   Camera,
   Upload,
+  Palette,
 } from "lucide-react";
 import { userService } from "../../services";
 import { cacheManager } from "../../lib/cache";
+import CharacterAvatar from "../../components/user-personalization/CharacterAvatar";
 import toast from "react-hot-toast";
+import { useAuthStore } from "../../store/user-personalization/authStore";
 
 const Profile = () => {
+  const updateUser = useAuthStore((state) => state.updateUser);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -90,11 +94,13 @@ const Profile = () => {
           });
           setProfile(data.user);
           cacheManager.set("profile", data.user);
+          // Update auth store so sidebar reflects the change immediately
+          updateUser({ profileImage: data.user.profileImage });
           toast.success("Profile picture updated successfully!");
           setPreviewImage(null);
         } catch (error) {
           toast.error(
-            error.response?.data?.message || "Failed to upload image"
+            error.response?.data?.message || "Failed to upload image",
           );
           setPreviewImage(null);
         } finally {
@@ -160,25 +166,22 @@ const Profile = () => {
                   className="w-28 h-28 bg-gradient-to-br from-game-cyan to-blue-500 rounded-full flex items-center justify-center text-4xl font-bold mx-auto cursor-pointer relative overflow-hidden"
                   onClick={handleImageClick}
                 >
-                  {previewImage || profile?.profileImage ? (
+                  {previewImage || profile?.profileImage ?
                     <img
                       src={previewImage || profile?.profileImage}
                       alt={profile?.username}
                       className="w-full h-full object-cover"
                     />
-                  ) : (
-                    <span className="text-white">
+                  : <span className="text-white">
                       {profile?.username?.charAt(0).toUpperCase()}
                     </span>
-                  )}
+                  }
 
                   {/* Upload overlay on hover */}
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    {uploading ? (
+                    {uploading ?
                       <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
-                    ) : (
-                      <Camera className="w-8 h-8 text-white" />
-                    )}
+                    : <Camera className="w-8 h-8 text-white" />}
                   </div>
                 </div>
 
@@ -238,6 +241,21 @@ const Profile = () => {
                 </div>
               </div>
             </div>
+
+            {/* Character Customization */}
+            {profile?.character && (
+              <div className="mt-4 p-4 bg-gradient-to-br from-indigo-900/20 to-purple-900/20 rounded-lg border border-indigo-500/30">
+                <div className="flex items-center gap-2 mb-3">
+                  <Palette className="w-4 h-4 text-indigo-400" />
+                  <h4 className="text-sm font-bold text-white">My Character</h4>
+                </div>
+                <CharacterAvatar
+                  character={profile.character}
+                  size="sm"
+                  showDetails={true}
+                />
+              </div>
+            )}
           </div>
         </motion.div>
 
@@ -314,9 +332,9 @@ const Profile = () => {
                   >
                     <div
                       className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl transition-all ${
-                        achievement.isEarned
-                          ? `bg-gradient-to-br ${achievement.color} shadow-lg`
-                          : "bg-white/5 grayscale opacity-40"
+                        achievement.isEarned ?
+                          `bg-gradient-to-br ${achievement.color} shadow-lg`
+                        : "bg-white/5 grayscale opacity-40"
                       }`}
                     >
                       {achievement.icon}
@@ -372,26 +390,23 @@ const Profile = () => {
                       <div className="absolute -bottom-1 -right-1">
                         <div
                           className={`w-4 h-4 rounded-full flex items-center justify-center text-xs ${
-                            achievement.category === "diamond"
-                              ? "bg-cyan-400"
-                              : achievement.category === "platinum"
-                              ? "bg-purple-400"
-                              : achievement.category === "gold"
-                              ? "bg-yellow-400"
-                              : achievement.category === "silver"
-                              ? "bg-gray-300"
-                              : "bg-orange-600"
+                            achievement.category === "diamond" ? "bg-cyan-400"
+                            : achievement.category === "platinum" ?
+                              "bg-purple-400"
+                            : achievement.category === "gold" ? "bg-yellow-400"
+                            : achievement.category === "silver" ? "bg-gray-300"
+                            : "bg-orange-600"
                           }`}
                         >
-                          {achievement.category === "diamond"
-                            ? "💎"
-                            : achievement.category === "platinum"
-                            ? "⭐"
-                            : achievement.category === "gold"
-                            ? "🥇"
-                            : achievement.category === "silver"
-                            ? "🥈"
-                            : "🥉"}
+                          {achievement.category === "diamond" ?
+                            "💎"
+                          : achievement.category === "platinum" ?
+                            "⭐"
+                          : achievement.category === "gold" ?
+                            "🥇"
+                          : achievement.category === "silver" ?
+                            "🥈"
+                          : "🥉"}
                         </div>
                       </div>
                     )}

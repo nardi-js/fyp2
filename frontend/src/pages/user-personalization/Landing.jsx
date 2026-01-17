@@ -1,4 +1,3 @@
-
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -28,7 +27,7 @@ const Landing = () => {
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
   const [isMobile, setIsMobile] = useState(false);
-  const [authMode, setAuthMode] = useState("login"); // "login" or "signup"
+  const [authMode, setAuthMode] = useState("login");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -37,7 +36,6 @@ const Landing = () => {
     password: "",
   });
   const [signupData, setSignupData] = useState({
-    username: "",
     email: "",
     password: "",
   });
@@ -60,7 +58,12 @@ const Landing = () => {
       const data = await authService.login(loginData.email, loginData.password);
       setAuth(data.user, data.token);
       toast.success("Welcome back!");
-      navigate("/dashboard");
+
+      if (!data.user.hasCompletedOnboarding) {
+        navigate("/onboarding");
+      } else {
+        navigate("/dashboard");
+      }
     } catch (error) {
       const errorMessage =
         error.response?.data?.message || "Invalid email or password!";
@@ -78,13 +81,12 @@ const Landing = () => {
 
     try {
       const data = await authService.register(
-        signupData.username,
         signupData.email,
-        signupData.password
+        signupData.password,
       );
       setAuth(data.user, data.token);
       toast.success("Account created successfully!");
-      navigate("/dashboard");
+      navigate("/onboarding");
     } catch (error) {
       const errorMessage = error.response?.data?.message || "Signup failed";
       setError(errorMessage);
@@ -101,10 +103,86 @@ const Landing = () => {
   ];
 
   return (
-    <div className="min-h-screen w-full overflow-hidden relative flex items-center justify-center bg-gradient-to-br from-blue-400 to-blue-500">
-      {/* Decorative Cactus - Left */}
-      <div className="absolute bottom-0 left-8 text-8xl z-0">
-        🌵
+    <div className="min-h-screen w-full bg-gradient-to-br from-blue-200 via-purple-100 to-cyan-100 overflow-hidden relative flex items-center justify-center">
+      {/* Logo - Top Left Corner with Border */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 border-4 border-blue-600 bg-white p-2 sm:p-3 rounded-lg shadow-lg"
+      >
+        <img
+          src="/picture/LARVRA-logo.png"
+          alt="LARVRA Logo"
+          className="h-12 sm:h-16 lg:h-20 w-auto object-contain"
+        />
+      </motion.div>
+
+      {/* Mission Feature - Top Left */}
+      <motion.div
+        className="absolute top-32 left-12 flex flex-col items-center gap-2 opacity-40 hover:opacity-100 transition-opacity duration-300"
+        animate={{
+          y: [-5, 5, -5],
+        }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <div className="text-3xl sm:text-4xl lg:text-5xl">🎯</div>
+        <div
+          className="text-[10px] sm:text-xs font-bold text-cyan-700 bg-white/90 px-2 py-1 rounded-lg border-2 border-cyan-500 shadow-md"
+          style={{ fontFamily: "'Press Start 2P', monospace" }}
+        >
+          Mission
+        </div>
+      </motion.div>
+
+      {/* Job Recommendation Feature - Top Right */}
+      <motion.div
+        className="absolute top-12 right-12 flex flex-col items-center gap-2 opacity-40 hover:opacity-100 transition-opacity duration-300"
+        animate={{
+          y: [-5, 5, -5],
+        }}
+        transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <div className="text-3xl sm:text-4xl lg:text-5xl">💼</div>
+        <div
+          className="text-[10px] sm:text-xs font-bold text-blue-700 bg-white/90 px-2 py-1 rounded-lg border-2 border-blue-500 shadow-md"
+          style={{ fontFamily: "'Press Start 2P', monospace" }}
+        >
+          Jobs
+        </div>
+      </motion.div>
+
+      {/* Wave - Left */}
+      <motion.div
+        className="absolute top-1/3 left-12 text-5xl sm:text-6xl lg:text-7xl opacity-15"
+        animate={{
+          x: [-10, 10, -10],
+        }}
+        transition={{ duration: 6, repeat: Infinity }}
+      >
+        🌊
+      </motion.div>
+
+      {/* Skills Feature - Bottom Left */}
+      <motion.div
+        className="absolute bottom-20 left-16 flex flex-col items-center gap-2 opacity-40 hover:opacity-100 transition-opacity duration-300"
+        animate={{
+          y: [-5, 5, -5],
+        }}
+        transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <div className="text-3xl sm:text-4xl lg:text-5xl">⚔️</div>
+        <div
+          className="text-[10px] sm:text-xs font-bold text-purple-700 bg-white/90 px-2 py-1 rounded-lg border-2 border-purple-500 shadow-md"
+          style={{ fontFamily: "'Press Start 2P', monospace" }}
+        >
+          Skills
+        </div>
+      </motion.div>
+
+      {/* Coral - Left Bottom */}
+      <div className="absolute bottom-1/3 left-16 text-4xl sm:text-5xl opacity-25">
+        🪸
       </div>
       
       {/* Decorative Bushes - Bottom Center */}
@@ -231,6 +309,19 @@ const Landing = () => {
                 </button>
               </div>
 
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-game-purple to-game-pink rounded-2xl mb-4">
+                  <Zap className="w-8 h-8 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent mb-2">
+                  {authMode === "login" ? "Welcome Back" : "Start Your Quest"}
+                </h2>
+                <p className="text-black text-sm">
+                  {authMode === "login" ?
+                    "Sign in to continue your quest"
+                  : "Create an account to begin learning"}
+                </p>
+              </div>
               {/* Error Message */}
               {error && (
                 <motion.div
@@ -290,12 +381,18 @@ const Landing = () => {
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors"
                         tabIndex={-1}
                       >
-                        {showPassword ? (
+                        {showPassword ?
                           <EyeOff className="w-5 h-5" />
-                        ) : (
-                          <Eye className="w-5 h-5" />
-                        )}
+                        : <Eye className="w-5 h-5" />}
                       </button>
+                    </div>
+                    <div className="text-right mt-2">
+                      <Link
+                        to="/forgot-password"
+                        className="text-sm text-gray-800 hover:text-gray-600 transition-colors"
+                      >
+                        Forgot Password?
+                      </Link>
                     </div>
                   </div>
 
@@ -383,11 +480,9 @@ const Landing = () => {
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-600 transition-colors"
                         tabIndex={-1}
                       >
-                        {showPassword ? (
+                        {showPassword ?
                           <EyeOff className="w-5 h-5" />
-                        ) : (
-                          <Eye className="w-5 h-5" />
-                        )}
+                        : <Eye className="w-5 h-5" />}
                       </button>
                     </div>
                     <p className="text-xs text-slate-500 mt-1">

@@ -1,45 +1,48 @@
-import User from '../models/User.js';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import { config } from '../../../config/environment.js';
-import { ConflictError, AuthenticationError } from '../../../utils/asyncHandler.js';
+import User from "../models/User.js";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { config } from "../../../config/environment.js";
+import {
+  ConflictError,
+  AuthenticationError,
+  NotFoundError,
+} from "../../../utils/asyncHandler.js";
 
 /**
  * Authentication Service
  * Handles user registration, login, and token management
- * 
+ *
  * @module authService
  */
 
 /**
  * Register a new user
  * @param {Object} userData - User registration data
- * @param {string} userData.username - User's username
  * @param {string} userData.email - User's email
  * @param {string} userData.password - User's password
  * @returns {Promise<Object>} User data and JWT token
  */
 export async function register(userData) {
-  const { username, email, password } = userData;
+  const { email, password } = userData;
 
   // Check if user already exists
-  const existingUser = await User.findOne({ 
-    $or: [{ email }, { username }] 
-  });
+  const existingUser = await User.findOne({ email });
 
   if (existingUser) {
-    if (existingUser.email === email) {
-      throw new ConflictError('Email already registered');
-    }
-    throw new ConflictError('Username already taken');
+    throw new ConflictError("Email already registered");
   }
 
   // Hash password
   const hashedPassword = await bcrypt.hash(password, 10);
 
+  // Generate temporary username from email
+  const tempUsername = `user_${email.split("@")[0]}_${Date.now()
+    .toString()
+    .slice(-6)}`;
+
   // Create new user with default values
   const user = await User.create({
-    username,
+    username: tempUsername, // Temporary username, will be changed during onboarding
     email,
     password: hashedPassword,
     level: 1,
@@ -64,6 +67,17 @@ export async function register(userData) {
       email: user.email,
       level: user.level,
       xp: user.xp,
+      totalXP: user.totalXP,
+      darah: user.darah,
+      maxDarah: user.maxDarah,
+      streak: user.streak,
+      hasCompletedOnboarding: user.hasCompletedOnboarding || false,
+      character: user.character || {
+        body: "warrior",
+        hair: "short",
+        skinColor: "#F5D0A9",
+        clothes: "basic",
+      },
     },
     token,
   };
@@ -78,17 +92,17 @@ export async function register(userData) {
  */
 export async function login(email, password) {
   // Find user by email
-  const user = await User.findOne({ email }).select('+password');
-  
+  const user = await User.findOne({ email }).select("+password");
+
   if (!user) {
-    throw new AuthenticationError('Invalid email or password');
+    throw new AuthenticationError("Invalid email or password");
   }
 
   // Verify password
   const isPasswordValid = await bcrypt.compare(password, user.password);
-  
+
   if (!isPasswordValid) {
-    throw new AuthenticationError('Invalid email or password');
+    throw new AuthenticationError("Invalid email or password");
   }
 
   // Generate JWT token
@@ -106,6 +120,96 @@ export async function login(email, password) {
       email: user.email,
       level: user.level,
       xp: user.xp,
+      totalXP: user.totalXP,
+      darah: user.darah,
+      maxDarah: user.maxDarah,
+      streak: user.streak,
+      hasCompletedOnboarding: user.hasCompletedOnboarding || false,
+      character: user.character || {
+        body: "warrior",
+        hair: "short",
+        skinColor: "#F5D0A9",
+        clothes: "basic",
+      },
+    },
+    token,
+  };
+}
+
+/**
+ * Complete user onboarding
+ * @param {string} userId - User ID
+ * @param {Object} onboardingData - Onboarding data
+ * @param {string} onboardingData.username - Updated username
+ * @param {Object} onboardingData.character - Character customization
+ * @param {Array} onboardingData.interests - User interests and skills
+ * @returns {Promise<Object>} Updated user data and token
+ */
+export async function completeOnboarding(userId, onboardingData) {
+  const { username, character, interests } = onboardingData;
+
+  // First, get the current user
+  const currentUser = await User.findById(userId);
+  if (!currentUser) {
+    throw new NotFoundError("User not found");
+  }
+
+  // Check if username is already taken by another user
+  if (username && username !== currentUser.username) {
+    const existingUser = await User.findOne({
+      username,
+      _id: { $ne: userId },
+    });
+
+    if (existingUser) {
+      throw new ConflictError("Username already taken");
+    }
+  }
+
+  // Update user with onboarding data
+  const user = await User.findByIdAndUpdate(
+    userId,
+    {
+      $set: {
+        username: username || currentUser.username,
+        character: character || {
+          body: "warrior",
+          hair: "short",
+          skinColor: "#F5D0A9",
+          clothes: "basic",
+        },
+        interests: interests || [],
+        hasCompletedOnboarding: true,
+      },
+    },
+    { new: true, runValidators: true }
+  ).select("-password");
+
+  if (!user) {
+    throw new NotFoundError("User not found");
+  }
+
+  // Generate new JWT token with updated user data
+  const token = jwt.sign(
+    { userId: user._id, email: user.email },
+    config.jwtSecret,
+    { expiresIn: config.jwtExpiresIn }
+  );
+
+  return {
+    user: {
+      id: user._id,
+      username: user.username,
+      email: user.email,
+      level: user.level,
+      xp: user.xp,
+      totalXP: user.totalXP,
+      darah: user.darah,
+      maxDarah: user.maxDarah,
+      streak: user.streak,
+      hasCompletedOnboarding: user.hasCompletedOnboarding,
+      character: user.character,
+      interests: user.interests,
     },
     token,
   };
@@ -121,6 +225,6 @@ export function verifyToken(token) {
   try {
     return jwt.verify(token, config.jwtSecret);
   } catch (error) {
-    throw new AuthenticationError('Invalid or expired token');
+    throw new AuthenticationError("Invalid or expired token");
   }
 }
