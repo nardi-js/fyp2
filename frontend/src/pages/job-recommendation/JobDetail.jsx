@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, MapPin, Briefcase, TrendingUp, ExternalLink, Lightbulb, Target } from 'lucide-react';
 import toast from 'react-hot-toast';
-// import api from '../lib/api'; // Uncomment when implementing API
+import api from '../../lib/api';
 
 // DUMMY JOB DETAIL DATA
 const DUMMY_JOB_DETAIL = {
@@ -53,22 +53,19 @@ const JobDetail = () => {
 
   const fetchJobDetail = async () => {
     try {
-      // ==========================================
-      // TODO: IMPLEMENTASI API CALL DI SINI
-      // ==========================================
-      // Uncomment kode di bawah untuk call API:
-      // 
-      // const { data } = await api.get(`/jobs/${id}`);
-      // setJob(data.job);
-      // ==========================================
+      const { data } = await api.get(`/jobs/${id}`);
       
-      // TEMPORARY: Menggunakan dummy data
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setJob(DUMMY_JOB_DETAIL);
+      if (data.success && data.data?.job) {
+        setJob(data.data.job);
+      } else {
+        toast.error('Invalid response from server');
+        navigate('/jobs');
+      }
       
     } catch (error) {
-      toast.error('Failed to load job details');
+      console.error('Failed to load job details:', error);
+      toast.error(error.response?.data?.message || 'Failed to load job details');
+      navigate('/jobs');
     } finally {
       setLoading(false);
     }
@@ -82,34 +79,20 @@ const JobDetail = () => {
 
     setGeneratingRoadmap(true);
     try {
-      // ==========================================
-      // TODO: IMPLEMENTASI API CALL DI SINI
-      // ==========================================
-      // Uncomment kode di bawah untuk call API:
-      // 
-      // const { data } = await api.post(`/jobs/${id}/roadmap`, {
-      //   missingSkills: job.missingSkills
-      // });
-      // setRoadmap(data.roadmap);
-      // ==========================================
+      const { data } = await api.post(`/jobs/${id}/roadmap`, {
+        missingSkills: job.missingSkills
+      });
       
-      // TEMPORARY: Generate dummy roadmap
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      const dummyRoadmap = job.missingSkills.map((skill, index) => ({
-        id: index + 1,
-        skill: skill,
-        estimatedTime: '2-4 weeks',
-        resources: [
-          { type: 'Course', name: `Learn ${skill}`, url: '#' },
-          { type: 'Documentation', name: `${skill} Official Docs`, url: '#' },
-          { type: 'Practice', name: `${skill} Exercises`, url: '#' }
-        ]
-      }));
-      setRoadmap(dummyRoadmap);
+      if (data.success && data.data?.roadmap) {
+        setRoadmap(data.data.roadmap);
+        toast.success('Learning roadmap generated!');
+      } else {
+        toast.error('Failed to generate roadmap');
+      }
       
-      toast.success('Learning roadmap generated!');
     } catch (error) {
-      toast.error('Failed to generate roadmap');
+      console.error('Failed to generate roadmap:', error);
+      toast.error(error.response?.data?.message || 'Failed to generate roadmap');
     } finally {
       setGeneratingRoadmap(false);
     }
@@ -164,10 +147,14 @@ const JobDetail = () => {
           </div>
         </div>
 
-        <div className="mb-6">
-          <h2 className="text-xl font-bold mb-3">Salary</h2>
-          <p className="text-game-gold text-lg">{job.salary}</p>
-        </div>
+        {(job.salary_min || job.salary_max) && (
+          <div className="mb-6">
+            <h2 className="text-xl font-bold mb-3">Salary</h2>
+            <p className="text-game-gold text-lg">
+              ${job.salary_min?.toLocaleString()} - ${job.salary_max?.toLocaleString()}
+            </p>
+          </div>
+        )}
 
         <div className="mb-6">
           <h2 className="text-xl font-bold mb-3">Description</h2>
@@ -176,30 +163,16 @@ const JobDetail = () => {
           </div>
         </div>
 
-        <div className="mb-6">
-          <h2 className="text-xl font-bold mb-3">Required Skills</h2>
-          <div className="flex flex-wrap gap-2">
-            {job.requiredSkills.map((skill, idx) => (
-              <span
-                key={idx}
-                className="px-4 py-2 bg-game-purple/20 border border-game-purple/30 rounded-lg"
-              >
-                {skill}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {job.niceToHave && job.niceToHave.length > 0 && (
+        {job.matchedSkills && job.matchedSkills.length > 0 && (
           <div className="mb-6">
-            <h2 className="text-xl font-bold mb-3">Nice to Have</h2>
+            <h2 className="text-xl font-bold mb-3">Your Matched Skills</h2>
             <div className="flex flex-wrap gap-2">
-              {job.niceToHave.map((skill, idx) => (
+              {job.matchedSkills.map((skill, idx) => (
                 <span
                   key={idx}
-                  className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-gray-400"
+                  className="px-4 py-2 bg-green-500/20 border border-green-500/30 rounded-lg text-green-400"
                 >
-                  {skill}
+                  ✓ {skill}
                 </span>
               ))}
             </div>
@@ -208,7 +181,7 @@ const JobDetail = () => {
 
         <div className="flex gap-4">
           <a
-            href={job.applyLink}
+            href={job.redirect_url || job.applyLink || '#'}
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all flex items-center gap-2"
@@ -285,7 +258,7 @@ const JobDetail = () => {
                 <div className="flex items-center gap-4 text-sm text-gray-400">
                   <span>⏱️ {item.duration} min</span>
                   <span>⚡ {item.xpReward} XP</span>
-                  <span>🎯 {item.missions} missions</span>
+                  <span>🎯 {item.missionsCount} missions</span>
                 </div>
               </div>
             ))}

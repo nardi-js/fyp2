@@ -39,7 +39,7 @@ const LeaderboardCard = ({
       case 3:
         return "from-orange-400 to-orange-600"; // Bronze
       default:
-        return "from-purple-400 to-purple-600";
+        return "from-teal-400 to-sky-500";
     }
   };
 
@@ -52,7 +52,7 @@ const LeaderboardCard = ({
       case 3:
         return <Medal className="w-6 h-6 text-orange-300" />;
       default:
-        return <Trophy className="w-5 h-5 text-purple-300" />;
+        return <Trophy className="w-5 h-5 text-sky-200" />;
     }
   };
 
@@ -69,16 +69,16 @@ const LeaderboardCard = ({
         relative p-4 rounded-xl border-2 transition-all cursor-pointer
         ${
           isCurrentUser
-            ? "bg-gradient-to-r from-blue-50 to-purple-50 border-blue-400 shadow-lg ring-2 ring-blue-300"
+            ? "bg-gradient-to-r from-teal-50 to-sky-50 border-teal-300 shadow-lg ring-2 ring-teal-200"
             : isTopThree
             ? "bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-400"
-            : "bg-white border-gray-200 hover:border-purple-300 hover:shadow-md"
+            : "bg-white border-gray-200 hover:border-sky-200 hover:shadow-md"
         }
       `}
     >
       {/* Top indicator for current user */}
       {isCurrentUser && (
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
+        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
           You
         </div>
       )}
@@ -111,10 +111,10 @@ const LeaderboardCard = ({
             <img
               src={profileImage}
               alt={username}
-              className="w-14 h-14 rounded-full object-cover border-2 border-purple-300"
+              className="w-14 h-14 rounded-full object-cover border-2 border-sky-200"
             />
           ) : (
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-white font-bold text-xl">
+            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-teal-400 to-sky-500 flex items-center justify-center text-white font-bold text-xl">
               {username[0]?.toUpperCase() || "?"}
             </div>
           )}
@@ -131,9 +131,9 @@ const LeaderboardCard = ({
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-sm text-gray-600">
+          <div className="flex items-center gap-3 text-sm text-slate-700">
             <div className="flex items-center gap-1">
-              <TrendingUp className="w-4 h-4 text-purple-500" />
+              <TrendingUp className="w-4 h-4 text-teal-500" />
               <span className="font-semibold">Lvl {level}</span>
             </div>
             <div className="flex items-center gap-1">
@@ -145,7 +145,7 @@ const LeaderboardCard = ({
           </div>
 
           {/* Additional Stats */}
-          <div className="flex items-center gap-3 mt-2 text-xs text-gray-500">
+          <div className="flex items-center gap-3 mt-2 text-xs text-slate-600">
             <div className="flex items-center gap-1">
               <span>🔥</span>
               <span>{streak} streak</span>
@@ -167,7 +167,7 @@ const LeaderboardCard = ({
             {topAchievements.map((achievement, index) => (
               <div
                 key={index}
-                className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-lg shadow-sm"
+                className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-sky-500 flex items-center justify-center text-lg shadow-sm"
                 title={achievement.title}
               >
                 {achievement.icon}

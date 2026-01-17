@@ -129,10 +129,10 @@ const Profile = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 bg-clip-text text-transparent">
+        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-slate-900 via-teal-600 to-sky-600 bg-clip-text text-transparent">
           Profile
         </h1>
-        <p className="text-gray-400">View your stats and achievements</p>
+        <p className="text-slate-600">View your stats and achievements</p>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
@@ -144,9 +144,9 @@ const Profile = () => {
           <div className="game-card p-6 rounded-xl h-full flex flex-col">
             {/* Title Header with RPG Icons */}
             <div className="flex items-center gap-2 mb-6">
-              <Shield className="w-5 h-5 text-game-cyan" />
+              <Shield className="w-5 h-5 text-sky-500" />
               <h3 className="text-xl font-bold">Hero Profile</h3>
-              <Sword className="w-5 h-5 text-sky-400" />
+              <Sword className="w-5 h-5 text-teal-500" />
             </div>
 
             {/* Avatar Section */}
@@ -163,7 +163,7 @@ const Profile = () => {
 
                 {/* Avatar */}
                 <div
-                  className="w-28 h-28 bg-gradient-to-br from-game-cyan to-blue-500 rounded-full flex items-center justify-center text-4xl font-bold mx-auto cursor-pointer relative overflow-hidden"
+                  className="w-28 h-28 bg-gradient-to-br from-teal-500 to-sky-500 rounded-full flex items-center justify-center text-4xl font-bold mx-auto cursor-pointer relative overflow-hidden"
                   onClick={handleImageClick}
                 >
                   {previewImage || profile?.profileImage ?
@@ -194,7 +194,7 @@ const Profile = () => {
                 <button
                   onClick={handleImageClick}
                   disabled={uploading}
-                  className="absolute bottom-0 right-0 bg-gradient-to-r from-blue-500 to-sky-400 rounded-full p-2 shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50"
+                  className="absolute bottom-0 right-0 bg-gradient-to-r from-teal-500 to-sky-500 rounded-full p-2 shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50"
                 >
                   <Upload className="w-4 h-4 text-white" />
                 </button>
@@ -202,38 +202,38 @@ const Profile = () => {
               <h2 className="text-xl font-bold mt-3 mb-1">
                 {profile?.username}
               </h2>
-              <p className="text-gray-400 text-sm">{profile?.email}</p>
+              <p className="text-slate-500 text-sm">{profile?.email}</p>
             </div>
 
             {/* Stats */}
             <div className="space-y-3 flex-grow flex flex-col justify-end">
-              <div className="p-3 bg-white/5 rounded-lg">
+              <div className="p-3 bg-white/70 rounded-lg border border-slate-200">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">⚔️</span>
-                    <span className="text-gray-600">Level</span>
+                    <span className="text-slate-600">Level</span>
                   </div>
-                  <span className="font-bold text-blue-500">
+                  <span className="font-bold text-sky-600">
                     {profile?.level}
                   </span>
                 </div>
               </div>
-              <div className="p-3 bg-white/5 rounded-lg">
+              <div className="p-3 bg-white/70 rounded-lg border border-slate-200">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">⭐</span>
-                    <span className="text-gray-400">Total XP</span>
+                    <span className="text-slate-600">Total XP</span>
                   </div>
-                  <span className="font-bold text-game-gold">
+                  <span className="font-bold text-amber-600">
                     {profile?.totalXP}
                   </span>
                 </div>
               </div>
-              <div className="p-3 bg-white/5 rounded-lg">
+              <div className="p-3 bg-white/70 rounded-lg border border-slate-200">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">🔥</span>
-                    <span className="text-gray-400">Streak</span>
+                    <span className="text-slate-600">Streak</span>
                   </div>
                   <span className="font-bold text-orange-500">
                     {profile?.streak} days
@@ -244,10 +244,12 @@ const Profile = () => {
 
             {/* Character Customization */}
             {profile?.character && (
-              <div className="mt-4 p-4 bg-gradient-to-br from-indigo-900/20 to-purple-900/20 rounded-lg border border-indigo-500/30">
+              <div className="mt-4 p-4 bg-gradient-to-br from-teal-50 to-sky-50 rounded-lg border border-teal-200">
                 <div className="flex items-center gap-2 mb-3">
-                  <Palette className="w-4 h-4 text-indigo-400" />
-                  <h4 className="text-sm font-bold text-white">My Character</h4>
+                  <Palette className="w-4 h-4 text-teal-500" />
+                  <h4 className="text-sm font-bold text-slate-800">
+                    My Character
+                  </h4>
                 </div>
                 <CharacterAvatar
                   character={profile.character}
@@ -269,40 +271,40 @@ const Profile = () => {
             <div className="flex items-center gap-2 mb-6">
               <Trophy className="w-5 h-5 text-game-gold" />
               <h3 className="text-xl font-bold">Statistics</h3>
-              <Zap className="w-5 h-5 text-blue-500" />
+              <Zap className="w-5 h-5 text-sky-500" />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 bg-white/5 rounded-lg">
+              <div className="p-4 bg-white/70 rounded-lg border border-slate-200">
                 <div className="flex items-center gap-3 mb-2">
                   <Trophy className="w-5 h-5 text-game-gold" />
-                  <span className="text-gray-400">Achievements</span>
+                  <span className="text-slate-600">Achievements</span>
                 </div>
                 <p className="text-2xl font-bold">
                   {profile?.achievements?.length || 0}
                 </p>
               </div>
-              <div className="p-4 bg-white/5 rounded-lg">
+              <div className="p-4 bg-white/70 rounded-lg border border-slate-200">
                 <div className="flex items-center gap-3 mb-2">
-                  <Zap className="w-5 h-5 text-blue-500" />
-                  <span className="text-gray-400">Active Skills</span>
+                  <Zap className="w-5 h-5 text-sky-500" />
+                  <span className="text-slate-600">Active Skills</span>
                 </div>
                 <p className="text-2xl font-bold">
                   {profile?.activeSkills?.length || 0}
                 </p>
               </div>
-              <div className="p-4 bg-white/5 rounded-lg">
+              <div className="p-4 bg-white/70 rounded-lg border border-slate-200">
                 <div className="flex items-center gap-3 mb-2">
-                  <Trophy className="w-5 h-5 text-green-400" />
-                  <span className="text-gray-400">Completed Skills</span>
+                  <Trophy className="w-5 h-5 text-emerald-500" />
+                  <span className="text-slate-600">Completed Skills</span>
                 </div>
                 <p className="text-2xl font-bold">
                   {profile?.completedSkills?.length || 0}
                 </p>
               </div>
-              <div className="p-4 bg-white/5 rounded-lg">
+              <div className="p-4 bg-white/70 rounded-lg border border-slate-200">
                 <div className="flex items-center gap-3 mb-2">
                   <Heart className="w-5 h-5 text-red-400" />
-                  <span className="text-gray-400">Health</span>
+                  <span className="text-slate-600">Health</span>
                 </div>
                 <p className="text-2xl font-bold">
                   {profile?.darah}/{profile?.maxDarah}
@@ -311,11 +313,11 @@ const Profile = () => {
             </div>
 
             {/* Achievements Section - Combined Badge & Achievement System */}
-            <div className="mt-6 pt-6 border-t border-white/10">
+            <div className="mt-6 pt-6 border-t border-slate-200">
               <div className="flex items-center gap-2 mb-4">
                 <Trophy className="w-5 h-5 text-game-gold" />
                 <h4 className="text-lg font-bold">Achievements</h4>
-                <span className="text-sm text-gray-400">
+                <span className="text-sm text-slate-500">
                   (
                   {profile?.allAchievements?.filter((a) => a.isEarned).length ||
                     0}
@@ -334,33 +336,33 @@ const Profile = () => {
                       className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl transition-all ${
                         achievement.isEarned ?
                           `bg-gradient-to-br ${achievement.color} shadow-lg`
-                        : "bg-white/5 grayscale opacity-40"
+                        : "bg-slate-100 grayscale opacity-40"
                       }`}
                     >
                       {achievement.icon}
                     </div>
 
                     {/* Tooltip */}
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-game-dark border border-white/20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 whitespace-nowrap">
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 whitespace-nowrap">
                       <p className="text-sm font-semibold text-white">
                         {achievement.title}
                       </p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-slate-300">
                         {achievement.description}
                       </p>
                       {!achievement.isEarned && (
                         <>
-                          <p className="text-xs text-sky-400 mt-1">
+                          <p className="text-xs text-sky-300 mt-1">
                             🔒 Locked
                           </p>
                           <div className="flex items-center gap-1 mt-1">
                             <div className="w-20 bg-white/10 rounded-full h-1.5">
                               <div
-                                className="bg-blue-500 h-1.5 rounded-full transition-all"
+                                className="bg-sky-500 h-1.5 rounded-full transition-all"
                                 style={{ width: `${achievement.progress}%` }}
                               />
                             </div>
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-slate-300">
                               {achievement.currentValue}/
                               {achievement.requirement}
                             </span>
@@ -391,8 +393,8 @@ const Profile = () => {
                         <div
                           className={`w-4 h-4 rounded-full flex items-center justify-center text-xs ${
                             achievement.category === "diamond" ? "bg-cyan-400"
-                            : achievement.category === "platinum" ?
-                              "bg-purple-400"
+                          : achievement.category === "platinum" ?
+                            "bg-sky-400"
                             : achievement.category === "gold" ? "bg-yellow-400"
                             : achievement.category === "silver" ? "bg-gray-300"
                             : "bg-orange-600"

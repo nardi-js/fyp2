@@ -160,13 +160,13 @@ const Onboarding = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-sky-100 via-slate-100 to-amber-100 flex items-center justify-center p-4">
       {/* Logout Button */}
       <button
         onClick={handleLogout}
-        className="fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-2 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600 rounded-lg text-white transition-all group"
+        className="fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-2 bg-white/80 hover:bg-white border border-slate-200 rounded-lg text-slate-700 transition-all group shadow-sm"
       >
-        <LogOut className="w-4 h-4 group-hover:text-red-400" />
+        <LogOut className="w-4 h-4 group-hover:text-red-500" />
         <span className="text-sm">Logout</span>
       </button>
 
@@ -175,9 +175,9 @@ const Onboarding = () => {
         <div className="mb-8">
           <div className="flex justify-between items-center relative">
             {/* Progress Line */}
-            <div className="absolute top-1/2 left-0 right-0 h-1 bg-slate-700 -translate-y-1/2 -z-10">
+            <div className="absolute top-1/2 left-0 right-0 h-1 bg-slate-200 -translate-y-1/2 -z-10">
               <motion.div
-                className="h-full bg-gradient-to-r from-indigo-500 to-purple-500"
+                className="h-full bg-gradient-to-r from-teal-500 to-sky-500"
                 initial={{ width: "0%" }}
                 animate={{ width: `${((currentStep - 1) / 2) * 100}%` }}
                 transition={{ duration: 0.3 }}
@@ -192,22 +192,26 @@ const Onboarding = () => {
               return (
                 <div key={step.id} className="flex flex-col items-center">
                   <motion.div
-                    className={`w-16 h-16 rounded-full flex items-center justify-center border-4 ${
+                    className={`w-16 h-16 rounded-full flex items-center justify-center border-4 shadow-sm ${
                       isActive
-                        ? "bg-gradient-to-r from-indigo-600 to-purple-600 border-indigo-400"
+                        ? "bg-gradient-to-r from-teal-500 to-sky-500 border-teal-300"
                         : isCompleted
-                        ? "bg-green-600 border-green-400"
-                        : "bg-slate-800 border-slate-600"
+                        ? "bg-emerald-500 border-emerald-300"
+                        : "bg-white border-slate-200"
                     }`}
                     whileHover={{ scale: 1.05 }}
                   >
                     {isCompleted ? (
                       <Check className="w-8 h-8 text-white" />
                     ) : (
-                      <Icon className="w-8 h-8 text-white" />
+                      <Icon
+                        className={`w-8 h-8 ${
+                          isActive ? "text-white" : "text-slate-500"
+                        }`}
+                      />
                     )}
                   </motion.div>
-                  <span className="mt-2 text-sm font-medium text-white">
+                  <span className="mt-2 text-sm font-medium text-slate-700">
                     {step.name}
                   </span>
                 </div>
@@ -218,7 +222,7 @@ const Onboarding = () => {
 
         {/* Main Content */}
         <motion.div
-          className="bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-slate-700 p-8 shadow-2xl"
+          className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200 p-8 shadow-2xl"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
@@ -233,18 +237,18 @@ const Onboarding = () => {
                 className="space-y-6"
               >
                 <div className="text-center mb-8">
-                  <h2 className="text-3xl font-bold text-white mb-2">
+                  <h2 className="text-3xl font-bold text-slate-900 mb-2">
                     Choose Your Name
                   </h2>
-                  <p className="text-slate-400">
+                  <p className="text-slate-600">
                     Pick a unique username for your adventure
                   </p>
-                  <p className="text-sm text-indigo-400 mt-2">
+                  <p className="text-sm text-sky-600 mt-2">
                     ✨ This will be your identity in SkillQuest
                   </p>
                   {user?.username?.startsWith("user_") && (
-                    <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-                      <p className="text-sm text-amber-300">
+                    <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                      <p className="text-sm text-amber-700">
                         💡 You can change your temporary username below
                       </p>
                     </div>
@@ -252,7 +256,7 @@ const Onboarding = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-2">
+                  <label className="block text-sm font-medium text-slate-700 mb-2">
                     Username
                   </label>
                   <input
@@ -260,11 +264,11 @@ const Onboarding = () => {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Enter your username"
-                    className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100"
                     minLength={3}
                     maxLength={30}
                   />
-                  <p className="mt-2 text-sm text-slate-400">
+                  <p className="mt-2 text-sm text-slate-500">
                     {username.length}/30 characters (minimum 3)
                   </p>
                 </div>
@@ -281,16 +285,16 @@ const Onboarding = () => {
                 className="space-y-6"
               >
                 <div className="text-center mb-8">
-                  <h2 className="text-3xl font-bold text-white mb-2">
+                  <h2 className="text-3xl font-bold text-slate-900 mb-2">
                     Design Your Character
                   </h2>
-                  <p className="text-slate-400">
+                  <p className="text-slate-600">
                     Customize your hero's appearance
                   </p>
                 </div>
 
                 {/* Character Preview */}
-                <div className="bg-slate-900/50 rounded-xl p-6 mb-6 flex justify-center">
+                <div className="bg-white rounded-xl p-6 mb-6 flex justify-center border border-slate-200">
                   <div className="text-center">
                     <div className="text-8xl mb-4">
                       {
@@ -300,8 +304,8 @@ const Onboarding = () => {
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center justify-center gap-2">
-                        <span className="text-slate-400 text-sm">Hair:</span>
-                        <span className="text-white font-medium">
+                        <span className="text-slate-500 text-sm">Hair:</span>
+                        <span className="text-slate-900 font-medium">
                           {
                             HAIR_STYLES.find((h) => h.id === character.hair)
                               ?.name
@@ -309,15 +313,15 @@ const Onboarding = () => {
                         </span>
                       </div>
                       <div className="flex items-center justify-center gap-2">
-                        <span className="text-slate-400 text-sm">Skin:</span>
+                        <span className="text-slate-500 text-sm">Skin:</span>
                         <div
-                          className="w-6 h-6 rounded-full border-2 border-white"
+                          className="w-6 h-6 rounded-full border-2 border-white shadow-sm"
                           style={{ backgroundColor: character.skinColor }}
                         />
                       </div>
                       <div className="flex items-center justify-center gap-2">
-                        <span className="text-slate-400 text-sm">Outfit:</span>
-                        <span className="text-white font-medium">
+                        <span className="text-slate-500 text-sm">Outfit:</span>
+                        <span className="text-slate-900 font-medium">
                           {
                             CLOTHES_STYLES.find(
                               (c) => c.id === character.clothes
@@ -331,7 +335,7 @@ const Onboarding = () => {
 
                 {/* Body Type */}
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-3">
+                  <label className="block text-sm font-medium text-slate-700 mb-3">
                     Character Type
                   </label>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -343,12 +347,12 @@ const Onboarding = () => {
                         }
                         className={`p-4 rounded-lg border-2 transition-all ${
                           character.body === body.id
-                            ? "border-indigo-500 bg-indigo-500/20"
-                            : "border-slate-600 bg-slate-900/30 hover:border-slate-500"
+                            ? "border-teal-400 bg-teal-50"
+                            : "border-slate-200 bg-white hover:border-slate-300"
                         }`}
                       >
                         <div className="text-4xl mb-2">{body.icon}</div>
-                        <div className="text-sm font-medium text-white">
+                        <div className="text-sm font-medium text-slate-800">
                           {body.name}
                         </div>
                       </button>
@@ -358,7 +362,7 @@ const Onboarding = () => {
 
                 {/* Hair Style */}
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-3">
+                  <label className="block text-sm font-medium text-slate-700 mb-3">
                     Hair Style
                   </label>
                   <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
@@ -370,12 +374,12 @@ const Onboarding = () => {
                         }
                         className={`p-4 rounded-lg border-2 transition-all ${
                           character.hair === hair.id
-                            ? "border-indigo-500 bg-indigo-500/20"
-                            : "border-slate-600 bg-slate-900/30 hover:border-slate-500"
+                            ? "border-teal-400 bg-teal-50"
+                            : "border-slate-200 bg-white hover:border-slate-300"
                         }`}
                       >
                         <div className="text-3xl mb-1">{hair.emoji}</div>
-                        <div className="text-xs text-white">{hair.name}</div>
+                        <div className="text-xs text-slate-700">{hair.name}</div>
                       </button>
                     ))}
                   </div>
@@ -383,7 +387,7 @@ const Onboarding = () => {
 
                 {/* Skin Color */}
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-3">
+                  <label className="block text-sm font-medium text-slate-700 mb-3">
                     Skin Color
                   </label>
                   <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
@@ -395,15 +399,15 @@ const Onboarding = () => {
                         }
                         className={`p-4 rounded-lg border-2 transition-all ${
                           character.skinColor === skin.color
-                            ? "border-indigo-500 bg-indigo-500/20"
-                            : "border-slate-600 bg-slate-900/30 hover:border-slate-500"
+                            ? "border-teal-400 bg-teal-50"
+                            : "border-slate-200 bg-white hover:border-slate-300"
                         }`}
                       >
                         <div
                           className="w-full h-12 rounded-md mb-2"
                           style={{ backgroundColor: skin.color }}
                         />
-                        <div className="text-xs text-white">{skin.name}</div>
+                        <div className="text-xs text-slate-700">{skin.name}</div>
                       </button>
                     ))}
                   </div>
@@ -411,7 +415,7 @@ const Onboarding = () => {
 
                 {/* Clothes */}
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-3">
+                  <label className="block text-sm font-medium text-slate-700 mb-3">
                     Outfit
                   </label>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -423,15 +427,15 @@ const Onboarding = () => {
                         }
                         className={`p-4 rounded-lg border-2 transition-all ${
                           character.clothes === clothes.id
-                            ? "border-indigo-500 bg-indigo-500/20"
-                            : "border-slate-600 bg-slate-900/30 hover:border-slate-500"
+                            ? "border-teal-400 bg-teal-50"
+                            : "border-slate-200 bg-white hover:border-slate-300"
                         }`}
                       >
                         <div className="text-3xl mb-2">{clothes.emoji}</div>
-                        <div className="text-sm font-medium text-white">
+                        <div className="text-sm font-medium text-slate-800">
                           {clothes.name}
                         </div>
-                        <div className="text-xs text-slate-400 mt-1">
+                        <div className="text-xs text-slate-500 mt-1">
                           {clothes.description}
                         </div>
                       </button>
@@ -451,10 +455,10 @@ const Onboarding = () => {
                 className="space-y-6"
               >
                 <div className="text-center mb-8">
-                  <h2 className="text-3xl font-bold text-white mb-2">
+                  <h2 className="text-3xl font-bold text-slate-900 mb-2">
                     Personalize Your Learning
                   </h2>
-                  <p className="text-slate-400">
+                  <p className="text-slate-600">
                     Help us recommend the best skills for you
                   </p>
                 </div>
@@ -463,9 +467,9 @@ const Onboarding = () => {
                   {SKILL_QUESTIONS.map((question) => (
                     <div
                       key={question.id}
-                      className="bg-slate-900/50 rounded-xl p-6 border border-slate-700"
+                      className="bg-white rounded-xl p-6 border border-slate-200"
                     >
-                      <h3 className="text-lg font-semibold text-white mb-4">
+                      <h3 className="text-lg font-semibold text-slate-900 mb-4">
                         {question.question}
                       </h3>
                       <div className="space-y-2">
@@ -477,14 +481,16 @@ const Onboarding = () => {
                             }
                             className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
                               skillAnswers[question.id] === option.value
-                                ? "border-indigo-500 bg-indigo-500/20"
-                                : "border-slate-600 bg-slate-800/30 hover:border-slate-500"
+                                ? "border-teal-400 bg-teal-50"
+                                : "border-slate-200 bg-white hover:border-slate-300"
                             }`}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-white">{option.label}</span>
+                              <span className="text-slate-700">
+                                {option.label}
+                              </span>
                               {skillAnswers[question.id] === option.value && (
-                                <Check className="w-5 h-5 text-indigo-400" />
+                                <Check className="w-5 h-5 text-teal-500" />
                               )}
                             </div>
                           </button>
@@ -495,8 +501,8 @@ const Onboarding = () => {
                 </div>
 
                 {isStepValid() && (
-                  <div className="bg-green-900/20 border border-green-500/30 rounded-lg p-4">
-                    <div className="flex items-center gap-2 text-green-400">
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                    <div className="flex items-center gap-2 text-emerald-700">
                       <Sparkles className="w-5 h-5" />
                       <span className="font-medium">
                         Great! We'll personalize your experience based on your
@@ -510,21 +516,21 @@ const Onboarding = () => {
           </AnimatePresence>
 
           {/* Navigation Buttons */}
-          <div className="flex justify-between items-center mt-8 pt-6 border-t border-slate-700">
+          <div className="flex justify-between items-center mt-8 pt-6 border-t border-slate-200">
             <button
               onClick={handleBack}
               disabled={currentStep === 1}
               className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all ${
                 currentStep === 1
-                  ? "opacity-50 cursor-not-allowed text-slate-500"
-                  : "text-white bg-slate-700 hover:bg-slate-600"
+                  ? "opacity-50 cursor-not-allowed text-slate-400"
+                  : "text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200"
               }`}
             >
               <ChevronLeft className="w-5 h-5" />
               Back
             </button>
 
-            <div className="flex items-center gap-2 text-sm text-slate-400">
+            <div className="flex items-center gap-2 text-sm text-slate-500">
               Step {currentStep} of {STEPS.length}
             </div>
 
@@ -533,8 +539,8 @@ const Onboarding = () => {
               disabled={!isStepValid() || loading}
               className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all ${
                 !isStepValid() || loading
-                  ? "opacity-50 cursor-not-allowed bg-slate-700 text-slate-500"
-                  : "bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white"
+                  ? "opacity-50 cursor-not-allowed bg-slate-200 text-slate-400"
+                  : "bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-400 hover:to-sky-400 text-white"
               }`}
             >
               {loading ? (

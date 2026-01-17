@@ -33,14 +33,23 @@ export const getJobs = asyncHandler(async (req, res) => {
  * @access Private
  */
 export const getJobRecommendations = asyncHandler(async (req, res) => {
-  const limit = parseInt(req.query.limit) || 10;
-  
-  const recommendations = await jobService.getRecommendations(req.userId, limit);
+  const limit = parseInt(req.query.limit) || 1000;
+  const page = parseInt(req.query.page) || 1;
+  const location = req.query.location || '';
+  const force = req.query.force === 'true';
+  const keywords = req.query.keywords
+    ? req.query.keywords.split(',').map((keyword) => keyword.trim()).filter(Boolean)
+    : [];
 
-  return successResponse(res, { 
-    recommendations,
-    count: recommendations.length 
-  }, 'Recommendations generated successfully');
+  const recommendations = await jobService.getRecommendations(req.userId, {
+    limit,
+    page,
+    location,
+    keywords,
+    force,
+  });
+
+  return successResponse(res, recommendations, 'Recommendations generated successfully');
 });
 
 /**
@@ -63,6 +72,19 @@ export const searchJobs = asyncHandler(async (req, res) => {
   });
 
   return successResponse(res, result, 'Search completed successfully');
+});
+
+/**
+ * Get job details by ID
+ * @route GET /api/jobs/:id
+ * @access Private
+ */
+export const getJobDetails = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const job = await jobService.getJobById(req.userId, id);
+
+  return successResponse(res, { job }, 'Job details fetched successfully');
 });
 
 /**

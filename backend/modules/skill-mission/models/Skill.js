@@ -65,6 +65,10 @@ const skillSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Skill'
   }],
+  aliases: {
+    type: [String],
+    default: [],
+  },
   isActive: {
     type: Boolean,
     default: true

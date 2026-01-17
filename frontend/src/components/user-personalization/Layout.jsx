@@ -113,14 +113,14 @@ const Layout = () => {
   const displayXP = userStats?.totalXP || user?.totalXP || 0;
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-cyan-50 overflow-hidden">
+    <div className="flex h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-amber-50 overflow-hidden">
       {/* Mobile Header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-md border-b border-purple-200 z-40 flex items-center justify-between px-4 shadow-lg">
+      <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 z-40 flex items-center justify-between px-4 shadow-lg">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center shadow-lg">
+          <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-sky-500 rounded-lg flex items-center justify-center shadow-lg">
             <span className="text-white font-bold text-lg">SQ</span>
           </div>
-          <span className="font-bold text-gray-800 text-lg tracking-wide">
+          <span className="font-bold text-slate-800 text-lg tracking-wide">
             Skill Quest
           </span>
         </div>
@@ -129,7 +129,7 @@ const Layout = () => {
             playSound("menu");
             setIsMobileMenuOpen(!isMobileMenuOpen);
           }}
-          className="p-2 text-gray-700 hover:text-gray-900 bg-purple-100 rounded-lg border border-purple-200 hover:bg-purple-200 transition-colors"
+          className="p-2 text-slate-700 hover:text-slate-900 bg-slate-100 rounded-lg border border-slate-200 hover:bg-slate-200 transition-colors"
         >
           {isMobileMenuOpen ?
             <X className="w-6 h-6" />
@@ -153,36 +153,36 @@ const Layout = () => {
             }
         }
         transition={{ duration: 0.3 }}
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white/90 backdrop-blur-md border-r border-purple-200 flex flex-col ${
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white/90 backdrop-blur-md border-r border-slate-200 flex flex-col ${
           isMobileMenuOpen ? "shadow-2xl" : ""
         }`}
       >
         {/* User Profile Section - No more Skill Quest logo */}
         {user && (
-          <div className="p-4 lg:p-6 border-b border-purple-200">
+          <div className="p-4 lg:p-6 border-b border-slate-200">
             <div className="flex lg:flex-row flex-col items-center gap-3">
               {user.profileImage ?
                 <img
                   src={user.profileImage}
                   alt={user.username}
-                  className="w-12 h-12 rounded-full object-cover border-2 border-purple-300"
+                  className="w-12 h-12 rounded-full object-cover border-2 border-slate-200"
                 />
               : user.character ?
                 <div className="w-12 h-12">
                   <CharacterAvatar character={user.character} size="sm" />
                 </div>
-              : <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-blue-400 rounded-full flex items-center justify-center text-xl font-bold text-white">
+              : <div className="w-12 h-12 bg-gradient-to-br from-teal-400 to-sky-500 rounded-full flex items-center justify-center text-xl font-bold text-white">
                   {user.username?.charAt(0).toUpperCase()}
                 </div>
               }
               <div className="hidden lg:block flex-1">
-                <p className="font-semibold text-gray-800">{user.username}</p>
+                <p className="font-semibold text-slate-800">{user.username}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs text-yellow-600 font-semibold">
+                  <span className="text-xs text-amber-600 font-semibold">
                     Level {displayLevel}
                   </span>
-                  <span className="text-xs text-gray-500">•</span>
-                  <span className="text-xs text-purple-600 font-semibold">
+                  <span className="text-xs text-slate-400">•</span>
+                  <span className="text-xs text-sky-600 font-semibold">
                     {displayXP} XP
                   </span>
                 </div>
@@ -201,8 +201,8 @@ const Layout = () => {
                 onClick={() => playSound("nav")}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                   isActive ?
-                    "bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-purple-50"
+                    "bg-gradient-to-r from-teal-500 to-sky-500 text-white shadow-lg"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                 }`}
               >
                 <item.icon className="w-5 h-5" />
@@ -212,7 +212,7 @@ const Layout = () => {
           })}
         </nav>
 
-        <div className="p-4 border-t border-purple-200 relative" ref={menuRef}>
+        <div className="p-4 border-t border-slate-200 relative" ref={menuRef}>
           {/* Settings Dropdown Menu */}
           <AnimatePresence>
             {showSettingsMenu && (
@@ -220,14 +220,14 @@ const Layout = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
-                className="absolute bottom-full left-4 right-4 mb-2 bg-white border border-purple-200 rounded-lg overflow-hidden shadow-xl"
+                className="absolute bottom-full left-4 right-4 mb-2 bg-white border border-slate-200 rounded-lg overflow-hidden shadow-xl"
               >
                 <button
                   onClick={() => {
                     playSound("pop");
                     handleSettingsClick();
                   }}
-                  className="flex items-center gap-3 px-4 py-3 text-gray-700 hover:text-gray-900 hover:bg-purple-50 transition-all w-full"
+                  className="flex items-center gap-3 px-4 py-3 text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-all w-full"
                 >
                   <Settings className="w-5 h-5" />
                   <span className="font-medium">Settings</span>
@@ -237,7 +237,7 @@ const Layout = () => {
                     playSound("logout");
                     handleLogout();
                   }}
-                  className="flex items-center gap-3 px-4 py-3 text-red-600 hover:text-red-700 hover:bg-red-50 transition-all w-full border-t border-purple-100"
+                  className="flex items-center gap-3 px-4 py-3 text-red-600 hover:text-red-700 hover:bg-red-50 transition-all w-full border-t border-slate-100"
                 >
                   <LogOut className="w-5 h-5" />
                   <span className="font-medium">Logout</span>
@@ -254,8 +254,8 @@ const Layout = () => {
             }}
             className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-all w-full ${
               showSettingsMenu ?
-                "bg-purple-100 text-gray-900"
-              : "text-gray-600 hover:text-gray-900 hover:bg-purple-50"
+                "bg-slate-100 text-slate-900"
+              : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
             }`}
           >
             <div className="flex items-center gap-3">
@@ -271,7 +271,7 @@ const Layout = () => {
         </div>
       </motion.aside>
 
-      <main className="flex-1 overflow-y-auto bg-gradient-to-br from-blue-50 via-purple-50 to-cyan-50 pt-16 lg:pt-0">
+      <main className="flex-1 overflow-y-auto bg-gradient-to-br from-sky-50 via-slate-50 to-amber-50 pt-16 lg:pt-0">
         <div className="min-h-full">
           <Outlet />
         </div>

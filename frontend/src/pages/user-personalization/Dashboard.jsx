@@ -101,10 +101,10 @@ const Dashboard = () => {
       >
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 bg-clip-text text-transparent">
+            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-slate-900 via-teal-600 to-sky-600 bg-clip-text text-transparent">
               Welcome back, {user?.username}!
             </h1>
-            <p className="text-gray-600">Continue your learning journey</p>
+            <p className="text-slate-600">Continue your learning journey</p>
           </div>
           <div className="hidden lg:flex items-center gap-4">
             <InlineMascot type="fox" message="Let's go! 🚀" size="sm" />
@@ -122,19 +122,19 @@ const Dashboard = () => {
           className="game-card p-6 rounded-xl"
         >
           <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-blue-500" />
+            <div className="w-12 h-12 bg-teal-500/15 rounded-lg flex items-center justify-center">
+              <TrendingUp className="w-6 h-6 text-teal-600" />
             </div>
-            <span className="text-2xl font-bold text-blue-500">Lv.{dashboard?.level || 0}</span>
+            <span className="text-2xl font-bold text-teal-600">Lv.{dashboard?.level || 0}</span>
           </div>
-          <h3 className="text-gray-600 text-sm mb-2">Current Level</h3>
+          <h3 className="text-slate-600 text-sm mb-2">Current Level</h3>
           <div className="w-full bg-white/10 rounded-full h-2 mb-2">
             <div
-              className="bg-gradient-to-r from-blue-500 to-sky-400 h-2 rounded-full transition-all"
+              className="bg-gradient-to-r from-teal-500 to-sky-500 h-2 rounded-full transition-all"
               style={{ width: `${dashboard?.xpProgress || 0}%` }}
             ></div>
           </div>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-slate-500">
             {dashboard?.xp || 0} / {dashboard?.xpForNextLevel || 0} XP
           </p>
         </motion.div>
@@ -151,7 +151,7 @@ const Dashboard = () => {
             </div>
             <span className="text-2xl font-bold text-game-gold">{dashboard?.totalXP || 0}</span>
           </div>
-          <h3 className="text-gray-400 text-sm">Total XP Earned</h3>
+          <h3 className="text-slate-600 text-sm">Total XP Earned</h3>
         </motion.div>
 
         <motion.div
@@ -166,7 +166,7 @@ const Dashboard = () => {
             </div>
             <span className="text-2xl font-bold text-orange-500">{dashboard?.streak || 0}</span>
           </div>
-          <h3 className="text-gray-400 text-sm">Day Streak</h3>
+          <h3 className="text-slate-600 text-sm">Day Streak</h3>
         </motion.div>
 
         <motion.div
@@ -183,7 +183,7 @@ const Dashboard = () => {
               {dashboard?.darah || 0}/{dashboard?.maxDarah || 0}
             </span>
           </div>
-          <h3 className="text-gray-400 text-sm">Health Points</h3>
+          <h3 className="text-slate-600 text-sm">Health Points</h3>
         </motion.div>
       </div>
 
@@ -196,7 +196,7 @@ const Dashboard = () => {
         >
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <Target className="w-6 h-6 text-game-cyan" />
+              <Target className="w-6 h-6 text-sky-500" />
               <h2 className="text-xl font-bold">Active Skills</h2>
             </div>
             {activeSkills.length > ITEMS_PER_PAGE && (
@@ -208,7 +208,7 @@ const Dashboard = () => {
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
-                <span className="text-sm text-gray-400">
+                <span className="text-sm text-slate-500">
                   {skillsPage + 1}/{totalSkillsPages}
                 </span>
                 <button
@@ -228,13 +228,13 @@ const Dashboard = () => {
                   <Link
                     key={skill._id}
                     to={`/dashboard/skills/${skill._id}`}
-                    className="block p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors border border-white/10"
+                    className="block p-4 bg-white/70 rounded-lg hover:bg-white transition-colors border border-slate-200"
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-2xl">{skill.icon}</span>
                       <div className="flex-1">
                         <h3 className="font-semibold">{skill.title}</h3>
-                        <p className="text-sm text-gray-400">{skill.category}</p>
+                        <p className="text-sm text-slate-500">{skill.category}</p>
                       </div>
                     </div>
                   </Link>
@@ -242,10 +242,10 @@ const Dashboard = () => {
               </div>
             ) : (
               <div className="text-center py-8">
-                <p className="text-gray-400 mb-4">No active skills yet</p>
+                <p className="text-slate-600 mb-4">No active skills yet</p>
                 <Link
                   to="/dashboard/skills"
-                  className="inline-block px-6 py-2 bg-gradient-to-r from-blue-500 to-sky-400 rounded-lg font-semibold hover:shadow-lg hover:shadow-blue-500/50 transition-all"
+                  className="inline-block px-6 py-2 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-teal-300/60 transition-all"
                 >
                   Browse Skills
                 </Link>
@@ -262,7 +262,7 @@ const Dashboard = () => {
         >
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <Trophy className="w-6 h-6 text-game-gold" />
+              <Trophy className="w-6 h-6 text-amber-500" />
               <h2 className="text-xl font-bold">Recent Achievements</h2>
             </div>
             {achievements.length > ITEMS_PER_PAGE && (
@@ -274,7 +274,7 @@ const Dashboard = () => {
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
-                <span className="text-sm text-gray-400">
+                <span className="text-sm text-slate-500">
                   {achievementsPage + 1}/{totalAchievementsPages}
                 </span>
                 <button
@@ -293,23 +293,23 @@ const Dashboard = () => {
                 {paginatedAchievements.map((achievement) => (
                   <div
                     key={achievement._id}
-                    className="p-4 bg-white/5 rounded-lg border border-game-gold/30"
+                    className="p-4 bg-white/70 rounded-lg border border-amber-200"
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-2xl">{achievement.icon}</span>
                       <div className="flex-1">
                         <h3 className="font-semibold">{achievement.title}</h3>
-                        <p className="text-sm text-gray-400">{achievement.description}</p>
+                        <p className="text-sm text-slate-500">{achievement.description}</p>
                       </div>
-                      <span className="text-game-gold font-semibold">+{achievement.xpReward} XP</span>
+                      <span className="text-amber-600 font-semibold">+{achievement.xpReward} XP</span>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="text-center py-8">
-                <p className="text-gray-400">No achievements yet</p>
-                <p className="text-sm text-gray-500 mt-2">Complete missions to earn achievements!</p>
+                <p className="text-slate-600">No achievements yet</p>
+                <p className="text-sm text-slate-500 mt-2">Complete missions to earn achievements!</p>
               </div>
             )}
           </div>

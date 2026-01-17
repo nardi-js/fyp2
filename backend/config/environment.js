@@ -26,8 +26,7 @@ export const config = {
   corsOrigin: process.env.CORS_ORIGIN || '*',
   
   // External API Keys
-  adzunaAppId: process.env.ADZUNA_APP_ID,
-  adzunaAppKey: process.env.ADZUNA_APP_KEY,
+  joobleApiKey: process.env.JOOBLE_API_KEY,
 };
 
 // Validate required environment variables

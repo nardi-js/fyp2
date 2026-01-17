@@ -17,6 +17,7 @@ import {
 import LeaderboardCard from "../../components/user-personalization/LeaderboardCard";
 import LoadingSpinner from "../../components/shared/LoadingSpinner";
 import { useAuthStore } from "../../store/user-personalization/authStore";
+import { cacheManager } from "../../lib/cache";
 import {
   getGlobalLeaderboard,
   getMyRank,
@@ -51,8 +52,30 @@ const LeaderboardPage = () => {
 
   // Fetch all data
   const fetchLeaderboardData = async (showLoader = true) => {
+    const leaderboardKey = `leaderboard_${sortBy}_${currentPage}`;
+    const statsKey = "leaderboard_stats";
+    const myRankKey = `leaderboard_myrank_${sortBy}`;
+    const nearbyKey = `leaderboard_nearby_${sortBy}`;
+
+    let hasCachedLeaderboard = false;
+    if (showLoader) {
+      const cachedLeaderboard = cacheManager.get(leaderboardKey);
+      const cachedStats = cacheManager.get(statsKey);
+      const cachedRank = cacheManager.get(myRankKey);
+      const cachedNearby = cacheManager.get(nearbyKey);
+
+      if (cachedLeaderboard) {
+        setLeaderboardData(cachedLeaderboard);
+        setLoading(false);
+        hasCachedLeaderboard = true;
+      }
+      if (cachedStats) setStats(cachedStats);
+      if (cachedRank) setMyRankData(cachedRank);
+      if (cachedNearby) setNearbyCompetitors(cachedNearby);
+    }
+
     try {
-      if (showLoader) setLoading(true);
+      if (showLoader && !hasCachedLeaderboard) setLoading(true);
       else setRefreshing(true);
 
       const [leaderboard, rankData, statsData, competitors] = await Promise.all(
@@ -68,6 +91,11 @@ const LeaderboardPage = () => {
       setMyRankData(rankData.data);
       setStats(statsData.data);
       setNearbyCompetitors(competitors.data.competitors);
+
+      cacheManager.set(leaderboardKey, leaderboard.data);
+      cacheManager.set(statsKey, statsData.data);
+      cacheManager.set(myRankKey, rankData.data);
+      cacheManager.set(nearbyKey, competitors.data.competitors);
     } catch (error) {
       console.error("Failed to fetch leaderboard:", error);
     } finally {
@@ -108,14 +136,14 @@ const LeaderboardPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-amber-50 flex items-center justify-center">
         <LoadingSpinner size="large" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 py-8 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-amber-50 py-8 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
@@ -124,8 +152,8 @@ const LeaderboardPage = () => {
           className="text-center mb-8"
         >
           <div className="flex items-center justify-center gap-3 mb-2">
-            <Trophy className="w-12 h-12 text-yellow-500" />
-            <h1 className="text-5xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            <Trophy className="w-12 h-12 text-amber-500" />
+            <h1 className="text-5xl font-bold bg-gradient-to-r from-slate-900 via-teal-600 to-sky-600 bg-clip-text text-transparent">
               Leaderboard
             </h1>
           </div>
@@ -141,9 +169,9 @@ const LeaderboardPage = () => {
             animate={{ opacity: 1, y: 0 }}
             className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8"
           >
-            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-yellow-200">
+            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-amber-200">
               <div className="flex items-center gap-3 mb-2">
-                <Users className="w-8 h-8 text-yellow-500" />
+                <Users className="w-8 h-8 text-amber-500" />
                 <div>
                   <p className="text-sm text-gray-600">Total Players</p>
                   <p className="text-2xl font-bold text-gray-800">
@@ -153,45 +181,45 @@ const LeaderboardPage = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-purple-200">
+            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-teal-200">
               <div className="flex items-center gap-3 mb-2">
-                <Crown className="w-8 h-8 text-purple-500" />
+                <Crown className="w-8 h-8 text-teal-500" />
                 <div>
                   <p className="text-sm text-gray-600">Top XP</p>
                   <p className="text-lg font-bold text-gray-800">
                     {stats.topPerformers.highestXP?.username || "N/A"}
                   </p>
-                  <p className="text-xs text-purple-600">
+                  <p className="text-xs text-teal-600">
                     {stats.topPerformers.highestXP?.value.toLocaleString()} XP
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-blue-200">
+            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-sky-200">
               <div className="flex items-center gap-3 mb-2">
-                <Medal className="w-8 h-8 text-blue-500" />
+                <Medal className="w-8 h-8 text-sky-500" />
                 <div>
                   <p className="text-sm text-gray-600">Highest Level</p>
                   <p className="text-lg font-bold text-gray-800">
                     {stats.topPerformers.highestLevel?.username || "N/A"}
                   </p>
-                  <p className="text-xs text-blue-600">
+                  <p className="text-xs text-sky-600">
                     Level {stats.topPerformers.highestLevel?.value || 0}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-orange-200">
+            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-amber-200">
               <div className="flex items-center gap-3 mb-2">
-                <Zap className="w-8 h-8 text-orange-500" />
+                <Zap className="w-8 h-8 text-amber-500" />
                 <div>
                   <p className="text-sm text-gray-600">Longest Streak</p>
                   <p className="text-lg font-bold text-gray-800">
                     {stats.topPerformers.longestStreak?.username || "N/A"}
                   </p>
-                  <p className="text-xs text-orange-600">
+                  <p className="text-xs text-amber-600">
                     🔥 {stats.topPerformers.longestStreak?.value || 0} days
                   </p>
                 </div>
@@ -207,7 +235,7 @@ const LeaderboardPage = () => {
             animate={{ opacity: 1, y: 0 }}
             className="mb-8"
           >
-            <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-6 shadow-xl text-white">
+            <div className="bg-gradient-to-r from-teal-500 to-sky-500 rounded-xl p-6 shadow-xl text-white">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-2xl font-bold flex items-center gap-2">
                   <Target className="w-6 h-6" />
@@ -260,7 +288,7 @@ const LeaderboardPage = () => {
               onClick={() => setView("global")}
               className={`px-4 py-2 rounded-lg font-semibold transition-all ${
                 view === "global"
-                  ? "bg-purple-600 text-white shadow-lg"
+                  ? "bg-teal-500 text-white shadow-lg"
                   : "bg-white text-gray-700 hover:bg-gray-100"
               }`}
             >
@@ -271,7 +299,7 @@ const LeaderboardPage = () => {
               onClick={() => setView("nearby")}
               className={`px-4 py-2 rounded-lg font-semibold transition-all ${
                 view === "nearby"
-                  ? "bg-purple-600 text-white shadow-lg"
+                  ? "bg-teal-500 text-white shadow-lg"
                   : "bg-white text-gray-700 hover:bg-gray-100"
               }`}
             >

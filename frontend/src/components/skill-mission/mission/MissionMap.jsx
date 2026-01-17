@@ -33,12 +33,11 @@ const MissionMap = ({
   };
 
   // Calculate total content height based on number of missions
-  const contentHeight =
-    missions.length > 6 ? `${missions.length * 120 + 200}px` : "100%";
+  const contentHeight = `${Math.max(missions.length * 120 + 200, 520)}px`;
 
   return (
     <div
-      className="relative w-full bg-gradient-to-b from-sky-200 via-blue-100 to-cyan-100 rounded-xl"
+      className="relative w-full bg-gradient-to-b from-sky-200 via-slate-100 to-amber-100 rounded-xl"
       style={{ minHeight: contentHeight, height: "100%" }}
     >
       {/* Floating Islands Background */}
@@ -53,7 +52,7 @@ const MissionMap = ({
       />
 
       {/* Sky gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-sky-300/40 via-transparent to-cyan-200/40" />
+      <div className="absolute inset-0 bg-gradient-to-b from-sky-200/40 via-transparent to-amber-100/40" />
 
       {/* Floating clouds decorations */}
       <div className="absolute inset-0 pointer-events-none">
@@ -93,8 +92,8 @@ const MissionMap = ({
             </feMerge>
           </filter>
           <linearGradient id="pathGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#8b5cf6" />
-            <stop offset="100%" stopColor="#ec4899" />
+            <stop offset="0%" stopColor="#14b8a6" />
+            <stop offset="100%" stopColor="#38bdf8" />
           </linearGradient>
         </defs>
 
@@ -169,7 +168,7 @@ const MissionMap = ({
             return (
               <motion.path
                 d={pathData}
-                stroke={isActiveBossPath ? "#ef4444" : "#cbd5e1"}
+                stroke={isActiveBossPath ? "#f97316" : "#cbd5e1"}
                 strokeWidth="1"
                 fill="none"
                 strokeLinecap="round"
@@ -217,14 +216,14 @@ const MissionMap = ({
               <motion.div
                 className={`w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold shadow-xl transition-all ${
                   isCompleted
-                    ? "bg-gradient-to-br from-green-400 to-green-600 text-white hover:shadow-green-400/50"
+                    ? "bg-gradient-to-br from-emerald-400 to-emerald-600 text-white hover:shadow-emerald-400/50"
                     : isSelected
-                    ? "bg-gradient-to-br from-blue-500 to-purple-600 text-white ring-4 ring-blue-400 ring-offset-2"
+                    ? "bg-gradient-to-br from-teal-500 to-sky-500 text-white ring-4 ring-teal-300 ring-offset-2"
                     : isCurrent
-                    ? "bg-gradient-to-br from-purple-500 to-pink-600 text-white ring-4 ring-purple-300 ring-offset-2"
+                    ? "bg-gradient-to-br from-sky-500 to-indigo-500 text-white ring-4 ring-sky-200 ring-offset-2"
                     : isLocked
                     ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                    : "bg-gradient-to-br from-yellow-400 to-orange-500 text-white hover:shadow-yellow-400/50"
+                    : "bg-gradient-to-br from-amber-400 to-orange-500 text-white hover:shadow-amber-400/50"
                 } ${isClickable ? "hover:scale-110" : ""}`}
                 animate={
                   isCurrent || isSelected
@@ -232,7 +231,7 @@ const MissionMap = ({
                         scale: [1, 1.08, 1],
                         boxShadow: [
                           "0 4px 6px rgba(0,0,0,0.1)",
-                          "0 10px 20px rgba(139,92,246,0.4)",
+                          "0 10px 20px rgba(20,184,166,0.35)",
                           "0 4px 6px rgba(0,0,0,0.1)",
                         ],
                       }
@@ -250,9 +249,9 @@ const MissionMap = ({
 
               {/* Mission title tooltip - Enhanced with description */}
               <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
-                <div className="bg-white/95 backdrop-blur-sm px-4 py-3 rounded-lg shadow-xl border-2 border-purple-200 min-w-[220px] max-w-[280px]">
+                <div className="bg-white/95 backdrop-blur-sm px-4 py-3 rounded-lg shadow-xl border-2 border-slate-200 min-w-[220px] max-w-[280px]">
                   {/* Arrow pointer */}
-                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white/95 border-l-2 border-t-2 border-purple-200 rotate-45" />
+                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white/95 border-l-2 border-t-2 border-slate-200 rotate-45" />
 
                   <p className="text-sm font-bold text-gray-800 mb-1">
                     {point.mission.title}
@@ -285,7 +284,7 @@ const MissionMap = ({
                   {/* Mission Type */}
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs text-gray-500">Type:</span>
-                    <span className="text-xs font-medium text-purple-600">
+                    <span className="text-xs font-medium text-sky-600">
                       {point.mission.type === "quiz"
                         ? "📝 Quiz Challenge"
                         : "⚔️ Battle"}
@@ -316,7 +315,7 @@ const MissionMap = ({
 
                   {/* Action hint */}
                   {isClickable && (
-                    <p className="text-xs text-purple-600 mt-2 font-semibold text-center bg-purple-50 py-1 rounded">
+                    <p className="text-xs text-teal-700 mt-2 font-semibold text-center bg-teal-50 py-1 rounded">
                       Click to preview • Double-click to play
                     </p>
                   )}
@@ -345,11 +344,11 @@ const MissionMap = ({
                           ease: "easeInOut",
                         }}
                       >
-                        <MapPin className="w-6 h-6 text-purple-500 absolute -bottom-6 left-1/2 -translate-x-1/2" />
+                        <MapPin className="w-6 h-6 text-sky-500 absolute -bottom-6 left-1/2 -translate-x-1/2" />
                         <CharacterAvatar
                           character={userCharacter}
                           size="xs"
-                          className="ring-2 ring-purple-400 ring-offset-2 shadow-lg"
+                          className="ring-2 ring-sky-300 ring-offset-2 shadow-lg"
                         />
                       </motion.div>
                     </div>
@@ -377,8 +376,8 @@ const MissionMap = ({
           <motion.div
             className={`w-20 h-20 rounded-full flex items-center justify-center text-4xl shadow-2xl ${
               currentMissionIndex >= missions.length
-                ? "bg-red-500 ring-4 ring-red-300 ring-offset-2"
-                : "bg-gray-400"
+                ? "bg-orange-500 ring-4 ring-orange-300 ring-offset-2"
+                : "bg-slate-300"
             }`}
             animate={
               currentMissionIndex >= missions.length
@@ -398,7 +397,7 @@ const MissionMap = ({
 
           {/* Boss label */}
           <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 whitespace-nowrap">
-            <div className="bg-red-500/90 backdrop-blur-sm px-4 py-1.5 rounded-lg shadow-md text-sm font-bold text-white flex items-center gap-2">
+            <div className="bg-orange-500/90 backdrop-blur-sm px-4 py-1.5 rounded-lg shadow-md text-sm font-bold text-white flex items-center gap-2">
               <Skull className="w-4 h-4" />
               {bossData?.name || "Boss Battle"}
             </div>
@@ -407,10 +406,10 @@ const MissionMap = ({
       </motion.div>
 
       {/* Progress indicator */}
-      <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg shadow-lg z-40">
+      <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg shadow-lg z-40 border border-slate-200">
         <div className="flex items-center gap-2">
-          <Trophy className="w-5 h-5 text-yellow-500" />
-          <span className="font-bold text-gray-700">
+          <Trophy className="w-5 h-5 text-amber-500" />
+          <span className="font-bold text-slate-700">
             Progress: {currentMissionIndex}/{missions.length}
           </span>
         </div>

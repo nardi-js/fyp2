@@ -4,6 +4,7 @@ import {
   getJobs, 
   getJobRecommendations, 
   searchJobs,
+  getJobDetails,
   generateJobRoadmap 
 } from '../controllers/jobController.js';
 
@@ -22,6 +23,9 @@ router.get('/recommendations', authenticate, getJobRecommendations);
 
 // Search jobs with query
 router.get('/search', authenticate, searchJobs);
+
+// Get job details by ID
+router.get('/:id', authenticate, getJobDetails);
 
 // Generate learning roadmap for a job
 router.post('/:id/roadmap', authenticate, generateJobRoadmap);

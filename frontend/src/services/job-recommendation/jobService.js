@@ -7,8 +7,10 @@ import api from '../../lib/api';
 
 export const jobService = {
   // Get job recommendations based on user skills
-  getRecommendations: async () => {
-    const response = await api.get('/jobs/recommendations');
+  getRecommendations: async (force = true) => {
+    const response = await api.get('/jobs/recommendations', {
+      params: { force }
+    });
     return response.data.data;
   },
 

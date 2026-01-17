@@ -8,3 +8,6 @@ export { User, Admin, Achievement } from '../modules/user-personalization/models
 
 // Module 2: Skill & Mission Models
 export { Skill, Mission, UserMission } from '../modules/skill-mission/models/index.js';
+
+// Module 3: Job Recommendation Models
+export { JobRecommendationCache } from '../modules/job-recommendation/models/index.js';

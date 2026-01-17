@@ -33,10 +33,10 @@ const ForgotPassword = () => {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-200 via-purple-100 to-cyan-100 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-sky-100 via-slate-100 to-amber-100 flex items-center justify-center p-4">
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/30 rounded-full blur-3xl animate-pulse-slow"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-300/30 rounded-full blur-3xl animate-pulse-slow"></div>
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-sky-200/40 rounded-full blur-3xl animate-pulse-slow"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-200/40 rounded-full blur-3xl animate-pulse-slow"></div>
         </div>
 
         <motion.div
@@ -44,7 +44,7 @@ const ForgotPassword = () => {
           animate={{ opacity: 1, y: 0 }}
           className="relative w-full max-w-md"
         >
-          <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-2xl border-2 border-purple-300 text-center">
+          <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-2xl border-2 border-slate-200 text-center">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
               <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
@@ -57,7 +57,7 @@ const ForgotPassword = () => {
             </p>
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 text-purple-600 hover:text-blue-600 transition-colors font-semibold"
+              className="inline-flex items-center gap-2 text-teal-600 hover:text-sky-600 transition-colors font-semibold"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Sign In
@@ -69,10 +69,10 @@ const ForgotPassword = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-200 via-purple-100 to-cyan-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-sky-100 via-slate-100 to-amber-100 flex items-center justify-center p-4">
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/30 rounded-full blur-3xl animate-pulse-slow"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-300/30 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-sky-200/40 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-200/40 rounded-full blur-3xl animate-pulse-slow"></div>
       </div>
 
       <motion.div
@@ -80,12 +80,12 @@ const ForgotPassword = () => {
         animate={{ opacity: 1, y: 0 }}
         className="relative w-full max-w-md"
       >
-        <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-2xl border-2 border-purple-300">
+        <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-2xl border-2 border-slate-200">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-teal-500 to-sky-500 rounded-2xl mb-4">
               <Zap className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">
+            <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-teal-600 to-sky-600 bg-clip-text text-transparent mb-2">
               Forgot Password?
             </h1>
             <p className="text-gray-700">
@@ -117,7 +117,7 @@ const ForgotPassword = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-white border border-purple-200 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-colors text-gray-800"
+                  className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 transition-colors text-gray-800"
                   placeholder="your@email.com"
                 />
               </div>
@@ -126,7 +126,7 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-purple-500/50 transition-all disabled:opacity-50"
+              className="w-full py-3 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-teal-300/60 transition-all disabled:opacity-50"
             >
               {loading ? "Sending Reset Link..." : "Send Reset Link"}
             </button>
@@ -135,7 +135,7 @@ const ForgotPassword = () => {
           <div className="mt-6 text-center">
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 text-purple-600 hover:text-blue-600 transition-colors font-semibold"
+              className="inline-flex items-center gap-2 text-teal-600 hover:text-sky-600 transition-colors font-semibold"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Sign In

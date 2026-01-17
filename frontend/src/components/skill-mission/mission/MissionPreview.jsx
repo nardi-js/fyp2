@@ -18,7 +18,7 @@ const MissionPreview = ({
   if (!mission) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="text-center text-gray-400">
+        <div className="text-center text-slate-500">
           <Target className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="text-lg font-semibold">Select a mission to preview</p>
           <p className="text-sm mt-2">Click on a mission node in the map</p>
@@ -39,11 +39,11 @@ const MissionPreview = ({
         };
       case "in_progress":
         return {
-          icon: <Play className="w-5 h-5 text-blue-400" />,
+          icon: <Play className="w-5 h-5 text-sky-500" />,
           text: "In Progress",
-          color: "text-blue-400",
-          bgColor: "bg-blue-500/20",
-          borderColor: "border-blue-500/30",
+          color: "text-sky-600",
+          bgColor: "bg-sky-50",
+          borderColor: "border-sky-200",
         };
       case "locked":
         return {
@@ -55,11 +55,11 @@ const MissionPreview = ({
         };
       default:
         return {
-          icon: <Target className="w-5 h-5 text-purple-400" />,
+          icon: <Target className="w-5 h-5 text-teal-500" />,
           text: "Available",
-          color: "text-purple-400",
-          bgColor: "bg-purple-500/20",
-          borderColor: "border-purple-500/30",
+          color: "text-teal-600",
+          bgColor: "bg-teal-50",
+          borderColor: "border-teal-200",
         };
     }
   };
@@ -81,7 +81,9 @@ const MissionPreview = ({
           {mission.icon || "📚"}
         </div>
         <div className="flex-1">
-          <h2 className="text-2xl font-bold mb-2">{mission.title}</h2>
+          <h2 className="text-2xl font-bold mb-2 text-slate-900">
+            {mission.title}
+          </h2>
           <div
             className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${statusInfo.bgColor} border ${statusInfo.borderColor}`}
           >
@@ -94,43 +96,43 @@ const MissionPreview = ({
       </div>
 
       {/* Description */}
-      <div className="bg-white/5 p-4 rounded-lg border border-white/10 mb-4">
-        <h3 className="font-semibold mb-2 text-sm text-gray-400">
+      <div className="bg-white/70 p-4 rounded-lg border border-slate-200 mb-4">
+        <h3 className="font-semibold mb-2 text-sm text-slate-500">
           Description
         </h3>
-        <p className="text-gray-300">
+        <p className="text-slate-700">
           {mission.description || "No description available"}
         </p>
       </div>
 
       {/* Mission Details */}
       <div className="grid grid-cols-2 gap-3 mb-4">
-        <div className="bg-white/5 p-3 rounded-lg border border-white/10">
+        <div className="bg-white/70 p-3 rounded-lg border border-slate-200">
           <div className="flex items-center gap-2 mb-1">
-            <Zap className="w-4 h-4 text-game-gold" />
-            <span className="text-xs text-gray-400">XP Reward</span>
+            <Zap className="w-4 h-4 text-amber-500" />
+            <span className="text-xs text-slate-500">XP Reward</span>
           </div>
-          <p className="text-lg font-bold text-game-gold">
+          <p className="text-lg font-bold text-amber-600">
             {mission.xpReward || 0}
           </p>
         </div>
-        <div className="bg-white/5 p-3 rounded-lg border border-white/10">
+        <div className="bg-white/70 p-3 rounded-lg border border-slate-200">
           <div className="flex items-center gap-2 mb-1">
-            <Clock className="w-4 h-4 text-game-cyan" />
-            <span className="text-xs text-gray-400">Duration</span>
+            <Clock className="w-4 h-4 text-sky-500" />
+            <span className="text-xs text-slate-500">Duration</span>
           </div>
-          <p className="text-lg font-bold text-game-cyan">
+          <p className="text-lg font-bold text-sky-600">
             {mission.duration || 10} min
           </p>
         </div>
       </div>
 
       {/* Mission Type */}
-      <div className="bg-purple-500/10 p-3 rounded-lg border border-purple-500/30 mb-4">
+      <div className="bg-teal-50 p-3 rounded-lg border border-teal-200 mb-4">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-xs text-gray-400">Mission Type</span>
-            <p className="text-sm font-bold text-purple-400 uppercase mt-1">
+            <span className="text-xs text-slate-500">Mission Type</span>
+            <p className="text-sm font-bold text-teal-600 uppercase mt-1">
               {mission.type || "General"}
             </p>
           </div>
@@ -164,11 +166,11 @@ const MissionPreview = ({
       )}
 
       {/* Action Buttons */}
-      <div className="mt-auto pt-4 border-t border-white/10">
+      <div className="mt-auto pt-4 border-t border-slate-200">
         {canPlay ? (
           <button
             onClick={onPlay}
-            className="w-full px-6 py-3 bg-gradient-to-r from-game-purple to-game-pink rounded-lg font-semibold hover:shadow-lg hover:shadow-game-purple/50 transition-all flex items-center justify-center gap-2"
+            className="w-full px-6 py-3 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-teal-300/60 transition-all flex items-center justify-center gap-2"
           >
             <Play className="w-5 h-5" />
             {status === "completed"
@@ -178,14 +180,14 @@ const MissionPreview = ({
               : "Start Mission"}
           </button>
         ) : (
-          <div className="text-center py-3 bg-gray-500/20 rounded-lg border border-gray-500/30">
-            <Lock className="w-5 h-5 mx-auto mb-2 text-gray-400" />
-            <p className="text-sm text-gray-400">
+          <div className="text-center py-3 bg-slate-100 rounded-lg border border-slate-200">
+            <Lock className="w-5 h-5 mx-auto mb-2 text-slate-400" />
+            <p className="text-sm text-slate-500">
               Complete previous missions to unlock
             </p>
           </div>
         )}
-        <p className="text-xs text-center text-gray-500 mt-3">
+        <p className="text-xs text-center text-slate-500 mt-3">
           💡 Tip: Double-click mission nodes on the map to start quickly
         </p>
       </div>

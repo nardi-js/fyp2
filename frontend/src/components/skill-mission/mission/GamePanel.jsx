@@ -12,10 +12,10 @@ const GamePanel = ({
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
-        className="w-full lg:w-1/2 bg-white/80 backdrop-blur-sm rounded-xl shadow-xl overflow-hidden"
-        style={{ minHeight: "600px", maxHeight: "800px" }}
+        className="w-full lg:w-1/2 bg-white/85 backdrop-blur-sm rounded-2xl shadow-xl overflow-hidden border border-slate-200"
+        style={{ minHeight: "520px", maxHeight: "820px" }}
       >
-        <div className="h-full overflow-y-auto overflow-x-hidden">
+        <div className="h-full min-h-[520px] overflow-y-auto overflow-x-hidden">
           {leftPanel}
         </div>
       </motion.div>
@@ -25,8 +25,8 @@ const GamePanel = ({
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.1 }}
-        className="w-full lg:w-1/2 bg-white/80 backdrop-blur-sm rounded-xl shadow-xl overflow-auto"
-        style={{ minHeight: "600px", maxHeight: "800px" }}
+        className="w-full lg:w-1/2 bg-white/85 backdrop-blur-sm rounded-2xl shadow-xl overflow-auto border border-slate-200"
+        style={{ minHeight: "520px", maxHeight: "820px" }}
       >
         <div className="p-6">{rightPanel}</div>
       </motion.div>

@@ -54,13 +54,13 @@ const Missions = () => {
       case 'completed':
         return 'border-green-500/50 bg-green-500/10';
       case 'available':
-        return 'border-game-cyan/50 bg-game-cyan/10';
+        return 'border-teal-400/50 bg-teal-500/10';
       case 'in_progress':
-        return 'border-blue-500/50 bg-blue-500/10';
+        return 'border-sky-400/50 bg-sky-500/10';
       case 'failed':
-        return 'border-red-500/50 bg-red-500/10';
+        return 'border-rose-500/50 bg-rose-500/10';
       default:
-        return 'border-gray-500/50 bg-gray-500/10';
+        return 'border-slate-300/50 bg-slate-400/10';
     }
   };
 
@@ -100,11 +100,11 @@ const Missions = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-cyan-50 pb-8">
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-amber-50 pb-8">
       <div className="p-4 md:p-6 lg:p-8 max-w-[1800px] mx-auto">
         <Link
           to={`/dashboard/skills/${skillId}`}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
+          className="flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
           Back to Skill
@@ -115,10 +115,12 @@ const Missions = () => {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 bg-clip-text text-transparent">
+          <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-slate-900 via-teal-600 to-sky-600 bg-clip-text text-transparent">
             Mission Map
           </h1>
-          <p className="text-sm md:text-base text-gray-600">Complete missions to defeat monsters and earn XP</p>
+          <p className="text-sm md:text-base text-slate-600">
+            Complete missions to defeat monsters and earn XP
+          </p>
         </motion.div>
 
         {/* Interactive Mission Map with Preview */}
@@ -150,7 +152,7 @@ const Missions = () => {
 
       {missions.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-gray-400 text-lg">No missions available</p>
+          <p className="text-slate-600 text-lg">No missions available</p>
         </div>
       )}
     </div>
