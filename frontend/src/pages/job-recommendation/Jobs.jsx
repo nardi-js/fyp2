@@ -31,7 +31,7 @@ const Jobs = () => {
           type: 'Full-time', // Default, adjust as needed
           category: job.category || 'Technology',
           salary: job.salary,
-          matchPercentage: Math.round((job.score || 0) * 100),
+          matchPercentage: Math.round((job.skillMatch || 0) * 100),
           matchedSkills,
           matchedCount: matchedSkills.length,
           missingSkills,

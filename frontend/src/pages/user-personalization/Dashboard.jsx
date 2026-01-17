@@ -94,10 +94,23 @@ const Dashboard = () => {
 
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+      {/* Motivational Banner */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-6"
+      >
+        <div className="bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg px-4 py-3 shadow-lg">
+          <p className="text-white text-center font-medium">
+            💡 <span className="font-semibold">"Success is the sum of small efforts repeated day in and day out."</span> - Keep pushing forward!
+          </p>
+        </div>
+      </motion.div>
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-8"
+        className="mb-6"
       >
         <div className="flex items-center justify-between">
           <div>
@@ -107,9 +120,27 @@ const Dashboard = () => {
             <p className="text-slate-600">Continue your learning journey</p>
           </div>
           <div className="hidden lg:flex items-center gap-4">
-            <InlineMascot type="fox" message="Let's go! 🚀" size="sm" />
-            <InlineMascot type="dragon" message="Fight! ⚔️" size="sm" />
-            <InlineMascot type="wizard" message="Learn! 📚" size="sm" />
+            <div className="flex flex-col items-center gap-2">
+              <InlineMascot type="fox" size="sm" />
+              <div className="flex items-center gap-1 text-rose-600 font-semibold">
+                <span>Let's go!</span>
+                <span className="text-xl">🚀</span>
+              </div>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <InlineMascot type="dragon" size="sm" />
+              <div className="flex items-center gap-1 text-amber-600 font-semibold">
+                <span>Fight!</span>
+                <span className="text-xl">⚔️</span>
+              </div>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <InlineMascot type="wizard" size="sm" />
+              <div className="flex items-center gap-1 text-blue-600 font-semibold">
+                <span>Learn!</span>
+                <span className="text-xl">📚</span>
+              </div>
+            </div>
           </div>
         </div>
       </motion.div>

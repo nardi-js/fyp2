@@ -15,12 +15,11 @@ const MissionMap = ({
   // Calculate positions for missions in a path
   const pathPoints = missions.map((mission, index) => {
     const totalMissions = missions.length;
-    // Increase spacing for better visibility and scrolling
+    // Vertical spacing
     const segmentHeight = totalMissions > 6 ? 12 : 80 / (totalMissions + 1);
 
-    // Zigzag pattern for more interesting path
-    const isEven = index % 2 === 0;
-    const x = isEven ? 30 : 70; // Alternate between left and right
+    // Straight vertical path - all missions centered at x=50
+    const x = 50; // Center position for vertical alignment
     const y = 10 + index * segmentHeight;
 
     return { x, y, mission, index };
@@ -42,7 +41,7 @@ const MissionMap = ({
     >
       {/* Floating Islands Background */}
       <div
-        className="absolute inset-0 opacity-50"
+        className="absolute inset-0 opacity-30"
         style={{
           backgroundImage: "url('/picture/Background1.jpg')",
           backgroundSize: "cover",
@@ -52,7 +51,7 @@ const MissionMap = ({
       />
 
       {/* Sky gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-sky-200/40 via-transparent to-amber-100/40" />
+      <div className="absolute inset-0 bg-gradient-to-b from-sky-200/70 via-white/15 to-amber-100/70" />
 
       {/* Floating clouds decorations */}
       <div className="absolute inset-0 pointer-events-none">
@@ -102,23 +101,14 @@ const MissionMap = ({
           if (index < pathPoints.length - 1) {
             const nextPoint = pathPoints[index + 1];
 
-            // Calculate curve control points for smooth curved path
+            // Straight vertical line
             const startX = point.x;
             const startY = point.y;
             const endX = nextPoint.x;
             const endY = nextPoint.y;
 
-            // Create a smooth S-curve with more pronounced curve
-            const midX = (startX + endX) / 2;
-            const midY = (startY + endY) / 2;
-
-            // Control points for bezier curve - creates smooth flowing path
-            const controlX1 = startX + (endX - startX) * 0.2;
-            const controlY1 = startY + (endY - startY) * 0.3;
-            const controlX2 = startX + (endX - startX) * 0.8;
-            const controlY2 = startY + (endY - startY) * 0.7;
-
-            const pathData = `M ${startX} ${startY} C ${controlX1} ${controlY1}, ${controlX2} ${controlY2}, ${endX} ${endY}`;
+            // Simple straight line path
+            const pathData = `M ${startX} ${startY} L ${endX} ${endY}`;
 
             const isActivePath =
               index < currentMissionIndex ||
@@ -131,12 +121,12 @@ const MissionMap = ({
                 key={`path-${index}`}
                 d={pathData}
                 stroke={isActivePath ? "url(#pathGradient)" : "#cbd5e1"}
-                strokeWidth="0.8"
+                strokeWidth="2.6"
                 fill="none"
                 strokeLinecap="round"
-                strokeDasharray={isActivePath ? "0" : "2,2"}
+                strokeDasharray={isActivePath ? "0" : "4,4"}
                 filter={isActivePath ? "url(#glow)" : "none"}
-                opacity={isActivePath ? 1 : 0.5}
+                opacity={isActivePath ? 1 : 0.6}
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -146,7 +136,7 @@ const MissionMap = ({
           return null;
         })}
 
-        {/* Curved path to boss */}
+        {/* Straight path to boss */}
         {pathPoints.length > 0 &&
           (() => {
             const lastPoint = pathPoints[pathPoints.length - 1];
@@ -155,13 +145,8 @@ const MissionMap = ({
             const endX = bossPoint.x;
             const endY = bossPoint.y;
 
-            // Create smooth curve to boss
-            const controlX1 = startX + (endX - startX) * 0.3;
-            const controlY1 = startY + (endY - startY) * 0.4;
-            const controlX2 = startX + (endX - startX) * 0.7;
-            const controlY2 = startY + (endY - startY) * 0.6;
-
-            const pathData = `M ${startX} ${startY} C ${controlX1} ${controlY1}, ${controlX2} ${controlY2}, ${endX} ${endY}`;
+            // Straight line to boss
+            const pathData = `M ${startX} ${startY} L ${endX} ${endY}`;
 
             const isActiveBossPath = currentMissionIndex >= missions.length;
 
@@ -169,12 +154,12 @@ const MissionMap = ({
               <motion.path
                 d={pathData}
                 stroke={isActiveBossPath ? "#f97316" : "#cbd5e1"}
-                strokeWidth="1"
+                strokeWidth="2.6"
                 fill="none"
                 strokeLinecap="round"
-                strokeDasharray={isActiveBossPath ? "0" : "2,2"}
+                strokeDasharray={isActiveBossPath ? "0" : "4,4"}
                 filter={isActiveBossPath ? "url(#glow)" : "none"}
-                opacity={isActiveBossPath ? 1 : 0.5}
+                opacity={isActiveBossPath ? 1 : 0.6}
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.5, delay: pathPoints.length * 0.1 }}
@@ -216,14 +201,14 @@ const MissionMap = ({
               <motion.div
                 className={`w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold shadow-xl transition-all ${
                   isCompleted
-                    ? "bg-gradient-to-br from-emerald-400 to-emerald-600 text-white hover:shadow-emerald-400/50"
+                    ? "bg-gradient-to-br from-emerald-600 to-emerald-800 text-white shadow-emerald-500/50"
                     : isSelected
-                    ? "bg-gradient-to-br from-teal-500 to-sky-500 text-white ring-4 ring-teal-300 ring-offset-2"
+                    ? "bg-gradient-to-br from-teal-700 to-sky-700 text-white ring-4 ring-teal-400 ring-offset-2"
                     : isCurrent
-                    ? "bg-gradient-to-br from-sky-500 to-indigo-500 text-white ring-4 ring-sky-200 ring-offset-2"
+                    ? "bg-gradient-to-br from-sky-700 to-indigo-700 text-white ring-4 ring-sky-400 ring-offset-2"
                     : isLocked
-                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                    : "bg-gradient-to-br from-amber-400 to-orange-500 text-white hover:shadow-amber-400/50"
+                    ? "bg-slate-300 text-slate-700 cursor-not-allowed"
+                    : "bg-gradient-to-br from-amber-600 to-orange-700 text-white shadow-amber-500/50"
                 } ${isClickable ? "hover:scale-110" : ""}`}
                 animate={
                   isCurrent || isSelected
@@ -249,9 +234,9 @@ const MissionMap = ({
 
               {/* Mission title tooltip - Enhanced with description */}
               <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
-                <div className="bg-white/95 backdrop-blur-sm px-4 py-3 rounded-lg shadow-xl border-2 border-slate-200 min-w-[220px] max-w-[280px]">
+                <div className="bg-white/98 backdrop-blur-sm px-4 py-3 rounded-lg shadow-xl border-2 border-slate-300 min-w-[220px] max-w-[280px]">
                   {/* Arrow pointer */}
-                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white/95 border-l-2 border-t-2 border-slate-200 rotate-45" />
+                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l-2 border-t-2 border-slate-300 rotate-45" />
 
                   <p className="text-sm font-bold text-gray-800 mb-1">
                     {point.mission.title}
@@ -284,7 +269,7 @@ const MissionMap = ({
                   {/* Mission Type */}
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs text-gray-500">Type:</span>
-                    <span className="text-xs font-medium text-sky-600">
+                    <span className="text-xs font-medium text-sky-800">
                       {point.mission.type === "quiz"
                         ? "📝 Quiz Challenge"
                         : "⚔️ Battle"}
@@ -315,7 +300,7 @@ const MissionMap = ({
 
                   {/* Action hint */}
                   {isClickable && (
-                    <p className="text-xs text-teal-700 mt-2 font-semibold text-center bg-teal-50 py-1 rounded">
+                    <p className="text-xs text-teal-900 mt-2 font-semibold text-center bg-teal-50 py-1 rounded">
                       Click to preview • Double-click to play
                     </p>
                   )}
@@ -344,11 +329,11 @@ const MissionMap = ({
                           ease: "easeInOut",
                         }}
                       >
-                        <MapPin className="w-6 h-6 text-sky-500 absolute -bottom-6 left-1/2 -translate-x-1/2" />
+                        <MapPin className="w-6 h-6 text-sky-800 absolute -bottom-6 left-1/2 -translate-x-1/2" />
                         <CharacterAvatar
                           character={userCharacter}
                           size="xs"
-                          className="ring-2 ring-sky-300 ring-offset-2 shadow-lg"
+                          className="ring-2 ring-sky-500 ring-offset-2 shadow-lg"
                         />
                       </motion.div>
                     </div>
@@ -376,7 +361,7 @@ const MissionMap = ({
           <motion.div
             className={`w-20 h-20 rounded-full flex items-center justify-center text-4xl shadow-2xl ${
               currentMissionIndex >= missions.length
-                ? "bg-orange-500 ring-4 ring-orange-300 ring-offset-2"
+                ? "bg-orange-700 ring-4 ring-orange-300 ring-offset-2"
                 : "bg-slate-300"
             }`}
             animate={
@@ -397,7 +382,7 @@ const MissionMap = ({
 
           {/* Boss label */}
           <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 whitespace-nowrap">
-            <div className="bg-orange-500/90 backdrop-blur-sm px-4 py-1.5 rounded-lg shadow-md text-sm font-bold text-white flex items-center gap-2">
+            <div className="bg-orange-700/90 backdrop-blur-sm px-4 py-1.5 rounded-lg shadow-md text-sm font-bold text-white flex items-center gap-2">
               <Skull className="w-4 h-4" />
               {bossData?.name || "Boss Battle"}
             </div>
@@ -406,10 +391,10 @@ const MissionMap = ({
       </motion.div>
 
       {/* Progress indicator */}
-      <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg shadow-lg z-40 border border-slate-200">
+      <div className="absolute top-4 left-4 bg-white/98 backdrop-blur-sm px-4 py-2 rounded-lg shadow-lg z-40 border border-slate-300">
         <div className="flex items-center gap-2">
-          <Trophy className="w-5 h-5 text-amber-500" />
-          <span className="font-bold text-slate-700">
+          <Trophy className="w-5 h-5 text-amber-700" />
+          <span className="font-bold text-slate-900">
             Progress: {currentMissionIndex}/{missions.length}
           </span>
         </div>

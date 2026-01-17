@@ -4,12 +4,24 @@ const DICTIONARY_TTL_MS = 10 * 60 * 1000;
 let cachedDictionary = null;
 let cachedAt = 0;
 
-const normalizeText = (value) =>
-  value
+const normalizeText = (value) => {
+  // First, strip HTML tags and entities
+  const cleaned = value
+    .replace(/<[^>]*>/g, ' ')  // Remove HTML tags
+    .replace(/&nbsp;/g, ' ')    // Remove &nbsp;
+    .replace(/&amp;/g, '&')     // Decode &amp;
+    .replace(/&lt;/g, '<')      // Decode &lt;
+    .replace(/&gt;/g, '>')      // Decode &gt;
+    .replace(/&quot;/g, '"')    // Decode &quot;
+    .replace(/&#39;/g, "'");    // Decode &#39;
+  
+  // Then normalize
+  return cleaned
     .toLowerCase()
     .replace(/[^a-z0-9+#.\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+};
 
 const escapeRegExp = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -132,7 +132,7 @@ const Profile = () => {
         <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-slate-900 via-teal-600 to-sky-600 bg-clip-text text-transparent">
           Profile
         </h1>
-        <p className="text-slate-600">View your stats and achievements</p>
+        <p className="text-slate-700">View your stats and achievements</p>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
@@ -202,38 +202,38 @@ const Profile = () => {
               <h2 className="text-xl font-bold mt-3 mb-1">
                 {profile?.username}
               </h2>
-              <p className="text-slate-500 text-sm">{profile?.email}</p>
+              <p className="text-slate-600 text-sm">{profile?.email}</p>
             </div>
 
             {/* Stats */}
             <div className="space-y-3 flex-grow flex flex-col justify-end">
-              <div className="p-3 bg-white/70 rounded-lg border border-slate-200">
+              <div className="p-3 bg-white/80 rounded-lg border border-slate-300">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">⚔️</span>
-                    <span className="text-slate-600">Level</span>
+                    <span className="text-slate-700">Level</span>
                   </div>
                   <span className="font-bold text-sky-600">
                     {profile?.level}
                   </span>
                 </div>
               </div>
-              <div className="p-3 bg-white/70 rounded-lg border border-slate-200">
+              <div className="p-3 bg-white/80 rounded-lg border border-slate-300">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">⭐</span>
-                    <span className="text-slate-600">Total XP</span>
+                    <span className="text-slate-700">Total XP</span>
                   </div>
                   <span className="font-bold text-amber-600">
                     {profile?.totalXP}
                   </span>
                 </div>
               </div>
-              <div className="p-3 bg-white/70 rounded-lg border border-slate-200">
+              <div className="p-3 bg-white/80 rounded-lg border border-slate-300">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">🔥</span>
-                    <span className="text-slate-600">Streak</span>
+                    <span className="text-slate-700">Streak</span>
                   </div>
                   <span className="font-bold text-orange-500">
                     {profile?.streak} days
@@ -274,37 +274,37 @@ const Profile = () => {
               <Zap className="w-5 h-5 text-sky-500" />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 bg-white/70 rounded-lg border border-slate-200">
+              <div className="p-4 bg-white/80 rounded-lg border border-slate-300">
                 <div className="flex items-center gap-3 mb-2">
                   <Trophy className="w-5 h-5 text-game-gold" />
-                  <span className="text-slate-600">Achievements</span>
+                  <span className="text-slate-700">Achievements</span>
                 </div>
                 <p className="text-2xl font-bold">
                   {profile?.achievements?.length || 0}
                 </p>
               </div>
-              <div className="p-4 bg-white/70 rounded-lg border border-slate-200">
+              <div className="p-4 bg-white/80 rounded-lg border border-slate-300">
                 <div className="flex items-center gap-3 mb-2">
                   <Zap className="w-5 h-5 text-sky-500" />
-                  <span className="text-slate-600">Active Skills</span>
+                  <span className="text-slate-700">Active Skills</span>
                 </div>
                 <p className="text-2xl font-bold">
                   {profile?.activeSkills?.length || 0}
                 </p>
               </div>
-              <div className="p-4 bg-white/70 rounded-lg border border-slate-200">
+              <div className="p-4 bg-white/80 rounded-lg border border-slate-300">
                 <div className="flex items-center gap-3 mb-2">
                   <Trophy className="w-5 h-5 text-emerald-500" />
-                  <span className="text-slate-600">Completed Skills</span>
+                  <span className="text-slate-700">Completed Skills</span>
                 </div>
                 <p className="text-2xl font-bold">
                   {profile?.completedSkills?.length || 0}
                 </p>
               </div>
-              <div className="p-4 bg-white/70 rounded-lg border border-slate-200">
+              <div className="p-4 bg-white/80 rounded-lg border border-slate-300">
                 <div className="flex items-center gap-3 mb-2">
                   <Heart className="w-5 h-5 text-red-400" />
-                  <span className="text-slate-600">Health</span>
+                  <span className="text-slate-700">Health</span>
                 </div>
                 <p className="text-2xl font-bold">
                   {profile?.darah}/{profile?.maxDarah}

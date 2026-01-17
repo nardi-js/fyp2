@@ -48,6 +48,44 @@ const skillSchema = new mongoose.Schema({
     required: [true, 'XP reward is required'],
     min: [0, 'XP reward cannot be negative']
   },
+  // Aliases/keywords for better job matching
+  aliases: {
+    type: [String],
+    default: function() {
+      // Auto-extract keywords from title
+      const title = this.title || '';
+      const stopWords = ['fundamentals', 'essentials', 'basics', 'advanced', 'intermediate', 'beginner', 'programming', 'development', 'the', 'a', 'an', 'and', 'or'];
+      
+      const words = title.toLowerCase().split(/[\s&-]+/);
+      const keywords = words.filter(word => 
+        word.length > 2 && !stopWords.includes(word)
+      );
+      
+      // Return unique keywords
+      return Array.from(new Set(keywords));
+    }
+  },
+  searchTerms: {
+    type: [String],
+    default: function() {
+      // Auto-generate search terms from title
+      const title = this.title || '';
+      const terms = new Set();
+      
+      // Add full title
+      terms.add(title.toLowerCase());
+      
+      // Extract core keywords (remove common words)
+      const words = title.toLowerCase().split(/\s+/);
+      words.forEach(word => {
+        if (!['the', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'for', 'with', 'on', 'at', 'from', 'by', 'about', 'as', 'into', 'like', 'through', 'after', 'over', 'between', 'out', 'against', 'during', 'without', 'before', 'under', 'around', 'among', 'fundamentals', 'essentials', 'basics', 'advanced', 'intermediate', 'beginner'].includes(word)) {
+          terms.add(word);
+        }
+      });
+      
+      return Array.from(terms);
+    }
+  },
   icon: {
     type: String,
     default: '⚔️'
