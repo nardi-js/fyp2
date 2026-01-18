@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Zap, Mail, Lock, User as UserIcon } from 'lucide-react';
+import { Zap, Mail, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { authService } from '../../services';
 import { useAuthStore } from '../../store/user-personalization/authStore';
@@ -10,7 +10,6 @@ const Signup = () => {
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
   const [formData, setFormData] = useState({
-    username: '',
     email: '',
     password: '',
   });
@@ -21,7 +20,7 @@ const Signup = () => {
     setLoading(true);
 
     try {
-      const data = await authService.register(formData.username, formData.email, formData.password);
+      const data = await authService.register(formData.email, formData.password);
       setAuth(data.user, data.token);
       toast.success('Account created successfully!');
       navigate('/dashboard');
@@ -56,23 +55,6 @@ const Signup = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Username
-              </label>
-              <div className="relative">
-                <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-                <input
-                  type="text"
-                  required
-                  value={formData.username}
-                  onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                  className="w-full pl-10 pr-4 py-3 bg-white border border-cyan-200 rounded-lg focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 transition-colors text-gray-800"
-                  placeholder="Choose a username"
-                />
-              </div>
-            </div>
-
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Email

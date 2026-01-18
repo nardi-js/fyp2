@@ -67,38 +67,38 @@ export const CLOTHES_STYLES = [
 export const SKILL_QUESTIONS = [
   {
     id: 1,
-    question: "Apa yang paling kamu minati dalam teknologi?",
+    question: "What interests you most in technology?",
     options: [
       {
         value: "Web Development",
-        label: "Web Development - Membuat website dan aplikasi web",
+        label: "Web Development - Creating websites and web applications",
         skills: ["HTML", "CSS", "JavaScript", "React"],
       },
       {
         value: "Mobile Development",
-        label: "Mobile Development - Membuat aplikasi mobile",
+        label: "Mobile Development - Building mobile applications",
         skills: ["Kotlin", "Swift", "React Native", "Flutter"],
       },
       {
         value: "Data Science",
-        label: "Data Science - Analisis data dan machine learning",
+        label: "Data Science - Data analysis and machine learning",
         skills: ["Python", "R", "SQL", "Machine Learning"],
       },
       {
         value: "Game Development",
-        label: "Game Development - Membuat game",
+        label: "Game Development - Creating games",
         skills: ["Unity", "Unreal Engine", "C#", "C++"],
       },
       {
         value: "Cloud Computing",
-        label: "Cloud Computing - Infrastruktur dan deployment",
+        label: "Cloud Computing - Infrastructure and deployment",
         skills: ["AWS", "Azure", "Docker", "Kubernetes"],
       },
     ],
   },
   {
     id: 2,
-    question: "Bahasa pemrograman apa yang pernah atau ingin kamu pelajari?",
+    question: "Which programming language have you learned or want to learn?",
     options: [
       {
         value: "JavaScript",
@@ -114,53 +114,53 @@ export const SKILL_QUESTIONS = [
       { value: "C++", label: "C++", skills: ["C++", "C"] },
       { value: "Go", label: "Go", skills: ["Go"] },
       {
-        value: "Belum ada",
-        label: "Belum pernah belajar programming",
+        value: "None",
+        label: "I haven't learned programming yet",
         skills: ["HTML", "CSS", "JavaScript"],
       },
     ],
   },
   {
     id: 3,
-    question: "Apa tujuan kamu belajar skill baru?",
+    question: "What is your goal for learning new skills?",
     options: [
       {
         value: "Career",
-        label: "Meningkatkan karir dan mendapat pekerjaan lebih baik",
+        label: "Advance my career and get a better job",
         skills: [],
       },
-      { value: "Hobby", label: "Hobi dan minat pribadi", skills: [] },
-      { value: "Project", label: "Membuat project pribadi", skills: [] },
-      { value: "Startup", label: "Memulai startup atau bisnis", skills: [] },
+      { value: "Hobby", label: "Personal hobby and interest", skills: [] },
+      { value: "Project", label: "Build personal projects", skills: [] },
+      { value: "Startup", label: "Start a startup or business", skills: [] },
     ],
   },
   {
     id: 4,
-    question: "Berapa banyak waktu yang bisa kamu dedikasikan per minggu?",
+    question: "How much time can you dedicate per week?",
     options: [
-      { value: "1-3", label: "1-3 jam (Santai)", rating: 1 },
-      { value: "4-7", label: "4-7 jam (Standar)", rating: 2 },
-      { value: "8-14", label: "8-14 jam (Serius)", rating: 3 },
-      { value: "15+", label: "15+ jam (Intensif)", rating: 4 },
+      { value: "1-3", label: "1-3 hours (Casual)", rating: 1 },
+      { value: "4-7", label: "4-7 hours (Standard)", rating: 2 },
+      { value: "8-14", label: "8-14 hours (Serious)", rating: 3 },
+      { value: "15+", label: "15+ hours (Intensive)", rating: 4 },
     ],
   },
   {
     id: 5,
-    question: "Pengalaman programming kamu saat ini?",
+    question: "What is your current programming experience level?",
     options: [
       {
         value: "beginner",
-        label: "Pemula - Baru mulai atau belum ada pengalaman",
+        label: "Beginner - Just starting or no experience",
         rating: 1,
       },
       {
         value: "intermediate",
-        label: "Menengah - Sudah bisa membuat project sederhana",
+        label: "Intermediate - Can build simple projects",
         rating: 3,
       },
       {
         value: "advanced",
-        label: "Mahir - Berpengalaman dengan multiple technologies",
+        label: "Advanced - Experienced with multiple technologies",
         rating: 5,
       },
     ],

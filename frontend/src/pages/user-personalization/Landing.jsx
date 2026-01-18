@@ -11,7 +11,6 @@ import {
   Shield,
   Mail,
   Lock,
-  User as UserIcon,
   Eye,
   EyeOff,
   AlertCircle,
@@ -82,7 +81,7 @@ const Landing = () => {
     try {
       const data = await authService.register(
         signupData.email,
-        signupData.password,
+        signupData.password
       );
       setAuth(data.user, data.token);
       toast.success("Account created successfully!");
@@ -105,18 +104,7 @@ const Landing = () => {
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-sky-100 via-slate-100 to-amber-100 overflow-hidden relative flex items-center justify-center">
       {/* Logo - Top Left Corner with Border */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 border-4 border-blue-600 bg-white p-2 sm:p-3 rounded-lg shadow-lg"
-      >
-        <img
-          src="/picture/LARVRA-logo.png"
-          alt="LARVRA Logo"
-          className="h-12 sm:h-16 lg:h-20 w-auto object-contain"
-        />
-      </motion.div>
+      
 
       {/* Mission Feature - Top Left */}
       <motion.div
@@ -232,7 +220,7 @@ const Landing = () => {
                     letterSpacing: '0.02em',
                   }}
                 >
-                  SKILL QUEST
+                  Larvra Learning
                 </span>
               </h1>
               <div className="flex items-center justify-center lg:justify-start gap-2 text-base sm:text-lg md:text-xl lg:text-2xl font-bold">
@@ -421,28 +409,6 @@ const Landing = () => {
               {/* Signup Form */}
               {authMode === "signup" && (
                 <form onSubmit={handleSignup} className="space-y-5">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
-                      Username
-                    </label>
-                    <div className="relative">
-                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                      <input
-                        type="text"
-                        required
-                        value={signupData.username}
-                        onChange={(e) =>
-                          setSignupData({
-                            ...signupData,
-                            username: e.target.value,
-                          })
-                        }
-                        className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100 transition-all text-slate-700"
-                        placeholder="Choose a username"
-                      />
-                    </div>
-                  </div>
-
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-2">
                       Email
