@@ -69,7 +69,7 @@ const Jobs = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-game-purple to-game-pink bg-clip-text text-transparent">
+        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-teal-500 to-sky-500 bg-clip-text text-transparent">
           Job Recommendations
         </h1>
         <p className="text-gray-600">Find opportunities that match your skills ({jobs.length} jobs available)</p>
@@ -94,8 +94,8 @@ const Jobs = () => {
                       </div>
                       
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-xl font-bold mb-1 truncate">{job.title}</h3>
-                        <p className="text-gray-600 mb-2">{job.company}</p>
+                        <h3 className="text-xl font-bold mb-1 break-words line-clamp-2">{job.title}</h3>
+                        <p className="text-gray-600 mb-2 truncate">{job.company}</p>
                         
                         <div className="flex flex-wrap gap-3 text-xs text-gray-600 mb-3">
                           <div className="flex items-center gap-1">
