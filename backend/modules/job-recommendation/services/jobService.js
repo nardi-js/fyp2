@@ -574,11 +574,6 @@ export async function getMissingSkills(userSkills, job) {
 
   return missing;
 }
-    return jobText.includes(skillLower) && !userSkillsLower.includes(skillLower);
-  });
-
-  return missing;
-}
 
 /**
  * Get suggested skills to learn for missing skills
