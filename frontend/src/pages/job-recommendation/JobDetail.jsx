@@ -19,7 +19,10 @@ const JobDetail = () => {
 
   const fetchJobDetail = async () => {
     try {
+      console.log('Fetching job detail for ID:', id);
       const { data } = await api.get(`/jobs/${id}`);
+      
+      console.log('Job detail response:', data);
       
       if (data.success && data.data?.job) {
         const jobData = data.data.job;
@@ -34,12 +37,14 @@ const JobDetail = () => {
           totalUserSkills: (jobData.matchedSkills?.length || 0) + (jobData.missingSkills?.length || 0)
         });
       } else {
+        console.error('Invalid response structure:', data);
         toast.error('Job not found');
         navigate('/jobs');
       }
       
     } catch (error) {
       console.error('Failed to load job details:', error);
+      console.error('Error response:', error.response);
       toast.error(error.response?.data?.message || 'Failed to load job details');
       navigate('/jobs');
     } finally {
