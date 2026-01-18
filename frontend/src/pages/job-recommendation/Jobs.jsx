@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Briefcase, MapPin, Clock, TrendingUp, ExternalLink } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Briefcase, MapPin, Clock, TrendingUp, ExternalLink, Eye } from 'lucide-react';
 import { jobService } from '../../services/job-recommendation/jobService';
 import toast from 'react-hot-toast';
 
 const Jobs = () => {
+  const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -207,15 +209,22 @@ const Jobs = () => {
 
                     {/* Action Buttons */}
                     <div className="flex flex-col gap-2">
+                      <button
+                        onClick={() => navigate(`/jobs/${job.id}`)}
+                        className="w-full px-4 py-2 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg text-sm font-semibold text-center text-white hover:shadow-lg hover:shadow-teal-300/60 transition-all flex items-center justify-center gap-1"
+                      >
+                        <Eye className="w-3 h-3" />
+                        View Details
+                      </button>
                       <a
                         href={job.applyLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full px-4 py-2 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg text-sm font-semibold text-center text-white hover:shadow-lg hover:shadow-teal-300/60 transition-all flex items-center justify-center gap-1"
+                        className="w-full px-4 py-2 bg-slate-600 hover:bg-slate-700 rounded-lg text-sm font-semibold text-center text-white transition-all flex items-center justify-center gap-1"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        Apply Now
                         <ExternalLink className="w-3 h-3" />
+                        Apply
                       </a>
                     </div>
                   </div>
