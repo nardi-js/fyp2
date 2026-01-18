@@ -479,44 +479,65 @@ export async function getRecommendations(userId, options = {}) {
  * @returns {Promise<Object>} Job details with matching info
  */
 export async function getJobById(userId, jobId) {
-  // Fetch jobs from Jooble and find the matching job
-  const userSkills = await getUserSkills(userId);
-  
-  // Search for jobs to find the one with matching ID
-  const jobsData = await fetchJobsFromJooble({
-    keywords: 'software developer',
-    location: '',
-    page: 1
+  // First, try to get from recommendations cache
+  const {
+    userSkillIds,
+    keywords,
+    location,
+    level,
+  } = await getUserRecommendationProfile(userId, {});
+
+  const cacheKey = buildCacheKey({
+    location,
+    level,
+    keywords,
+    skillIds: userSkillIds,
+    page: 1,
   });
 
-  const job = jobsData.jobs?.find(j => j.id === jobId);
+  const cached = await JobRecommendationCache.findOne({ cacheKey }).lean();
+  
+  // Try to find job in cache first
+  if (cached && cached.payload && cached.payload.results) {
+    const cachedJob = cached.payload.results.find(j => j.id === jobId || j.id?.toString() === jobId);
+    if (cachedJob) {
+      // Get user skills for additional calculations
+      const userSkills = await getUserSkills(userId);
+      const missingSkills = await getMissingSkills(userSkills, cachedJob);
+      const suggestedSkills = await getSuggestedSkills(missingSkills);
+
+      return {
+        ...cachedJob,
+        fullDescription: cachedJob.description || cachedJob.snippet || 'No description available',
+        redirect_url: cachedJob.applyUrl,
+        contract_time: 'Full-time',
+        created: new Date().toISOString(),
+        suggestedSkills
+      };
+    }
+  }
+
+  // If not in cache, fetch fresh recommendations
+  logger.info('Job not in cache, fetching fresh recommendations');
+  const recommendations = await getRecommendations(userId, { force: true });
+  
+  const job = recommendations.results?.find(j => j.id === jobId || j.id?.toString() === jobId);
   
   if (!job) {
     throw new NotFoundError('Job not found');
   }
 
-  const matchData = calculateSkillMatch(userSkills, job);
-  
-  // Calculate missing skills
+  // Get user skills for additional calculations
+  const userSkills = await getUserSkills(userId);
   const missingSkills = await getMissingSkills(userSkills, job);
   const suggestedSkills = await getSuggestedSkills(missingSkills);
 
   return {
-    id: job.id || crypto.randomUUID(),
-    title: job.title,
-    company: job.company || 'Company Name',
-    location: job.location || 'Remote',
-    description: job.snippet || job.description || '',
-    fullDescription: job.snippet || job.description || '',
-    category: job.type || 'Technology',
-    salary: job.salary || '',
-    contract_time: job.type || '',
-    contract_type: job.type || '',
-    created: job.updated || new Date().toISOString(),
-    redirect_url: job.link,
-    source: 'jooble',
-    ...matchData,
-    missingSkills,
+    ...job,
+    fullDescription: job.description || job.snippet || 'No description available',
+    redirect_url: job.applyUrl,
+    contract_time: 'Full-time',
+    created: new Date().toISOString(),
     suggestedSkills
   };
 }
@@ -528,18 +549,18 @@ export async function getJobById(userId, jobId) {
  * @returns {Promise<Array<string>>} Missing skills
  */
 export async function getMissingSkills(userSkills, job) {
-  // Common tech skills to check for
-  const commonSkills = [
-    'JavaScript', 'TypeScript', 'Python', 'Java', 'C++', 'C#', 'Go', 'Rust',
-    'React', 'Vue', 'Angular', 'Node.js', 'Express', 'Django', 'Flask',
-    'MongoDB', 'PostgreSQL', 'MySQL', 'Redis', 'Elasticsearch',
-    'AWS', 'Azure', 'GCP', 'Docker', 'Kubernetes', 'CI/CD',
-    'Git', 'REST API', 'GraphQL', 'Microservices', 'Agile'
-  ];
+  // If job already has missingSkills array, return it
+  if (job.missingSkills && Array.isArray(job.missingSkills)) {
+    return job.missingSkills;
+  }
+
+  // Otherwise, calculate from common skills
+  const commonSkills = COMMON_SKILLS_FALLBACK;
 
   const jobText = [
     job.title || '',
     job.description || '',
+    job.snippet || '',
     job.category?.label || job.category || ''
   ].join(' ').toLowerCase();
 
@@ -548,6 +569,11 @@ export async function getMissingSkills(userSkills, job) {
   // Find skills mentioned in job but not in user's skills
   const missing = commonSkills.filter(skill => {
     const skillLower = skill.toLowerCase();
+    return jobText.includes(skillLower) && !userSkillsLower.includes(skillLower);
+  });
+
+  return missing;
+}
     return jobText.includes(skillLower) && !userSkillsLower.includes(skillLower);
   });
 
