@@ -391,9 +391,10 @@ export async function getRecommendations(userId, options = {}) {
       keywords
     );
 
-    // Calculate score based on actual matched skills
-    const totalJobSkills = Math.max(allJobSkillIds.length, 1);
-    const skillMatchRatio = allMatchedSkillIds.length / totalJobSkills;
+    // Calculate score based on user's total skills (not job skills)
+    // This way when user adds more skills, their match % increases
+    const totalUserSkills = Math.max(userSkillIds.length, 1);
+    const skillMatchRatio = allMatchedSkillIds.length / totalUserSkills;
     const locationMatch = computeLocationMatch(job.location, location);
     
     // Score: 70% skill match, 20% location, 10% keyword boost
@@ -437,6 +438,7 @@ export async function getRecommendations(userId, options = {}) {
     location: job.location,
     applyUrl: job.applyUrl,
     score: job.score,
+    skillMatch: job.skillMatch,
     matchedSkills: job.matchedSkills,
     missingSkills: job.missingSkills,
   }));
