@@ -1,6 +1,6 @@
 {
-  "buildCommand": "cd frontend && npm install && npm run build",
-  "outputDirectory": "frontend/dist",
+  "buildCommand": "if [ -d frontend ]; then cd frontend && npm install && npm run build && cd .. && rm -rf dist && cp -R frontend/dist dist; else npm install && npm run build; fi",
+  "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
     {
