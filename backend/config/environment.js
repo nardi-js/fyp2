@@ -23,10 +23,13 @@ export const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   
   // CORS Configuration
-  corsOrigin: process.env.CORS_ORIGIN || '*',
+  corsOrigin: process.env.CORS_ORIGIN 
+    ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
+    : ['http://localhost:5173', 'http://localhost:3000'],
   
   // External API Keys
   joobleApiKey: process.env.JOOBLE_API_KEY,
+  openaiApiKey: process.env.OPENAI_API_KEY,
 };
 
 // Validate required environment variables
