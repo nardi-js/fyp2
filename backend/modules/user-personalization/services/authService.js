@@ -7,6 +7,7 @@ import {
   AuthenticationError,
   NotFoundError,
 } from "../../../utils/asyncHandler.js";
+import { generateSkillRecommendations } from "../../skill-mission/services/recommendationService.js";
 
 /**
  * Authentication Service
@@ -147,6 +148,16 @@ export async function login(email, password) {
  */
 export async function completeOnboarding(userId, onboardingData) {
   const { username, character, interests } = onboardingData;
+  const personalizationAnswers = {
+    ...(onboardingData?.personalizationAnswers || onboardingData?.answers || onboardingData?.questionnaire || {}),
+    interests: onboardingData?.interests || onboardingData?.personalizationAnswers?.interests || interests || [],
+    goal: onboardingData?.goal || onboardingData?.personalizationAnswers?.goal,
+    level: onboardingData?.level || onboardingData?.personalizationAnswers?.level,
+    learning_style: onboardingData?.learning_style || onboardingData?.personalizationAnswers?.learning_style,
+    hours_per_week: onboardingData?.hours_per_week || onboardingData?.personalizationAnswers?.hours_per_week,
+    preferences: onboardingData?.preferences || onboardingData?.personalizationAnswers?.preferences,
+    note: onboardingData?.note || onboardingData?.personalizationAnswers?.note,
+  };
 
   // First, get the current user
   const currentUser = await User.findById(userId);
@@ -180,6 +191,7 @@ export async function completeOnboarding(userId, onboardingData) {
         },
         interests: interests || [],
         hasCompletedOnboarding: true,
+        personalizationAnswers,
       },
     },
     { new: true, runValidators: true }
@@ -195,6 +207,12 @@ export async function completeOnboarding(userId, onboardingData) {
     config.jwtSecret,
     { expiresIn: config.jwtExpiresIn }
   );
+
+  try {
+    await generateSkillRecommendations(userId, personalizationAnswers, { force: true });
+  } catch (error) {
+    console.error("Failed to generate recommendations during onboarding:", error.message);
+  }
 
   return {
     user: {

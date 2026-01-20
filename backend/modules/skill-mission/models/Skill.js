@@ -110,6 +110,16 @@ const skillSchema = new mongoose.Schema({
   isActive: {
     type: Boolean,
     default: true
+  },
+  embedding: {
+    type: [Number],
+    default: []
+  },
+  embedding_model: {
+    type: String
+  },
+  embedding_updatedAt: {
+    type: Date
   }
 }, {
   timestamps: true,

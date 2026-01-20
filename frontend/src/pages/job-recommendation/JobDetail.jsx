@@ -141,35 +141,77 @@ const JobDetail = () => {
           </div>
           <div className="flex items-center gap-2">
             <Briefcase className="w-4 h-4" />
-            <span>{job.contract_time || job.type || 'Full-time'}</span>
+            <span>{job.type || 'Full-time'}</span>
           </div>
-          {job.category && (
+          {job.source && (
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4" />
-              <span>{job.category}</span>
+              <span className="capitalize">{job.source}</span>
             </div>
           )}
-          {job.created && (
+          {job.updated && (
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4" />
-              <span>Posted {new Date(job.created).toLocaleDateString()}</span>
+              <span>Posted {new Date(job.updated).toLocaleDateString()}</span>
             </div>
           )}
         </div>
 
-        {job.salary && (
-          <div className="mb-6">
-            <h2 className="text-xl font-bold mb-3">Salary</h2>
-            <p className="text-teal-600 text-lg font-semibold">
-              {job.salary}
-            </p>
+        <div className="mb-6">
+          <h2 className="text-xl font-bold mb-3">Job Details</h2>
+          <div className="grid gap-3 sm:grid-cols-2 text-sm text-gray-700">
+            <div className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+              <span className="font-medium text-slate-600">Job ID</span>
+              <span className="text-slate-900">{job.id || 'Not provided'}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+              <span className="font-medium text-slate-600">Source</span>
+              <span className="capitalize text-slate-900">{job.source || 'Not provided'}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+              <span className="font-medium text-slate-600">Type</span>
+              <span className="text-slate-900">{job.type || 'Not provided'}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+              <span className="font-medium text-slate-600">Location</span>
+              <span className="text-slate-900">{job.location || 'Not provided'}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+              <span className="font-medium text-slate-600">Updated</span>
+              <span className="text-slate-900">
+                {job.updated ? new Date(job.updated).toLocaleString() : 'Not provided'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+              <span className="font-medium text-slate-600">Salary</span>
+              <span className="text-teal-700 font-semibold">{job.salary || 'Not provided'}</span>
+            </div>
+            <div className="sm:col-span-2 flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+              <span className="font-medium text-slate-600">Link</span>
+              {job.applyUrl || job.link || job.redirect_url ? (
+                <a
+                  href={job.applyUrl || job.link || job.redirect_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-teal-600 font-medium hover:underline break-all text-right"
+                >
+                  {job.applyUrl || job.link || job.redirect_url}
+                </a>
+              ) : (
+                <span className="text-slate-900">Not provided</span>
+              )}
+            </div>
           </div>
-        )}
+        </div>
 
         <div className="mb-6">
           <h2 className="text-xl font-bold mb-3">Description</h2>
           <div className="text-gray-700 whitespace-pre-line leading-relaxed">
-            {job.fullDescription || job.description}
+            {job.snippet || job.fullDescription || (
+              <div className="text-gray-500 italic">
+                No detailed description available. Click "Apply Now" below to view the full job posting on the employer's website.
+              </div>
+            )}
           </div>
         </div>
 
@@ -191,7 +233,7 @@ const JobDetail = () => {
 
         <div className="flex gap-4">
           <a
-            href={job.redirect_url || job.applyLink || job.applyUrl || '#'}
+            href={job.applyUrl || job.link || job.redirect_url || '#'}
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-3 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-teal-300/50 transition-all flex items-center gap-2"

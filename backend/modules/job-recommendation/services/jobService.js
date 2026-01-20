@@ -264,13 +264,14 @@ export async function getJobsWithMatching(userId, options = {}) {
       title: job.title,
       company: job.company || 'Company Name',
       location: job.location || location,
-      description: job.snippet || job.description || '',
-      category: job.type || 'Technology',
+      snippet: job.snippet || '',
+      description: job.snippet || '',
       salary: job.salary || '',
-      contract_time: job.type || '',
-      created: job.updated || new Date().toISOString(),
+      source: job.source || 'jooble',
+      type: job.type || 'Full-time',
+      link: job.link || '',
+      updated: job.updated || new Date().toISOString(),
       redirect_url: job.link,
-      source: 'jooble',
       ...matchData
     };
   });
@@ -506,12 +507,15 @@ export async function getJobById(userId, jobId) {
       const missingSkills = await getMissingSkills(userSkills, cachedJob);
       const suggestedSkills = await getSuggestedSkills(missingSkills);
 
+      const applyUrl = cachedJob.applyUrl || cachedJob.link || cachedJob.url || cachedJob.redirect_url;
+
       return {
         ...cachedJob,
-        fullDescription: cachedJob.description || cachedJob.snippet || 'No description available',
-        redirect_url: cachedJob.applyUrl,
-        contract_time: 'Full-time',
-        created: new Date().toISOString(),
+        snippet: cachedJob.snippet || '',
+        fullDescription: cachedJob.snippet || '',
+        applyUrl,
+        link: applyUrl,
+        redirect_url: applyUrl,
         suggestedSkills
       };
     }
@@ -531,13 +535,15 @@ export async function getJobById(userId, jobId) {
   const userSkills = await getUserSkills(userId);
   const missingSkills = await getMissingSkills(userSkills, job);
   const suggestedSkills = await getSuggestedSkills(missingSkills);
+  const applyUrl = job.applyUrl || job.link || job.url || job.redirect_url;
 
   return {
     ...job,
-    fullDescription: job.description || job.snippet || 'No description available',
-    redirect_url: job.applyUrl,
-    contract_time: 'Full-time',
-    created: new Date().toISOString(),
+    snippet: job.snippet || '',
+    fullDescription: job.snippet || '',
+    applyUrl,
+    link: applyUrl,
+    redirect_url: applyUrl,
     suggestedSkills
   };
 }

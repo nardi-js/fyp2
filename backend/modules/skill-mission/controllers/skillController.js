@@ -6,6 +6,7 @@ import Skill from '../models/Skill.js';
 import User from '../../user-personalization/models/User.js';
 import Mission from '../models/Mission.js';
 import UserMission from '../models/UserMission.js';
+import { ensureRecommendations } from '../services/recommendationService.js';
 
 /**
  * Skill Controller
@@ -16,19 +17,50 @@ import UserMission from '../models/UserMission.js';
 
 export const getAllSkills = asyncHandler(async (req, res) => {
   const { search, category } = req.query;
-  const skills = await skillService.getAllSkillsWithProgress(req.userId, { search, category });
-  successResponse(res, { skills });
+  const [skills, recommendations] = await Promise.all([
+    skillService.getAllSkillsWithProgress(req.userId, { search, category }),
+    ensureRecommendations(req.userId),
+  ]);
+
+  const recommendedSkillIds = new Set(
+    (recommendations?.skills || []).map((item) => item.skillId?.toString?.())
+  );
+
+  const skillsWithFlags = skills.map((skill) => ({
+    ...skill,
+    isRecommended: recommendedSkillIds.has(skill._id.toString()),
+  }));
+
+  successResponse(res, {
+    skills: skillsWithFlags,
+    recommendedSkills: recommendations?.skills || [],
+    recommendedCategories: recommendations?.categories || [],
+    recommendationProfileText: recommendations?.profileText || null,
+  });
 });
 
 export const getRecommendedSkills = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.userId);
-  const interestSkills = user.interests.map(i => i.skill);
-  
-  const skills = await skillService.getAllSkills({
-    category: interestSkills
-  });
+  const recommendations = await ensureRecommendations(req.userId);
+  const recommendedSkills = recommendations?.skills || [];
 
-  successResponse(res, { skills: skills.slice(0, 6) });
+  const skillsById = new Map();
+  if (recommendedSkills.length > 0) {
+    const skillDocs = await Skill.find({
+      _id: { $in: recommendedSkills.map((item) => item.skillId) }
+    }).lean();
+    skillDocs.forEach((skill) => {
+      skillsById.set(skill._id.toString(), skill);
+    });
+  }
+
+  const ordered = recommendedSkills.map((item) => {
+    const skill = skillsById.get(item.skillId?.toString?.());
+    return skill
+      ? { ...skill, recommendation: { score: item.score, reasons: item.reasons } }
+      : null;
+  }).filter(Boolean);
+
+  successResponse(res, { skills: ordered });
 });
 
 export const getSkillById = asyncHandler(async (req, res) => {

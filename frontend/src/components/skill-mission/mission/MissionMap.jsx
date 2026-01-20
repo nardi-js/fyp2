@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import { Trophy, Skull, MapPin } from "lucide-react";
-import { useState } from "react";
+import { Trophy, Skull, MapPin, Lock, CheckCircle, Play } from "lucide-react";
 import CharacterAvatar from "../../user-personalization/CharacterAvatar";
 
 const MissionMap = ({
@@ -12,36 +11,10 @@ const MissionMap = ({
   onMissionDoubleClick,
   selectedMissionIndex = null,
 }) => {
-  // Calculate positions for missions in a path
-  const pathPoints = missions.map((mission, index) => {
-    const totalMissions = missions.length;
-    // Vertical spacing
-    const segmentHeight = totalMissions > 6 ? 12 : 80 / (totalMissions + 1);
-
-    // Straight vertical path - all missions centered at x=50
-    const x = 50; // Center position for vertical alignment
-    const y = 10 + index * segmentHeight;
-
-    return { x, y, mission, index };
-  });
-
-  // Boss position at the end
-  const bossPoint = {
-    x: 50,
-    y: pathPoints.length > 0 ? pathPoints[pathPoints.length - 1].y + 15 : 95,
-  };
-
-  // Calculate total content height based on number of missions
-  const contentHeight = `${Math.max(missions.length * 120 + 200, 520)}px`;
-
   return (
-    <div
-      className="relative w-full bg-gradient-to-b from-sky-200 via-slate-100 to-amber-100 rounded-xl"
-      style={{ minHeight: contentHeight, height: "100%" }}
-    >
-      {/* Floating Islands Background */}
+    <div className="relative w-full min-h-full bg-gradient-to-b from-sky-200 via-slate-100 to-amber-100 rounded-xl p-4 sm:p-6">
       <div
-        className="absolute inset-0 opacity-30"
+        className="absolute inset-0 opacity-25"
         style={{
           backgroundImage: "url('/picture/Background1.jpg')",
           backgroundSize: "cover",
@@ -49,354 +22,149 @@ const MissionMap = ({
           backgroundRepeat: "no-repeat",
         }}
       />
+      <div className="absolute inset-0 bg-gradient-to-b from-sky-200/70 via-white/20 to-amber-100/70" />
 
-      {/* Sky gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-sky-200/70 via-white/15 to-amber-100/70" />
-
-      {/* Floating clouds decorations */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          className="absolute top-10 left-10 w-32 h-20 bg-white/60 rounded-full blur-xl"
-          animate={{ x: [0, 30, 0], y: [0, -10, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute top-40 right-20 w-40 h-24 bg-white/50 rounded-full blur-xl"
-          animate={{ x: [0, -20, 0], y: [0, 10, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute bottom-32 left-1/4 w-28 h-16 bg-white/40 rounded-full blur-xl"
-          animate={{ x: [0, 15, 0], y: [0, -5, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </div>
-
-      {/* SVG for paths - adjusted viewBox for scrollable content */}
-      <svg
-        className="absolute inset-0 w-full"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="xMidYMin meet"
-        style={{
-          zIndex: 1,
-          height: contentHeight === "100%" ? "100%" : contentHeight,
-        }}
-      >
-        <defs>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="1.5" result="coloredBlur" />
-            <feMerge>
-              <feMergeNode in="coloredBlur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          <linearGradient id="pathGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#14b8a6" />
-            <stop offset="100%" stopColor="#38bdf8" />
-          </linearGradient>
-        </defs>
-
-        {/* Draw curved path connecting missions */}
-        {pathPoints.map((point, index) => {
-          if (index < pathPoints.length - 1) {
-            const nextPoint = pathPoints[index + 1];
-
-            // Straight vertical line
-            const startX = point.x;
-            const startY = point.y;
-            const endX = nextPoint.x;
-            const endY = nextPoint.y;
-
-            // Simple straight line path
-            const pathData = `M ${startX} ${startY} L ${endX} ${endY}`;
-
-            const isActivePath =
-              index < currentMissionIndex ||
-              (index === currentMissionIndex &&
-                selectedMissionIndex !== null &&
-                selectedMissionIndex <= currentMissionIndex);
-
-            return (
-              <motion.path
-                key={`path-${index}`}
-                d={pathData}
-                stroke={isActivePath ? "url(#pathGradient)" : "#cbd5e1"}
-                strokeWidth="2.6"
-                fill="none"
-                strokeLinecap="round"
-                strokeDasharray={isActivePath ? "0" : "4,4"}
-                filter={isActivePath ? "url(#glow)" : "none"}
-                opacity={isActivePath ? 1 : 0.6}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              />
-            );
-          }
-          return null;
-        })}
-
-        {/* Straight path to boss */}
-        {pathPoints.length > 0 &&
-          (() => {
-            const lastPoint = pathPoints[pathPoints.length - 1];
-            const startX = lastPoint.x;
-            const startY = lastPoint.y;
-            const endX = bossPoint.x;
-            const endY = bossPoint.y;
-
-            // Straight line to boss
-            const pathData = `M ${startX} ${startY} L ${endX} ${endY}`;
-
-            const isActiveBossPath = currentMissionIndex >= missions.length;
-
-            return (
-              <motion.path
-                d={pathData}
-                stroke={isActiveBossPath ? "#f97316" : "#cbd5e1"}
-                strokeWidth="2.6"
-                fill="none"
-                strokeLinecap="round"
-                strokeDasharray={isActiveBossPath ? "0" : "4,4"}
-                filter={isActiveBossPath ? "url(#glow)" : "none"}
-                opacity={isActiveBossPath ? 1 : 0.6}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.5, delay: pathPoints.length * 0.1 }}
-              />
-            );
-          })()}
-      </svg>
-
-      {/* Mission nodes */}
-      {pathPoints.map((point) => {
-        const isCompleted = point.index < currentMissionIndex;
-        const isCurrent = point.index === currentMissionIndex;
-        const isLocked = point.index > currentMissionIndex;
-        const isSelected = selectedMissionIndex === point.index;
-        const isClickable = !isLocked || isCompleted || isCurrent;
-
-        return (
-          <motion.div
-            key={point.mission._id}
-            className="absolute cursor-pointer group"
-            style={{
-              left: `${point.x}%`,
-              top: `${point.y}%`,
-              transform: "translate(-50%, -50%)",
-              zIndex: isCurrent ? 20 : isSelected ? 18 : 10,
-            }}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: point.index * 0.1 }}
-            onClick={() =>
-              isClickable && onMissionClick?.(point.index, point.mission)
-            }
-            onDoubleClick={() =>
-              isClickable && onMissionDoubleClick?.(point.index, point.mission)
-            }
-          >
-            <div className="relative">
-              {/* Mission node */}
-              <motion.div
-                className={`w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold shadow-xl transition-all ${
-                  isCompleted
-                    ? "bg-gradient-to-br from-emerald-600 to-emerald-800 text-white shadow-emerald-500/50"
-                    : isSelected
-                    ? "bg-gradient-to-br from-teal-700 to-sky-700 text-white ring-4 ring-teal-400 ring-offset-2"
-                    : isCurrent
-                    ? "bg-gradient-to-br from-sky-700 to-indigo-700 text-white ring-4 ring-sky-400 ring-offset-2"
-                    : isLocked
-                    ? "bg-slate-300 text-slate-700 cursor-not-allowed"
-                    : "bg-gradient-to-br from-amber-600 to-orange-700 text-white shadow-amber-500/50"
-                } ${isClickable ? "hover:scale-110" : ""}`}
-                animate={
-                  isCurrent || isSelected
-                    ? {
-                        scale: [1, 1.08, 1],
-                        boxShadow: [
-                          "0 4px 6px rgba(0,0,0,0.1)",
-                          "0 10px 20px rgba(20,184,166,0.35)",
-                          "0 4px 6px rgba(0,0,0,0.1)",
-                        ],
-                      }
-                    : {}
-                }
-                transition={{
-                  duration: 2,
-                  repeat: isSelected || isCurrent ? Infinity : 0,
-                  ease: "easeInOut",
-                }}
-                whileHover={isClickable ? { scale: 1.15 } : {}}
-              >
-                {isCompleted ? "✓" : isLocked ? "🔒" : point.index + 1}
-              </motion.div>
-
-              {/* Mission title tooltip - Enhanced with description */}
-              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
-                <div className="bg-white/98 backdrop-blur-sm px-4 py-3 rounded-lg shadow-xl border-2 border-slate-300 min-w-[220px] max-w-[280px]">
-                  {/* Arrow pointer */}
-                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l-2 border-t-2 border-slate-300 rotate-45" />
-
-                  <p className="text-sm font-bold text-gray-800 mb-1">
-                    {point.mission.title}
-                  </p>
-
-                  {/* Mission Description */}
-                  <p className="text-xs text-gray-600 mb-2 line-clamp-2">
-                    {point.mission.description ||
-                      (point.mission.type === "quiz"
-                        ? "Complete the quiz to test your knowledge and progress further"
-                        : "Battle through challenges to advance your journey")}
-                  </p>
-
-                  {/* Status and Rewards */}
-                  <div className="flex items-center justify-between mb-2 pb-2 border-b border-gray-200">
-                    <span className="text-xs font-medium text-gray-700">
-                      {isLocked
-                        ? "🔒 Locked"
-                        : isCompleted
-                        ? "✓ Completed"
-                        : isCurrent
-                        ? "▶ Current"
-                        : "📍 Available"}
-                    </span>
-                    <span className="text-xs font-bold text-yellow-600">
-                      +{point.mission.xpReward || 100} XP
-                    </span>
-                  </div>
-
-                  {/* Mission Type */}
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs text-gray-500">Type:</span>
-                    <span className="text-xs font-medium text-sky-800">
-                      {point.mission.type === "quiz"
-                        ? "📝 Quiz Challenge"
-                        : "⚔️ Battle"}
-                    </span>
-                  </div>
-
-                  {/* Difficulty */}
-                  {point.mission.difficulty && (
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs text-gray-500">Difficulty:</span>
-                      <span
-                        className={`text-xs font-medium ${
-                          point.mission.difficulty === "easy"
-                            ? "text-green-600"
-                            : point.mission.difficulty === "medium"
-                            ? "text-yellow-600"
-                            : "text-red-600"
-                        }`}
-                      >
-                        {point.mission.difficulty === "easy"
-                          ? "⭐ Easy"
-                          : point.mission.difficulty === "medium"
-                          ? "⭐⭐ Medium"
-                          : "⭐⭐⭐ Hard"}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Action hint */}
-                  {isClickable && (
-                    <p className="text-xs text-teal-900 mt-2 font-semibold text-center bg-teal-50 py-1 rounded">
-                      Click to preview • Double-click to play
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Hero character - show on selected mission or current mission */}
-              {((selectedMissionIndex !== null &&
-                point.index === selectedMissionIndex) ||
-                (selectedMissionIndex === null && isCurrent)) &&
-                userCharacter && (
-                  <motion.div
-                    className="absolute -top-16 left-1/2 -translate-x-1/2"
-                    initial={{ y: -20, opacity: 0, scale: 0.8 }}
-                    animate={{ y: 0, opacity: 1, scale: 1 }}
-                    exit={{ y: -20, opacity: 0, scale: 0.8 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    key={`character-${point.index}`}
-                  >
-                    <div className="relative">
-                      <motion.div
-                        animate={{ y: [0, -5, 0] }}
-                        transition={{
-                          duration: 2,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        }}
-                      >
-                        <MapPin className="w-6 h-6 text-sky-800 absolute -bottom-6 left-1/2 -translate-x-1/2" />
-                        <CharacterAvatar
-                          character={userCharacter}
-                          size="xs"
-                          className="ring-2 ring-sky-500 ring-offset-2 shadow-lg"
-                        />
-                      </motion.div>
-                    </div>
-                  </motion.div>
-                )}
-            </div>
-          </motion.div>
-        );
-      })}
-
-      {/* Boss at the end */}
-      <motion.div
-        className="absolute"
-        style={{
-          left: `${bossPoint.x}%`,
-          top: `${bossPoint.y}%`,
-          transform: "translate(-50%, -50%)",
-          zIndex: 30,
-        }}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: pathPoints.length * 0.1 + 0.2 }}
-      >
-        <div className="relative">
-          <motion.div
-            className={`w-20 h-20 rounded-full flex items-center justify-center text-4xl shadow-2xl ${
-              currentMissionIndex >= missions.length
-                ? "bg-orange-700 ring-4 ring-orange-300 ring-offset-2"
-                : "bg-slate-300"
-            }`}
-            animate={
-              currentMissionIndex >= missions.length
-                ? {
-                    scale: [1, 1.05, 1],
-                  }
-                : {}
-            }
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          >
-            {bossData?.icon || "👹"}
-          </motion.div>
-
-          {/* Boss label */}
-          <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 whitespace-nowrap">
-            <div className="bg-orange-700/90 backdrop-blur-sm px-4 py-1.5 rounded-lg shadow-md text-sm font-bold text-white flex items-center gap-2">
-              <Skull className="w-4 h-4" />
-              {bossData?.name || "Boss Battle"}
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Progress indicator */}
-      <div className="absolute top-4 left-4 bg-white/98 backdrop-blur-sm px-4 py-2 rounded-lg shadow-lg z-40 border border-slate-300">
-        <div className="flex items-center gap-2">
+      <div className="relative z-10">
+        <div className="mb-5 inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm px-3 py-2 sm:px-4 rounded-lg shadow-lg border border-slate-200">
           <Trophy className="w-5 h-5 text-amber-700" />
           <span className="font-bold text-slate-900">
             Progress: {currentMissionIndex}/{missions.length}
           </span>
+        </div>
+
+        <div className="space-y-4 pb-4">
+        {missions.map((mission, index) => {
+          const isCompleted = index < currentMissionIndex;
+          const isCurrent = index === currentMissionIndex;
+          const isLocked = index > currentMissionIndex;
+          const isSelected = selectedMissionIndex === index;
+          const isClickable = !isLocked || isCompleted || isCurrent;
+
+          return (
+            <motion.div
+              key={mission._id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+              className={`relative rounded-xl border-2 bg-white/90 shadow-lg transition-all ${
+                isSelected
+                  ? "border-sky-400 ring-2 ring-sky-300"
+                  : isCompleted
+                  ? "border-emerald-200"
+                  : isCurrent
+                  ? "border-sky-300"
+                  : "border-slate-200"
+              } ${isClickable ? "cursor-pointer hover:-translate-y-1" : "opacity-70"}`}
+              onClick={() =>
+                isClickable && onMissionClick?.(index, mission)
+              }
+              onDoubleClick={() =>
+                isClickable && onMissionDoubleClick?.(index, mission)
+              }
+            >
+              <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:gap-4 md:p-5">
+                <div
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl text-lg font-bold shadow-md ${
+                    isCompleted
+                      ? "bg-emerald-600 text-white"
+                      : isCurrent
+                      ? "bg-sky-600 text-white"
+                      : isLocked
+                      ? "bg-slate-300 text-slate-700"
+                      : "bg-amber-500 text-white"
+                  }`}
+                >
+                  {isCompleted ? <CheckCircle className="w-6 h-6" /> : isLocked ? <Lock className="w-5 h-5" /> : index + 1}
+                </div>
+
+                <div className="flex-1">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <h3 className="text-base md:text-lg font-bold text-slate-900">
+                      {mission.title}
+                    </h3>
+                    <span className="text-xs font-semibold text-amber-600 bg-amber-100 px-2 py-1 rounded-full w-fit">
+                      +{mission.xpReward || 100} XP
+                    </span>
+                  </div>
+
+                  <p className="text-sm text-slate-600 mt-1 line-clamp-2">
+                    {mission.description || "Complete this mission to advance."}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1">
+                      {isLocked ? "Locked" : isCompleted ? "Completed" : isCurrent ? "Current" : "Available"}
+                    </span>
+                    {mission.type && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2 py-1 text-sky-700">
+                        {mission.type.toUpperCase()}
+                      </span>
+                    )}
+                    {mission.difficulty && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-emerald-700">
+                        {mission.difficulty}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between sm:justify-start sm:gap-3">
+                  {isCurrent && userCharacter && (
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-5 h-5 text-sky-700" />
+                      <CharacterAvatar
+                        character={userCharacter}
+                        size="xs"
+                        className="ring-2 ring-sky-500 ring-offset-2 shadow-lg"
+                      />
+                    </div>
+                  )}
+
+                  {isCurrent && (
+                    <div className="flex items-center">
+                      <Play className="w-6 h-6 text-sky-600" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: missions.length * 0.05 + 0.1 }}
+          className={`rounded-xl border-2 bg-white/95 shadow-lg ${
+            currentMissionIndex >= missions.length
+              ? "border-orange-300"
+              : "border-slate-200 opacity-80"
+          }`}
+        >
+          <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center md:p-5">
+            <div
+              className={`flex h-14 w-14 items-center justify-center rounded-xl text-3xl shadow-md ${
+                currentMissionIndex >= missions.length
+                  ? "bg-orange-600 text-white"
+                : "bg-slate-300 text-slate-700"
+              }`}
+            >
+              {bossData?.icon || "👹"}
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center gap-2 text-orange-700 font-bold">
+                <Skull className="w-5 h-5" />
+                {bossData?.name || "Final Boss"}
+              </div>
+              <p className="text-sm text-slate-600 mt-1">
+                Complete all missions to unlock the boss battle.
+              </p>
+            </div>
+            <div className="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full w-fit">
+              {Math.min(currentMissionIndex, missions.length)}/{missions.length}
+            </div>
+          </div>
+        </motion.div>
         </div>
       </div>
     </div>

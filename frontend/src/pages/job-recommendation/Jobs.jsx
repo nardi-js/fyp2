@@ -210,7 +210,7 @@ const Jobs = () => {
                     {/* Action Buttons */}
                     <div className="flex flex-col gap-2">
                       <button
-                        onClick={() => navigate(`/jobs/${job.id}`)}
+                        onClick={() => navigate(`/dashboard/jobs/${job.id}`)}
                         className="w-full px-4 py-2 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg text-sm font-semibold text-center text-white hover:shadow-lg hover:shadow-teal-300/60 transition-all flex items-center justify-center gap-1"
                       >
                         <Eye className="w-3 h-3" />

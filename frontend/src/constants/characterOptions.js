@@ -67,75 +67,130 @@ export const CLOTHES_STYLES = [
 export const SKILL_QUESTIONS = [
   {
     id: 1,
-    question: "What interests you most in technology?",
+    question: "Which areas would you like to grow in?",
     options: [
       {
-        value: "Web Development",
-        label: "Web Development - Creating websites and web applications",
-        skills: ["HTML", "CSS", "JavaScript", "React"],
+        value: "Communication",
+        label: "Communication - Speak, write, and present better",
+        skills: ["Communication Fundamentals", "Public Speaking", "Business Writing"],
       },
       {
-        value: "Mobile Development",
-        label: "Mobile Development - Building mobile applications",
-        skills: ["Kotlin", "Swift", "React Native", "Flutter"],
+        value: "Leadership",
+        label: "Leadership - Lead teams and drive results",
+        skills: ["Leadership Basics", "Team Management", "Decision Making"],
       },
       {
-        value: "Data Science",
-        label: "Data Science - Data analysis and machine learning",
-        skills: ["Python", "R", "SQL", "Machine Learning"],
+        value: "Business",
+        label: "Business - Build and run an organization",
+        skills: ["Entrepreneurship Basics", "Market Research", "Sales Fundamentals"],
       },
       {
-        value: "Game Development",
-        label: "Game Development - Creating games",
-        skills: ["Unity", "Unreal Engine", "C#", "C++"],
+        value: "Creative",
+        label: "Creative - Design, media, and storytelling",
+        skills: ["Graphic Design Basics", "Creative Writing", "Storytelling"],
       },
       {
-        value: "Cloud Computing",
-        label: "Cloud Computing - Infrastructure and deployment",
-        skills: ["AWS", "Azure", "Docker", "Kubernetes"],
+        value: "Health",
+        label: "Health & Wellness - Improve lifestyle and habits",
+        skills: ["Health & Nutrition", "Fitness Fundamentals", "Stress Management"],
       },
     ],
   },
   {
     id: 2,
-    question: "Which programming language have you learned or want to learn?",
+    question: "What kind of work do you enjoy most?",
     options: [
       {
-        value: "JavaScript",
-        label: "JavaScript",
-        skills: ["JavaScript", "Node.js", "React"],
+        value: "Strategy",
+        label: "Planning and strategy",
+        skills: ["Strategic Thinking", "Project Management", "Product Strategy"],
       },
       {
-        value: "Python",
-        label: "Python",
-        skills: ["Python", "Django", "Flask"],
+        value: "People",
+        label: "Working with people and teams",
+        skills: ["Emotional Intelligence", "Conflict Resolution", "Customer Service"],
       },
-      { value: "Java", label: "Java", skills: ["Java", "Spring Boot"] },
-      { value: "C++", label: "C++", skills: ["C++", "C"] },
-      { value: "Go", label: "Go", skills: ["Go"] },
       {
-        value: "None",
-        label: "I haven't learned programming yet",
-        skills: ["HTML", "CSS", "JavaScript"],
+        value: "Creative",
+        label: "Creating content or visuals",
+        skills: ["Content Marketing", "Photography Basics", "Presentation Design"],
+      },
+      {
+        value: "Data",
+        label: "Analyzing data and insights",
+        skills: ["Data Literacy", "Excel Fundamentals", "Data Visualization"],
+      },
+      {
+        value: "HandsOn",
+        label: "Hands-on practical tasks",
+        skills: ["Event Planning", "Operations Management", "Quality Management"],
       },
     ],
   },
   {
     id: 3,
-    question: "What is your goal for learning new skills?",
+    question: "Which topics are you curious about right now?",
     options: [
       {
-        value: "Career",
-        label: "Advance my career and get a better job",
-        skills: [],
+        value: "Finance",
+        label: "Personal finance and money",
+        skills: ["Financial Literacy", "Budgeting Basics", "Personal Investing"],
       },
-      { value: "Hobby", label: "Personal hobby and interest", skills: [] },
-      { value: "Project", label: "Build personal projects", skills: [] },
-      { value: "Startup", label: "Start a startup or business", skills: [] },
+      {
+        value: "Marketing",
+        label: "Marketing and branding",
+        skills: ["Digital Marketing", "Branding Basics", "Social Media Strategy"],
+      },
+      {
+        value: "Technology",
+        label: "Technology and digital tools",
+        skills: ["Digital Literacy", "Cybersecurity Awareness", "Programming Fundamentals"],
+      },
+      {
+        value: "Science",
+        label: "Science and research",
+        skills: ["Research Methods", "Scientific Writing", "Environmental Science"],
+      },
+      {
+        value: "Education",
+        label: "Teaching and learning",
+        skills: ["Teaching Fundamentals", "Learning Design", "Curriculum Planning"],
+      },
     ],
   },
   {
     id: 4,
+    question: "Which skills would help you in daily life?",
+    options: [
+      {
+        value: "Productivity",
+        label: "Productivity and organization",
+        skills: ["Time Management", "Critical Thinking", "Problem Solving"],
+      },
+      {
+        value: "Career",
+        label: "Career development",
+        skills: ["Career Planning", "Networking Skills", "Presentation Design"],
+      },
+      {
+        value: "Language",
+        label: "Languages and communication",
+        skills: ["English Communication", "Bahasa Indonesia Communication", "Language Learning Strategies"],
+      },
+      {
+        value: "Wellness",
+        label: "Health and wellness",
+        skills: ["Mindfulness Basics", "Stress Management", "Health & Nutrition"],
+      },
+      {
+        value: "Home",
+        label: "Home and lifestyle",
+        skills: ["Culinary Basics", "Parenting Skills", "First Aid Basics"],
+      },
+    ],
+  },
+  {
+    id: 5,
     question: "How much time can you dedicate per week?",
     options: [
       { value: "1-3", label: "1-3 hours (Casual)", rating: 1 },
@@ -145,8 +200,8 @@ export const SKILL_QUESTIONS = [
     ],
   },
   {
-    id: 5,
-    question: "What is your current programming experience level?",
+    id: 6,
+    question: "What is your current experience level?",
     options: [
       {
         value: "beginner",
@@ -155,12 +210,12 @@ export const SKILL_QUESTIONS = [
       },
       {
         value: "intermediate",
-        label: "Intermediate - Can build simple projects",
+        label: "Intermediate - Comfortable with basics",
         rating: 3,
       },
       {
         value: "advanced",
-        label: "Advanced - Experienced with multiple technologies",
+        label: "Advanced - Experienced and confident",
         rating: 5,
       },
     ],

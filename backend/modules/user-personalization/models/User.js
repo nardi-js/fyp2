@@ -67,6 +67,33 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    personalizationAnswers: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
+    recommendations: {
+      skills: [
+        {
+          skillId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Skill",
+          },
+          title: { type: String },
+          category: { type: String },
+          score: { type: Number },
+          reasons: { type: [String], default: [] },
+        },
+      ],
+      categories: [
+        {
+          category: { type: String },
+          score: { type: Number },
+          reasons: { type: [String], default: [] },
+        },
+      ],
+      profileText: { type: String },
+      generatedAt: { type: Date },
+    },
 
     // Gamification Stats
     level: {
