@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "cd backend && npm start",
+    "postinstall": "cd backend && npm install",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "server": "cd backend && npm run dev",
     "client": "cd frontend && npm run dev",
