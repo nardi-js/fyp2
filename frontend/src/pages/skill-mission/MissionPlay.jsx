@@ -649,6 +649,14 @@ const MissionPlay = () => {
 
         {/* Split Panel Layout */}
         <GamePanel
+          leftPanelClassName={
+            showMapView && !isAnswering
+              ? ""
+              : "bg-transparent shadow-none border-0 min-h-0"
+          }
+          leftPanelContentClassName={
+            showMapView && !isAnswering ? "" : "min-h-0"
+          }
           leftPanel={
             <div className="h-full flex flex-col gap-4">
               {/* Status Indicator */}

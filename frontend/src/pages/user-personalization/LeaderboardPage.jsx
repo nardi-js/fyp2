@@ -31,6 +31,7 @@ import {
  */
 const LeaderboardPage = () => {
   const user = useAuthStore((state) => state.user);
+  const currentUserId = user?._id || user?.id;
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [sortBy, setSortBy] = useState("totalXP");
@@ -367,7 +368,7 @@ const LeaderboardPage = () => {
                   <LeaderboardCard
                     key={ranking.userId}
                     {...ranking}
-                    isCurrentUser={ranking.userId === user?._id}
+                    isCurrentUser={ranking.userId === currentUserId}
                   />
                 ))}
               </div>
@@ -419,7 +420,7 @@ const LeaderboardPage = () => {
                     <LeaderboardCard
                       rank={index + 1}
                       {...competitor}
-                      isCurrentUser={competitor.userId === user?._id}
+                      isCurrentUser={competitor.userId === currentUserId}
                     />
                     {competitor.levelDifference !== 0 && (
                       <div

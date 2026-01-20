@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import { getDefaultAvatarUrl } from "../../../utils/avatar.js";
 
 /**
  * User Schema
@@ -34,7 +35,9 @@ const userSchema = new mongoose.Schema(
     },
     profileImage: {
       type: String,
-      default: "",
+      default: function () {
+        return getDefaultAvatarUrl(this);
+      },
     },
     bio: {
       type: String,
@@ -125,6 +128,10 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: [0, "Streak cannot be negative"],
+    },
+    lastActive: {
+      type: Date,
+      default: null,
     },
     lastLoginDate: {
       type: Date,

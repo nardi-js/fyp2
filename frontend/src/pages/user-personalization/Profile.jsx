@@ -132,7 +132,9 @@ const Profile = () => {
         <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-slate-900 via-teal-600 to-sky-600 bg-clip-text text-transparent">
           Profile
         </h1>
-        <p className="text-slate-700">View your stats and achievements</p>
+        <p className="text-slate-700">
+          View your stats and achievements
+        </p>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
@@ -141,11 +143,15 @@ const Profile = () => {
           animate={{ opacity: 1, x: 0 }}
           className="lg:col-span-1 h-full"
         >
-          <div className="game-card p-6 rounded-xl h-full flex flex-col">
+          <div className="game-card p-6 rounded-2xl h-full flex flex-col relative overflow-hidden">
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-400 via-sky-400 to-indigo-400" />
+            <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-sky-200/40 blur-2xl" />
             {/* Title Header with RPG Icons */}
             <div className="flex items-center gap-2 mb-6">
               <Shield className="w-5 h-5 text-sky-500" />
-              <h3 className="text-xl font-bold">Hero Profile</h3>
+              <h3 className="text-xl font-bold text-slate-900">
+                Hero Profile
+              </h3>
               <Sword className="w-5 h-5 text-teal-500" />
             </div>
 
@@ -163,7 +169,7 @@ const Profile = () => {
 
                 {/* Avatar */}
                 <div
-                  className="w-28 h-28 bg-gradient-to-br from-teal-500 to-sky-500 rounded-full flex items-center justify-center text-4xl font-bold mx-auto cursor-pointer relative overflow-hidden"
+                  className="w-28 h-28 bg-gradient-to-br from-teal-500 to-sky-500 rounded-full flex items-center justify-center text-4xl font-bold mx-auto cursor-pointer relative overflow-hidden ring-4 ring-white/80 shadow-xl"
                   onClick={handleImageClick}
                 >
                   {previewImage || profile?.profileImage ?
@@ -194,7 +200,7 @@ const Profile = () => {
                 <button
                   onClick={handleImageClick}
                   disabled={uploading}
-                  className="absolute bottom-0 right-0 bg-gradient-to-r from-teal-500 to-sky-500 rounded-full p-2 shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50"
+                  className="absolute bottom-0 right-0 bg-gradient-to-r from-teal-500 to-sky-500 rounded-full p-2 shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 ring-2 ring-white"
                 >
                   <Upload className="w-4 h-4 text-white" />
                 </button>
@@ -202,12 +208,14 @@ const Profile = () => {
               <h2 className="text-xl font-bold mt-3 mb-1">
                 {profile?.username}
               </h2>
-              <p className="text-slate-600 text-sm">{profile?.email}</p>
+              <p className="text-slate-600 text-sm">
+                {profile?.email}
+              </p>
             </div>
 
             {/* Stats */}
             <div className="space-y-3 flex-grow flex flex-col justify-end">
-              <div className="p-3 bg-white/80 rounded-lg border border-slate-300">
+              <div className="p-3 bg-white/90 rounded-lg border border-slate-200 shadow-sm">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">⚔️</span>
@@ -218,7 +226,7 @@ const Profile = () => {
                   </span>
                 </div>
               </div>
-              <div className="p-3 bg-white/80 rounded-lg border border-slate-300">
+              <div className="p-3 bg-white/90 rounded-lg border border-slate-200 shadow-sm">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">⭐</span>
@@ -229,7 +237,7 @@ const Profile = () => {
                   </span>
                 </div>
               </div>
-              <div className="p-3 bg-white/80 rounded-lg border border-slate-300">
+              <div className="p-3 bg-white/90 rounded-lg border border-slate-200 shadow-sm">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">🔥</span>
@@ -244,7 +252,7 @@ const Profile = () => {
 
             {/* Character Customization */}
             {profile?.character && (
-              <div className="mt-4 p-4 bg-gradient-to-br from-teal-50 to-sky-50 rounded-lg border border-teal-200">
+              <div className="mt-4 p-4 bg-gradient-to-br from-teal-50 to-sky-50 rounded-xl border border-teal-200 shadow-sm">
                 <div className="flex items-center gap-2 mb-3">
                   <Palette className="w-4 h-4 text-teal-500" />
                   <h4 className="text-sm font-bold text-slate-800">
@@ -266,47 +274,51 @@ const Profile = () => {
           animate={{ opacity: 1, x: 0 }}
           className="lg:col-span-2 h-full"
         >
-          <div className="game-card p-6 rounded-xl h-full">
+          <div className="game-card p-6 rounded-2xl h-full relative overflow-hidden">
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-300 via-sky-300 to-teal-300" />
+            <div className="absolute -left-12 -top-12 h-32 w-32 rounded-full bg-amber-100/60 blur-2xl" />
             {/* Title Header with RPG Icons */}
             <div className="flex items-center gap-2 mb-6">
               <Trophy className="w-5 h-5 text-game-gold" />
-              <h3 className="text-xl font-bold">Statistics</h3>
+              <h3 className="text-xl font-bold text-slate-900">
+                Statistics
+              </h3>
               <Zap className="w-5 h-5 text-sky-500" />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 bg-white/80 rounded-lg border border-slate-300">
+              <div className="p-4 bg-white/90 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3 mb-2">
                   <Trophy className="w-5 h-5 text-game-gold" />
                   <span className="text-slate-700">Achievements</span>
                 </div>
-                <p className="text-2xl font-bold">
+                <p className="text-2xl font-bold text-slate-900">
                   {profile?.achievements?.length || 0}
                 </p>
               </div>
-              <div className="p-4 bg-white/80 rounded-lg border border-slate-300">
+              <div className="p-4 bg-white/90 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3 mb-2">
                   <Zap className="w-5 h-5 text-sky-500" />
                   <span className="text-slate-700">Active Skills</span>
                 </div>
-                <p className="text-2xl font-bold">
+                <p className="text-2xl font-bold text-slate-900">
                   {profile?.activeSkills?.length || 0}
                 </p>
               </div>
-              <div className="p-4 bg-white/80 rounded-lg border border-slate-300">
+              <div className="p-4 bg-white/90 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3 mb-2">
                   <Trophy className="w-5 h-5 text-emerald-500" />
                   <span className="text-slate-700">Completed Skills</span>
                 </div>
-                <p className="text-2xl font-bold">
+                <p className="text-2xl font-bold text-slate-900">
                   {profile?.completedSkills?.length || 0}
                 </p>
               </div>
-              <div className="p-4 bg-white/80 rounded-lg border border-slate-300">
+              <div className="p-4 bg-white/90 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3 mb-2">
                   <Heart className="w-5 h-5 text-red-400" />
                   <span className="text-slate-700">Health</span>
                 </div>
-                <p className="text-2xl font-bold">
+                <p className="text-2xl font-bold text-slate-900">
                   {profile?.darah}/{profile?.maxDarah}
                 </p>
               </div>
@@ -325,7 +337,7 @@ const Profile = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
+              <div className="grid grid-cols-4 md:grid-cols-6 gap-3 bg-white/70 border border-slate-200 rounded-2xl p-4">
                 {profile?.allAchievements?.map((achievement) => (
                   <motion.div
                     key={achievement._id}

@@ -28,7 +28,7 @@ const WritingPrompt = ({ content, answer, onAnswerChange, onSubmit }) => {
 
       <div>
         <div className="flex justify-between items-center mb-2">
-          <label className="block text-sm font-medium text-gray-300">
+          <label className="block text-sm font-medium text-slate-600">
             Your Response
           </label>
           <div className="flex items-center gap-2">
@@ -53,7 +53,7 @@ const WritingPrompt = ({ content, answer, onAnswerChange, onSubmit }) => {
           value={answer || ''}
           onChange={(e) => onAnswerChange(e.target.value)}
           placeholder="Write your response here..."
-          className="w-full h-48 md:h-64 p-3 md:p-4 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-game-pink transition-colors text-xs md:text-sm text-white resize-none"
+          className="w-full h-48 md:h-64 p-3 md:p-4 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-game-pink focus:ring-2 focus:ring-game-pink/20 transition-colors text-xs md:text-sm text-slate-800 placeholder:text-slate-400 shadow-sm resize-none"
         />
       </div>
 

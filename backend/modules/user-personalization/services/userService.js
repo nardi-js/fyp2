@@ -4,6 +4,7 @@ import Mission from '../../skill-mission/models/Mission.js';
 import UserMission from '../../skill-mission/models/UserMission.js';
 import { XP_REWARDS, LEVEL_SYSTEM } from '../../../constants/index.js';
 import { NotFoundError, ValidationError, AuthenticationError } from '../../../utils/asyncHandler.js';
+import { getDefaultAvatarUrl } from '../../../utils/avatar.js';
 
 /**
  * User Service
@@ -29,6 +30,12 @@ export async function getProfile(userId) {
     throw new NotFoundError('User not found');
   }
 
+  if (!user.profileImage) {
+    const profileImage = getDefaultAvatarUrl(user);
+    await User.updateOne({ _id: user._id }, { $set: { profileImage } });
+    user.profileImage = profileImage;
+  }
+
   return user;
 }
 
@@ -51,11 +58,17 @@ export async function getDashboard(userId) {
     throw new NotFoundError('User not found');
   }
 
+  let profileImage = user.profileImage;
+  if (!profileImage) {
+    profileImage = getDefaultAvatarUrl(user);
+    await User.updateOne({ _id: user._id }, { $set: { profileImage } });
+  }
+
   // Parallel queries for better performance
   const [activeSkills, recentMissions] = await Promise.all([
     Skill.find({ _id: { $in: user.activeSkills || [] } }).lean(),
-    UserMission.find({ user: userId })
-      .populate('mission')
+    UserMission.find({ userId })
+      .populate('missionId')
       .sort({ completedAt: -1 })
       .limit(5)
       .lean()
@@ -73,7 +86,7 @@ export async function getDashboard(userId) {
     // User info
     username: user.username,
     email: user.email,
-    profileImage: user.profileImage,
+    profileImage,
     bio: user.bio,
     
     // Level and XP

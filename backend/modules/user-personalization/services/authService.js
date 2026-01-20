@@ -8,6 +8,7 @@ import {
   NotFoundError,
 } from "../../../utils/asyncHandler.js";
 import { generateSkillRecommendations } from "../../skill-mission/services/recommendationService.js";
+import { getDefaultAvatarUrl } from "../../../utils/avatar.js";
 
 /**
  * Authentication Service
@@ -53,6 +54,15 @@ export async function register(userData) {
     achievements: [],
   });
 
+  let profileImage = user.profileImage;
+  if (!profileImage) {
+    profileImage = getDefaultAvatarUrl(user);
+    await User.updateOne(
+      { _id: user._id },
+      { $set: { profileImage } }
+    );
+  }
+
   // Generate JWT token
   const token = jwt.sign(
     { userId: user._id, email: user.email },
@@ -72,6 +82,7 @@ export async function register(userData) {
       darah: user.darah,
       maxDarah: user.maxDarah,
       streak: user.streak,
+      profileImage,
       hasCompletedOnboarding: user.hasCompletedOnboarding || false,
       character: user.character || {
         body: "warrior",
@@ -106,6 +117,15 @@ export async function login(email, password) {
     throw new AuthenticationError("Invalid email or password");
   }
 
+  let profileImage = user.profileImage;
+  if (!profileImage) {
+    profileImage = getDefaultAvatarUrl(user);
+    await User.updateOne(
+      { _id: user._id },
+      { $set: { profileImage } }
+    );
+  }
+
   // Generate JWT token
   const token = jwt.sign(
     { userId: user._id, email: user.email },
@@ -125,6 +145,7 @@ export async function login(email, password) {
       darah: user.darah,
       maxDarah: user.maxDarah,
       streak: user.streak,
+      profileImage,
       hasCompletedOnboarding: user.hasCompletedOnboarding || false,
       character: user.character || {
         body: "warrior",
@@ -201,6 +222,8 @@ export async function completeOnboarding(userId, onboardingData) {
     throw new NotFoundError("User not found");
   }
 
+  const profileImage = user.profileImage || getDefaultAvatarUrl(user);
+
   // Generate new JWT token with updated user data
   const token = jwt.sign(
     { userId: user._id, email: user.email },
@@ -225,6 +248,7 @@ export async function completeOnboarding(userId, onboardingData) {
       darah: user.darah,
       maxDarah: user.maxDarah,
       streak: user.streak,
+      profileImage,
       hasCompletedOnboarding: user.hasCompletedOnboarding,
       character: user.character,
       interests: user.interests,

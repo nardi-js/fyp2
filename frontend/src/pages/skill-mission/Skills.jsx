@@ -141,11 +141,12 @@ const Skills = () => {
               className="block h-full"
               onMouseEnter={() => preloadManager.preloadMissions(skill._id)}
             >
-              <div className="game-card p-6 rounded-xl h-full min-h-[280px] flex flex-col">
+              <div className="game-card skill-card p-6 rounded-xl h-full min-h-[280px] flex flex-col relative overflow-hidden">
+                <div className="skill-card__glow" aria-hidden="true" />
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div 
-                      className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl flex-shrink-0 shadow-lg shadow-black/20"
+                      className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl flex-shrink-0 shadow-lg shadow-black/20 skill-card__icon"
                       style={{ backgroundColor: `${skill.color}20`, border: `1px solid ${skill.color}40` }}
                     >
                       {skill.icon}
@@ -157,6 +158,11 @@ const Skills = () => {
                           <Shield className="w-3 h-3" />
                           {skill.difficulty}
                         </span>
+                        {skill.category && (
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                            {skill.category}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

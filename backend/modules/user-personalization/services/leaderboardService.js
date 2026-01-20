@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import { NotFoundError } from "../../../utils/asyncHandler.js";
+import { getDefaultAvatarUrl } from "../../../utils/avatar.js";
 
 /**
  * Leaderboard Service
@@ -51,7 +52,7 @@ export async function getGlobalLeaderboard({
     rank: skip + index + 1,
     userId: user._id,
     username: user.username || "Anonymous",
-    profileImage: user.profileImage,
+    profileImage: user.profileImage || getDefaultAvatarUrl(user),
     character: user.character,
     level: user.level,
     totalXP: user.totalXP || 0,
@@ -131,7 +132,7 @@ export async function getUserRank(userId, sortBy = "totalXP") {
     rank: Math.max(1, rank - 2) + index,
     userId: u._id,
     username: u.username || "Anonymous",
-    profileImage: u.profileImage,
+    profileImage: u.profileImage || getDefaultAvatarUrl(u),
     character: u.character,
     level: u.level,
     totalXP: u.totalXP || 0,
@@ -146,16 +147,18 @@ export async function getUserRank(userId, sortBy = "totalXP") {
     hasCompletedOnboarding: true,
   });
 
+  const safeTotalUsers = totalUsers || 1;
+
   return {
     rank,
     totalUsers,
-    percentile: Math.round((1 - rank / totalUsers) * 100),
+    percentile: Math.round((1 - rank / safeTotalUsers) * 100),
     user: {
-      userId: user._id,
-      username: user.username || "Anonymous",
-      profileImage: user.profileImage,
-      character: user.character,
-      level: user.level,
+    userId: user._id,
+    username: user.username || "Anonymous",
+    profileImage: user.profileImage || getDefaultAvatarUrl(user),
+    character: user.character,
+    level: user.level,
       totalXP: user.totalXP || 0,
       streak: user.streak || 0,
       completedMissionsCount: user.completedMissionsCount || 0,
@@ -282,7 +285,7 @@ export async function getNearbyCompetitors(userId, range = 5) {
   return competitors.map((competitor) => ({
     userId: competitor._id,
     username: competitor.username || "Anonymous",
-    profileImage: competitor.profileImage,
+    profileImage: competitor.profileImage || getDefaultAvatarUrl(competitor),
     character: competitor.character,
     level: competitor.level,
     totalXP: competitor.totalXP || 0,

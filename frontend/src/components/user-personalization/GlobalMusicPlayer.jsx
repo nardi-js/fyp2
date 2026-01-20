@@ -42,26 +42,26 @@ const GlobalMusicPlayer = () => {
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-24 right-6 z-50 w-80 bg-game-dark/95 backdrop-blur-lg border border-blue-500/30 rounded-xl p-4 shadow-2xl"
+            className="fixed bottom-24 right-6 z-50 w-80 bg-white/95 backdrop-blur-lg border border-sky-200/70 rounded-xl p-4 shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-4 bg-sky-50 border border-sky-200/70 rounded-lg px-3 py-2">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-sky-400 rounded-lg flex items-center justify-center">
                   <Music className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white truncate max-w-[180px]">
+                  <p className="text-sm font-semibold text-slate-800 truncate max-w-[180px]">
                     {currentTrackName}
                   </p>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-slate-500">
                     {isPlaying ? '♪ Now Playing' : 'Paused'}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setShowPlayer(false)}
-                className="p-1 text-gray-400 hover:text-white"
+                className="p-1 text-slate-500 hover:text-slate-800"
               >
                 <ChevronUp className="w-5 h-5 rotate-180" />
               </button>
@@ -84,10 +84,10 @@ const GlobalMusicPlayer = () => {
             </div>
 
             {/* Volume Control */}
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-4 bg-white border border-slate-200 rounded-lg px-3 py-2">
               <button
                 onClick={toggleMute}
-                className="p-2 text-gray-400 hover:text-white transition-colors"
+                className="p-2 text-slate-500 hover:text-slate-800 transition-colors"
               >
                 {isMuted ? (
                   <VolumeX className="w-5 h-5" />
@@ -102,27 +102,27 @@ const GlobalMusicPlayer = () => {
                 step="0.01"
                 value={volume}
                 onChange={(e) => changeVolume(parseFloat(e.target.value))}
-                className="flex-1 h-2 bg-white/20 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-gradient-to-r [&::-webkit-slider-thumb]:from-blue-500 [&::-webkit-slider-thumb]:to-sky-400 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer"
+                className="flex-1 h-2 bg-slate-200 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-gradient-to-r [&::-webkit-slider-thumb]:from-blue-500 [&::-webkit-slider-thumb]:to-sky-400 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer"
               />
-              <span className="text-xs text-gray-400 w-8">{Math.round(volume * 100)}%</span>
+              <span className="text-xs text-slate-500 w-8">{Math.round(volume * 100)}%</span>
             </div>
 
             {/* Track List */}
             <div className="border-t border-white/10 pt-4">
-              <p className="text-xs text-gray-400 mb-2">Select Track</p>
-              <div className="space-y-1 max-h-40 overflow-y-auto">
+              <p className="text-xs text-slate-500 mb-2">Select Track</p>
+              <div className="space-y-1 max-h-40 overflow-y-auto bg-slate-50 border border-slate-200 rounded-lg p-2">
                 {tracks.map((track) => (
                   <button
                     key={track.src}
                     onClick={() => changeTrack(track.src)}
                     className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-all flex items-center gap-2 ${
                       currentTrack === track.src
-                        ? 'bg-blue-500/30 text-white'
-                        : 'text-gray-400 hover:bg-white/5 hover:text-white'
+                        ? 'bg-sky-100 text-slate-800 border border-sky-300'
+                        : 'text-slate-600 hover:bg-white hover:text-slate-900'
                     }`}
                   >
                     {currentTrack === track.src && isPlaying && (
-                      <span className="text-sky-400">♪</span>
+                      <span className="text-sky-500">♪</span>
                     )}
                     <span className={currentTrack === track.src ? 'ml-0' : 'ml-5'}>
                       {track.name}
@@ -133,7 +133,7 @@ const GlobalMusicPlayer = () => {
             </div>
 
             {/* Tip */}
-            <p className="text-xs text-gray-500 mt-3 text-center">
+            <p className="text-xs text-slate-400 mt-3 text-center">
               Music plays automatically on interaction
             </p>
           </motion.div>

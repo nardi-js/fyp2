@@ -3,11 +3,12 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { useEffect } from "react";
 import { useAuthStore } from "./store/user-personalization/authStore";
-import { MusicProvider } from "./context/user-personalization/MusicContext";
+import { MusicProvider, useMusic } from "./context/user-personalization/MusicContext";
 import { preloadManager } from "./lib/preload";
 import GlobalMusicPlayer from "./components/user-personalization/GlobalMusicPlayer";
 import Layout from "./components/user-personalization/Layout";
@@ -90,7 +91,8 @@ function App() {
             },
           }}
         />
-        <GlobalMusicPlayer />
+        <MusicRouteGuard />
+        <MusicPlayerGate />
         <Routes>
           {/* Public Routes */}
           <Route
@@ -172,6 +174,24 @@ function App() {
       </Router>
     </MusicProvider>
   );
+}
+
+function MusicRouteGuard() {
+  const location = useLocation();
+  const { setSuppressed } = useMusic();
+
+  useEffect(() => {
+    const isAdminRoute = location.pathname.startsWith("/admin");
+    setSuppressed(isAdminRoute);
+  }, [location.pathname, setSuppressed]);
+
+  return null;
+}
+
+function MusicPlayerGate() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith("/admin");
+  return isAdminRoute ? null : <GlobalMusicPlayer />;
 }
 
 function RootRedirect() {

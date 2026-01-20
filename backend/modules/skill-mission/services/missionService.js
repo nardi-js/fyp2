@@ -1,7 +1,6 @@
 import Mission from "../models/Mission.js";
 import UserMission from "../models/UserMission.js";
 import User from "../../user-personalization/models/User.js";
-import * as userService from "../../user-personalization/services/userService.js";
 import { XP_REWARDS, MISSION_STATUS } from "../../../constants/index.js";
 import { NotFoundError } from "../../../utils/asyncHandler.js";
 
@@ -164,13 +163,21 @@ export async function submitMission(userId, missionId, submissionData) {
   let xpResult = { leveledUp: false, level: 1 };
   let newAchievements = [];
 
-  if (success && isFirstCompletion) {
-    xpResult = await userService.addXP(userId, xpEarned);
+  if (!success || !isFirstCompletion) {
+    const user = await User.findById(userId);
+    if (user) {
+      user.updateStreak();
+      await user.save();
+    }
+  }
 
+  if (success && isFirstCompletion) {
     // Update streak and check achievements
     const user = await User.findById(userId);
     if (user) {
       user.updateStreak();
+
+      xpResult = user.addXP(xpEarned);
 
       // Update mission stats (only on first completion)
       user.completedMissionsCount = (user.completedMissionsCount || 0) + 1;
@@ -196,7 +203,7 @@ export async function submitMission(userId, missionId, submissionData) {
     score: score || 0,
     xpEarned,
     leveledUp: xpResult.leveledUp,
-    newLevel: xpResult.level,
+    newLevel: xpResult.newLevel || xpResult.level,
     attempts: userMission.attempts,
     isRetake,
     newAchievements: newAchievements.map((a) => ({

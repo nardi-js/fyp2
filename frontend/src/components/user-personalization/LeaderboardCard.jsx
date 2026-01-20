@@ -8,7 +8,6 @@ import {
   Award,
   Zap,
 } from "lucide-react";
-import CharacterAvatar from "./CharacterAvatar";
 
 /**
  * LeaderboardCard Component
@@ -19,7 +18,6 @@ const LeaderboardCard = ({
   userId,
   username,
   profileImage,
-  character,
   level,
   totalXP,
   streak,
@@ -103,11 +101,9 @@ const LeaderboardCard = ({
           </motion.div>
         </div>
 
-        {/* Character Avatar */}
+        {/* Profile Avatar */}
         <div className="flex-shrink-0">
-          {character ? (
-            <CharacterAvatar character={character} size="sm" />
-          ) : profileImage ? (
+          {profileImage ? (
             <img
               src={profileImage}
               alt={username}

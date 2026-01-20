@@ -17,6 +17,7 @@ export const MusicProvider = ({ children }) => {
   const [volume, setVolume] = useState(0.3);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [currentTrack, setCurrentTrack] = useState('/music/swordland.mp3');
+  const [isSuppressed, setIsSuppressed] = useState(false);
 
   // Initialize audio element
   useEffect(() => {
@@ -61,10 +62,21 @@ export const MusicProvider = ({ children }) => {
     }
   }, [isMuted]);
 
+  // Suppress playback on restricted routes (e.g. admin)
+  useEffect(() => {
+    if (!audioRef.current) return;
+    if (isSuppressed) {
+      audioRef.current.pause();
+      audioRef.current.muted = true;
+      setIsMuted(true);
+      setIsPlaying(false);
+    }
+  }, [isSuppressed]);
+
   // Auto-play on first user interaction
   useEffect(() => {
     const handleFirstInteraction = async () => {
-      if (!hasInteracted) {
+      if (!hasInteracted && !isSuppressed) {
         setHasInteracted(true);
         if (audioRef.current) {
           try {
@@ -95,7 +107,7 @@ export const MusicProvider = ({ children }) => {
   }, [hasInteracted]);
 
   const play = async () => {
-    if (audioRef.current) {
+    if (audioRef.current && !isSuppressed) {
       try {
         await audioRef.current.play();
         setIsPlaying(true);
@@ -115,6 +127,7 @@ export const MusicProvider = ({ children }) => {
   };
 
   const toggle = () => {
+    if (isSuppressed) return;
     if (isPlaying) {
       pause();
     } else {
@@ -141,12 +154,14 @@ export const MusicProvider = ({ children }) => {
       volume,
       hasInteracted,
       currentTrack,
+      isSuppressed,
       play,
       pause,
       toggle,
       toggleMute,
       changeTrack,
-      changeVolume
+      changeVolume,
+      setSuppressed: setIsSuppressed
     }}>
       {children}
     </MusicContext.Provider>

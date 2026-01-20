@@ -1,4 +1,3 @@
-import bcrypt from "bcryptjs";
 import * as userService from "../services/userService.js";
 import { asyncHandler } from "../../../utils/asyncHandler.js";
 import {
@@ -173,18 +172,6 @@ export const changePassword = asyncHandler(async (req, res) => {
     );
   }
 
-  const user = await User.findById(req.userId);
-
-  // Verify current password
-  const isMatch = await bcrypt.compare(currentPassword, user.password);
-  if (!isMatch) {
-    return errorResponse(res, "Current password is incorrect", 400);
-  }
-
-  // Hash new password
-  const salt = await bcrypt.genSalt(10);
-  user.password = await bcrypt.hash(newPassword, salt);
-  await user.save();
-
+  await userService.changePassword(req.userId, currentPassword, newPassword);
   successResponse(res, null, "Password changed successfully");
 });

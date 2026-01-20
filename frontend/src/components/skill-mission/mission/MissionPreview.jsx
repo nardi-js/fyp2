@@ -73,21 +73,21 @@ const MissionPreview = ({
       className="h-full flex flex-col"
     >
       {/* Header */}
-      <div className="flex items-start gap-4 mb-6">
+      <div className="flex items-start gap-4 mb-4">
         <div
-          className="w-16 h-16 rounded-xl flex items-center justify-center text-3xl shadow-lg"
+          className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl shadow-lg"
           style={{ backgroundColor: `${mission.color || "#8b5cf6"}20` }}
         >
           {mission.icon || "📚"}
         </div>
         <div className="flex-1">
-          <h2 className="text-2xl font-bold mb-2 text-slate-900">
+          <h2 className="text-xl font-bold mb-2 text-slate-900">
             {mission.title}
           </h2>
           <div
-            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${statusInfo.bgColor} border ${statusInfo.borderColor}`}
+            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs ${statusInfo.bgColor} border ${statusInfo.borderColor}`}
           >
-            {statusInfo.icon}
+            <span className="text-sm">{statusInfo.icon}</span>
             <span className={`text-sm font-semibold ${statusInfo.color}`}>
               {statusInfo.text}
             </span>
@@ -96,23 +96,23 @@ const MissionPreview = ({
       </div>
 
       {/* Description */}
-      <div className="bg-white/70 p-4 rounded-lg border border-slate-200 mb-4">
+      <div className="bg-white/70 p-3 rounded-lg border border-slate-200 mb-3">
         <h3 className="font-semibold mb-2 text-sm text-slate-500">
           Description
         </h3>
-        <p className="text-slate-700">
+        <p className="text-sm text-slate-700">
           {mission.description || "No description available"}
         </p>
       </div>
 
       {/* Mission Details */}
-      <div className="grid grid-cols-2 gap-3 mb-4">
+      <div className="grid grid-cols-2 gap-3 mb-3">
         <div className="bg-white/70 p-3 rounded-lg border border-slate-200">
           <div className="flex items-center gap-2 mb-1">
             <Zap className="w-4 h-4 text-amber-500" />
             <span className="text-xs text-slate-500">XP Reward</span>
           </div>
-          <p className="text-lg font-bold text-amber-600">
+          <p className="text-base font-bold text-amber-600">
             {mission.xpReward || 0}
           </p>
         </div>
@@ -121,14 +121,14 @@ const MissionPreview = ({
             <Clock className="w-4 h-4 text-sky-500" />
             <span className="text-xs text-slate-500">Duration</span>
           </div>
-          <p className="text-lg font-bold text-sky-600">
+          <p className="text-base font-bold text-sky-600">
             {mission.duration || 10} min
           </p>
         </div>
       </div>
 
       {/* Mission Type */}
-      <div className="bg-teal-50 p-3 rounded-lg border border-teal-200 mb-4">
+      <div className="bg-teal-50 p-3 rounded-lg border border-teal-200 mb-3">
         <div className="flex items-center justify-between">
           <div>
             <span className="text-xs text-slate-500">Mission Type</span>
@@ -136,7 +136,7 @@ const MissionPreview = ({
               {mission.type || "General"}
             </p>
           </div>
-          <div className="text-3xl">
+          <div className="text-2xl">
             {mission.type === "mcq" && "❓"}
             {mission.type === "coding" && "💻"}
             {mission.type === "writing" && "✍️"}
@@ -149,11 +149,11 @@ const MissionPreview = ({
 
       {/* Monster Info */}
       {mission.monster && (
-        <div className="bg-red-500/10 p-4 rounded-lg border border-red-500/30 mb-4">
+        <div className="bg-red-500/10 p-3 rounded-lg border border-red-500/30 mb-3">
           <div className="flex items-center gap-3">
-            <div className="text-4xl">{mission.monster.icon || "👹"}</div>
+            <div className="text-3xl">{mission.monster.icon || "👹"}</div>
             <div className="flex-1">
-              <h4 className="font-semibold text-red-300 mb-1">
+              <h4 className="font-semibold text-red-300 mb-1 text-sm">
                 {mission.monster.name || "Monster"}
               </h4>
               <div className="flex items-center gap-2">
@@ -166,13 +166,13 @@ const MissionPreview = ({
       )}
 
       {/* Action Buttons */}
-      <div className="mt-auto pt-4 border-t border-slate-200">
+      <div className="mt-auto pt-3 border-t border-slate-200">
         {canPlay ? (
           <button
             onClick={onPlay}
-            className="w-full px-6 py-3 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-teal-300/60 transition-all flex items-center justify-center gap-2"
+            className="w-full px-5 py-2.5 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-teal-300/60 transition-all flex items-center justify-center gap-2 text-sm"
           >
-            <Play className="w-5 h-5" />
+            <Play className="w-4 h-4" />
             {status === "completed"
               ? "Play Again"
               : status === "in_progress"
@@ -187,7 +187,7 @@ const MissionPreview = ({
             </p>
           </div>
         )}
-        <p className="text-xs text-center text-slate-500 mt-3">
+        <p className="text-[11px] text-center text-slate-500 mt-2">
           💡 Tip: Double-click mission nodes on the map to start quickly
         </p>
       </div>
