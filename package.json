@@ -4,6 +4,7 @@
   "description": "Gamified Learning Platform with Job Recommendations",
   "type": "module",
   "scripts": {
+    "start": "cd backend && npm start",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "server": "cd backend && npm run dev",
     "client": "cd frontend && npm run dev",
