@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, X } from "lucide-react";
 import { missionService } from "../../services";
 import { cacheManager } from "../../lib/cache";
 import { useAuthStore } from "../../store/user-personalization/authStore";
@@ -25,6 +25,7 @@ const Missions = () => {
   });
   const [selectedMissionIndex, setSelectedMissionIndex] = useState(null);
   const [selectedMission, setSelectedMission] = useState(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   useEffect(() => {
     const cacheKey = `missions_${skillId}`;
@@ -78,6 +79,7 @@ const Missions = () => {
   const handleMissionClick = (index, mission) => {
     setSelectedMissionIndex(index);
     setSelectedMission(mission);
+    setIsSheetOpen(true);
   };
 
   const handleMissionDoubleClick = (index, mission) => {
@@ -93,6 +95,10 @@ const Missions = () => {
     if (selectedMission) {
       navigate(`/mission/${selectedMission._id}`);
     }
+  };
+
+  const handleCloseSheet = () => {
+    setIsSheetOpen(false);
   };
 
   // Find current mission index (first non-completed mission)
@@ -146,6 +152,7 @@ const Missions = () => {
               onMissionDoubleClick={handleMissionDoubleClick}
             />
           }
+          rightPanelClassName="hidden lg:block"
           rightPanel={
             <MissionPreview
               mission={selectedMission}
@@ -162,6 +169,55 @@ const Missions = () => {
           <p className="text-slate-600 text-lg">No missions available</p>
         </div>
       )}
+
+      <AnimatePresence>
+        {isSheetOpen && selectedMission && (
+          <motion.div
+            className="fixed inset-0 z-50 lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.button
+              type="button"
+              aria-label="Close mission preview"
+              className="absolute inset-0 bg-slate-900/40"
+              onClick={handleCloseSheet}
+            />
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", stiffness: 260, damping: 30 }}
+              className="absolute inset-x-0 bottom-0 bg-white rounded-t-2xl shadow-2xl p-5 max-h-[85vh] overflow-auto"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <p className="text-xs text-slate-500 uppercase tracking-wide">
+                    Mission Preview
+                  </p>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    {selectedMission?.title}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCloseSheet}
+                  className="p-2 rounded-full border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <MissionPreview
+                mission={selectedMission}
+                onPlay={handlePlayMission}
+                canPlay={selectedMission?.status !== "locked"}
+                status={selectedMission?.status || "available"}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
