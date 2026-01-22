@@ -23,7 +23,7 @@ const BattleVisualization = ({
     /^(https?:|data:|blob:|\/)/.test(monsterVisual);
 
   return (
-    <div className="relative w-full min-h-[180px] sm:min-h-[220px] md:min-h-[260px] bg-gradient-to-br from-[#180a3d] via-[#2b0f66] to-[#120724] rounded-xl overflow-hidden">
+    <div className="relative w-full h-auto sm:h-full min-h-[180px] sm:min-h-[260px] md:min-h-[300px] bg-gradient-to-br from-[#180a3d] via-[#2b0f66] to-[#120724] rounded-xl overflow-hidden">
       {/* Background effects */}
       <div className="absolute inset-0">
         <motion.div
@@ -53,18 +53,18 @@ const BattleVisualization = ({
       />
 
       {/* Battle Arena Floor */}
-      <div className="absolute bottom-0 w-full h-6 sm:h-8 bg-gradient-to-t from-[#1a0a4a]/70 via-[#1a0a4a]/35 to-transparent" />
+      <div className="absolute bottom-0 w-full h-6 sm:h-10 bg-gradient-to-t from-[#1a0a4a]/70 via-[#1a0a4a]/35 to-transparent" />
 
       <div className="relative h-full flex flex-row items-center justify-between gap-3 sm:gap-0 px-3 sm:px-6 md:px-8 py-2 sm:py-3">
         {/* Player Side - Left */}
         <div className="flex flex-col items-center gap-2 sm:gap-3 z-10 w-[46%] sm:w-auto">
           {/* Player Health Bar */}
-          <div className="bg-slate-950/70 backdrop-blur-sm px-3 sm:px-4 py-1 rounded-lg border border-emerald-400/40 shadow-lg shadow-emerald-500/10 w-full sm:w-auto max-w-[170px]">
-            <div className="flex items-center gap-2 mb-1.5">
+          <div className="bg-slate-950/70 backdrop-blur-sm px-3 sm:px-4 py-1 rounded-lg border border-emerald-400/40 shadow-lg shadow-emerald-500/10 w-full sm:w-auto max-w-[160px] sm:max-w-[190px]">
+            <div className="flex items-center gap-2 mb-1">
               <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400" />
               <span className="text-slate-100 text-xs sm:text-sm font-bold">Hero</span>
             </div>
-            <div className="w-24 sm:w-28 md:w-32 bg-emerald-950/70 rounded-full h-1.5 sm:h-2 overflow-hidden">
+            <div className="w-20 sm:w-28 md:w-32 bg-emerald-950/70 rounded-full h-1.5 sm:h-2.5 overflow-hidden">
               <motion.div
                 className="h-full bg-gradient-to-r from-emerald-400 to-teal-300"
                 initial={{ width: "100%" }}
@@ -72,7 +72,7 @@ const BattleVisualization = ({
                 transition={{ duration: 0.5 }}
               />
             </div>
-            <div className="text-center text-[10px] sm:text-xs text-slate-200 mt-1 font-semibold">
+            <div className="text-center text-[9px] sm:text-xs text-slate-200 mt-1 font-semibold">
               {Math.max(0, playerHealth)}/100
             </div>
           </div>
@@ -99,7 +99,7 @@ const BattleVisualization = ({
                   <img
                     src={playerVisual}
                     alt="Player"
-                    className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover"
+                    className="h-14 w-14 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover"
                     loading="lazy"
                     decoding="async"
                   />
@@ -112,7 +112,7 @@ const BattleVisualization = ({
                 </div>
               </div>
             ) : (
-              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full flex items-center justify-center text-xl sm:text-2xl shadow-2xl shadow-emerald-500/50 ring-4 ring-slate-200/60">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full flex items-center justify-center text-lg sm:text-2xl shadow-2xl shadow-emerald-500/50 ring-4 ring-slate-200/60">
                 🦸
               </div>
             )}
@@ -160,14 +160,14 @@ const BattleVisualization = ({
         {/* Monster Side - Right */}
         <div className="flex flex-col items-center gap-2 sm:gap-3 z-10 w-[46%] sm:w-auto">
           {/* Monster Health Bar */}
-          <div className="bg-slate-950/70 backdrop-blur-sm px-3 sm:px-4 py-1 rounded-lg border border-rose-400/40 shadow-lg shadow-rose-500/10 w-full sm:w-auto max-w-[170px]">
-            <div className="flex items-center gap-2 mb-1.5">
+          <div className="bg-slate-950/70 backdrop-blur-sm px-3 sm:px-4 py-1 rounded-lg border border-rose-400/40 shadow-lg shadow-rose-500/10 w-full sm:w-auto max-w-[160px] sm:max-w-[190px]">
+            <div className="flex items-center gap-2 mb-1">
               <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400" />
               <span className="text-slate-100 text-xs sm:text-sm font-bold">
                 {monster?.name || "Monster"}
               </span>
             </div>
-            <div className="w-24 sm:w-28 md:w-32 bg-rose-950/70 rounded-full h-1.5 sm:h-2 overflow-hidden">
+            <div className="w-20 sm:w-28 md:w-32 bg-rose-950/70 rounded-full h-1.5 sm:h-2.5 overflow-hidden">
               <motion.div
                 className="h-full bg-gradient-to-r from-rose-500 to-amber-400"
                 initial={{ width: "100%" }}
@@ -175,7 +175,7 @@ const BattleVisualization = ({
                 transition={{ duration: 0.5 }}
               />
             </div>
-            <div className="text-center text-[10px] sm:text-xs text-slate-200 mt-1 font-semibold">
+            <div className="text-center text-[9px] sm:text-xs text-slate-200 mt-1 font-semibold">
               {Math.max(0, monsterHealth)}/100
             </div>
           </div>
@@ -196,7 +196,7 @@ const BattleVisualization = ({
                 : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
             }
           >
-            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-gradient-to-br from-rose-600 to-amber-500 rounded-full flex items-center justify-center text-4xl sm:text-5xl shadow-2xl shadow-rose-500/50 ring-4 ring-slate-200/60 overflow-hidden">
+            <div className="w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-gradient-to-br from-rose-600 to-amber-500 rounded-full flex items-center justify-center text-3xl sm:text-5xl shadow-2xl shadow-rose-500/50 ring-4 ring-slate-200/60 overflow-hidden">
               {monsterIsImage ? (
                 <img
                   src={monsterVisual}
