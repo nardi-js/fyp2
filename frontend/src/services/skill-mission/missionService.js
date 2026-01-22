@@ -42,6 +42,12 @@ export const missionService = {
     return response.data.data;
   },
 
+  // Run code against mission test cases
+  runMissionCode: async (missionId, payload) => {
+    const response = await api.post(`/missions/${missionId}/run`, payload);
+    return response.data.data;
+  },
+
   // Submit mission answer
   submitAnswer: async (missionId, questionId, answer) => {
     const response = await api.post(`/missions/${missionId}/submit`, {

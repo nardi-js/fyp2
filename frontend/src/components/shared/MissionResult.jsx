@@ -15,10 +15,10 @@ const MissionResult = ({ type, score, xpEarned, onContinue, skillName }) => {
         animate={{ y: 0 }}
         className={`bg-gradient-to-br ${
           isVictory 
-            ? 'from-purple-900/90 via-blue-900/90 to-purple-800/90' 
-            : 'from-red-900/90 to-orange-900/90'
+            ? 'from-sky-600/90 via-teal-600/90 to-emerald-500/90' 
+            : 'from-rose-700/90 via-red-700/90 to-amber-600/90'
         } p-6 md:p-8 rounded-2xl border-2 ${
-          isVictory ? 'border-purple-500/50' : 'border-red-500'
+          isVictory ? 'border-teal-300/60' : 'border-rose-400/70'
         } max-w-md w-full`}
       >
         <div className="text-center space-y-4 md:space-y-6">
@@ -29,26 +29,26 @@ const MissionResult = ({ type, score, xpEarned, onContinue, skillName }) => {
                 animate={{ scale: 1, rotate: 360 }}
                 transition={{ type: 'spring', duration: 0.8 }}
               >
-                <Trophy className="w-16 h-16 md:w-20 md:h-20 text-yellow-400 mx-auto" />
+              <Trophy className="w-16 h-16 md:w-20 md:h-20 text-amber-200 mx-auto" />
               </motion.div>
               <h2 className="text-2xl md:text-3xl font-bold text-white">Victory!</h2>
               <p className="text-base md:text-lg text-gray-200">
                 Mission Complete! You've earned valuable experience.
               </p>
               <div className="space-y-3">
-                <div className="bg-white/10 p-3 md:p-4 rounded-lg">
+                <div className="bg-white/15 p-3 md:p-4 rounded-lg">
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-300 text-sm md:text-base">Score</span>
-                    <span className="text-xl md:text-2xl font-bold text-purple-300">{score}%</span>
+                    <span className="text-white/80 text-sm md:text-base">Score</span>
+                    <span className="text-xl md:text-2xl font-bold text-white">{score}%</span>
                   </div>
                 </div>
-                <div className="bg-white/10 p-3 md:p-4 rounded-lg">
+                <div className="bg-white/15 p-3 md:p-4 rounded-lg">
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-300 flex items-center gap-2 text-sm md:text-base">
-                      <Star className="w-4 h-4 md:w-5 md:h-5 text-yellow-400" />
+                    <span className="text-white/80 flex items-center gap-2 text-sm md:text-base">
+                      <Star className="w-4 h-4 md:w-5 md:h-5 text-amber-200" />
                       XP Earned
                     </span>
-                    <span className="text-xl md:text-2xl font-bold text-yellow-400">+{xpEarned}</span>
+                    <span className="text-xl md:text-2xl font-bold text-white">+{xpEarned}</span>
                   </div>
                 </div>
               </div>
@@ -60,16 +60,16 @@ const MissionResult = ({ type, score, xpEarned, onContinue, skillName }) => {
                 animate={{ scale: 1 }}
                 transition={{ type: 'spring', duration: 0.5 }}
               >
-                <XCircle className="w-16 h-16 md:w-20 md:h-20 text-red-400 mx-auto" />
+                <XCircle className="w-16 h-16 md:w-20 md:h-20 text-rose-200 mx-auto" />
               </motion.div>
               <h2 className="text-2xl md:text-3xl font-bold text-white">Mission Failed</h2>
               <p className="text-base md:text-lg text-gray-200">
                 Don't give up! Review the material and try again.
               </p>
-              <div className="bg-white/10 p-3 md:p-4 rounded-lg">
+              <div className="bg-white/15 p-3 md:p-4 rounded-lg">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-300 text-sm md:text-base">Score</span>
-                  <span className="text-xl md:text-2xl font-bold text-red-400">{score}%</span>
+                  <span className="text-white/80 text-sm md:text-base">Score</span>
+                  <span className="text-xl md:text-2xl font-bold text-white">{score}%</span>
                 </div>
               </div>
             </>
@@ -81,8 +81,8 @@ const MissionResult = ({ type, score, xpEarned, onContinue, skillName }) => {
             onClick={onContinue}
             className={`w-full px-4 md:px-6 py-3 md:py-4 ${
               isVictory 
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600' 
-                : 'bg-gradient-to-r from-red-600 to-orange-600'
+                ? 'bg-gradient-to-r from-emerald-400 to-sky-500 text-slate-900' 
+                : 'bg-gradient-to-r from-rose-500 to-amber-400 text-slate-900'
             } rounded-lg font-bold text-base md:text-lg hover:shadow-lg transition-all`}
           >
             {isVictory ? 'Continue' : 'Try Again'}

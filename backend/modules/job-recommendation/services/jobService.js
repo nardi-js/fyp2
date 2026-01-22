@@ -1,11 +1,10 @@
 import User from '../../user-personalization/models/User.js';
 import Skill from '../../skill-mission/models/Skill.js';
 import { JobRecommendationCache } from '../models/index.js';
-import { config } from '../../../config/environment.js';
 import { APIError, NotFoundError } from '../../../utils/asyncHandler.js';
 import logger from '../../../utils/logger.js';
 import crypto from 'crypto';
-import { fetchJobsFromJooble, fetchMultiplePagesFromJooble } from './joobleClient.js';
+import { fetchJobsFromJooble } from './joobleClient.js';
 import { extractJobSkills, loadSkillDictionary, normalizeForMatch } from './skillExtraction.js';
 import { computeKeywordBoost, computeLocationMatch, rankJobs, scoreJob } from './jobScoring.js';
 
@@ -171,7 +170,7 @@ const buildCacheKey = ({ location, level, keywords, skillIds, page }) => {
     .sort();
   const normalizedSkills = (skillIds || []).map(String).sort();
   const base = [
-    "v4",
+    "v7",
     normalizedLocation,
     level || '',
     normalizedKeywords.join(','),
@@ -300,7 +299,7 @@ export async function getJobsWithMatching(userId, options = {}) {
  * @returns {Promise<Array>} Recommended jobs
  */
 export async function getRecommendations(userId, options = {}) {
-  const limit = options.limit || 1000;
+  const limit = options.limit || 20;
   const page = options.page || 1;
 
   const {
@@ -335,10 +334,11 @@ export async function getRecommendations(userId, options = {}) {
 
   let jobsData;
   try {
-    jobsData = await fetchMultiplePagesFromJooble({
+    jobsData = await fetchJobsFromJooble({
       keywords: queryKeywords || 'software developer',
       location,
-    }, 5); // Fetch 5 pages to get more jobs
+      page,
+    });
   } catch (error) {
     if (cached) {
       return {
@@ -392,10 +392,9 @@ export async function getRecommendations(userId, options = {}) {
       keywords
     );
 
-    // Calculate score based on user's total skills (not job skills)
-    // This way when user adds more skills, their match % increases
-    const totalUserSkills = Math.max(userSkillIds.length, 1);
-    const skillMatchRatio = allMatchedSkillIds.length / totalUserSkills;
+    // Calculate score based on job skill requirements (matched vs missing)
+    const totalJobSkills = Math.max(allJobSkillIds.length, 1);
+    const skillMatchRatio = allMatchedSkillIds.length / totalJobSkills;
     const locationMatch = computeLocationMatch(job.location, location);
     
     // Score: 70% skill match, 20% location, 10% keyword boost
@@ -444,6 +443,9 @@ export async function getRecommendations(userId, options = {}) {
     missingSkills: job.missingSkills,
   }));
 
+  const pageSize = jobsData.jobs?.length || limit;
+  const total = jobsData.totalCount || ranked.length;
+  const pagedResults = ranked.slice(0, pageSize);
   const payload = {
     source: 'jooble',
     cached: false,
@@ -453,7 +455,11 @@ export async function getRecommendations(userId, options = {}) {
       level,
       keywords,
     },
-    results: ranked,
+    results: pagedResults,
+    total,
+    page,
+    limit: pageSize,
+    hasMore: page * pageSize < total,
   };
 
   try {

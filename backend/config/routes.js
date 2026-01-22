@@ -20,6 +20,11 @@ import { config } from "./environment.js";
  */
 
 export const setupRoutes = (app) => {
+  // Fast root response for accidental hits
+  app.get("/", (req, res) => {
+    res.status(204).end();
+  });
+
   // API Routes
   app.use("/api/auth", authRoutes);
   app.use("/api/user", userRoutes);

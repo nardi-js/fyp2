@@ -6,24 +6,28 @@ import api from '../../lib/api';
  */
 
 export const jobService = {
+  _recommendationsCache: new Map(),
+  _buildRecommendationsKey: ({ page, limit }) =>
+    `${page || 1}:${limit || 0}`,
+
+  peekRecommendations: ({ page = 1, limit } = {}) => {
+    const key = jobService._buildRecommendationsKey({ page, limit });
+    return jobService._recommendationsCache.get(key) || null;
+  },
+
   // Get job recommendations based on user skills
-  getRecommendations: async (force = true) => {
+  getRecommendations: async ({ force = true, limit, page } = {}) => {
+    const key = jobService._buildRecommendationsKey({ page, limit });
+    if (!force && jobService._recommendationsCache.has(key)) {
+      return jobService._recommendationsCache.get(key);
+    }
+
     const response = await api.get('/jobs/recommendations', {
-      params: { force }
+      params: { force, limit, page }
     });
-    return response.data.data;
-  },
-
-  // Get job by ID
-  getJobById: async (jobId) => {
-    const response = await api.get(`/jobs/${jobId}`);
-    return response.data.data;
-  },
-
-  // Generate learning roadmap for a job
-  generateRoadmap: async (jobId) => {
-    const response = await api.get(`/jobs/${jobId}/roadmap`);
-    return response.data.data;
+    const payload = response.data.data;
+    jobService._recommendationsCache.set(key, payload);
+    return payload;
   },
 
   // Search jobs by keyword

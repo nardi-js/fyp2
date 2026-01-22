@@ -17,6 +17,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { userService } from "../../services";
 import { useSoundEffect } from "../../utils/sounds";
 import CharacterAvatar from "./CharacterAvatar";
+import { jobService } from "../../services/job-recommendation/jobService";
+import { cacheManager } from "../../lib/cache";
+import { preloadManager } from "../../lib/preload";
+
+const STATS_CACHE_KEY = "user_stats";
+const STATS_REFRESH_MS = 60000;
 
 const Layout = () => {
   const location = useLocation();
@@ -29,6 +35,48 @@ const Layout = () => {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
   const menuRef = useRef(null);
   const mobileMenuRef = useRef(null);
+  const prefetchRef = useRef({});
+  const statsRef = useRef({ lastFetched: 0, inFlight: false });
+
+  const runPrefetch = async (key, fn) => {
+    if (prefetchRef.current[key]) return;
+    prefetchRef.current[key] = true;
+    try {
+      await fn();
+    } finally {
+      prefetchRef.current[key] = false;
+    }
+  };
+
+  const prefetchDashboard = () =>
+    runPrefetch("dashboard", preloadManager.preloadDashboard);
+
+  const prefetchSkills = () =>
+    runPrefetch("skills", preloadManager.preloadSkills);
+
+  const prefetchLeaderboard = () =>
+    runPrefetch("leaderboard", preloadManager.preloadLeaderboard);
+
+  const prefetchProfile = () =>
+    runPrefetch("profile", preloadManager.preloadProfile);
+
+  const prefetchJobs = () =>
+    runPrefetch("jobs", async () => {
+      const cached = jobService.peekRecommendations({
+        page: 1,
+        limit: 20,
+      });
+      if (cached) return;
+      await jobService.getRecommendations({ page: 1, limit: 20, force: false });
+    });
+
+  const navPrefetchHandlers = {
+    "/": prefetchDashboard,
+    "/skills": prefetchSkills,
+    "/leaderboard": prefetchLeaderboard,
+    "/jobs": prefetchJobs,
+    "/profile": prefetchProfile,
+  };
 
   useEffect(() => {
     const handleResize = () => {
@@ -43,36 +91,61 @@ const Layout = () => {
   }, []);
 
   const navItems = [
-    { path: "/dashboard", icon: Home, label: "Dashboard" },
-    { path: "/dashboard/skills", icon: Sword, label: "Skills" },
-    { path: "/dashboard/leaderboard", icon: Trophy, label: "Leaderboard" },
-    { path: "/dashboard/jobs", icon: Briefcase, label: "Jobs" },
-    { path: "/dashboard/profile", icon: User, label: "Profile" },
+    { path: "/", icon: Home, label: "Dashboard" },
+    { path: "/skills", icon: Sword, label: "Skills" },
+    { path: "/leaderboard", icon: Trophy, label: "Leaderboard" },
+    { path: "/jobs", icon: Briefcase, label: "Jobs" },
+    { path: "/profile", icon: User, label: "Profile" },
   ];
 
   // Fetch latest user stats to keep sidebar in sync
   useEffect(() => {
-    const fetchUserStats = async () => {
+    const cachedStats = cacheManager.get(STATS_CACHE_KEY);
+    if (cachedStats) {
+      setUserStats(cachedStats);
+      updateUser({
+        level: cachedStats.level,
+        xp: cachedStats.xp,
+        totalXP: cachedStats.totalXP,
+      });
+      statsRef.current.lastFetched = Date.now();
+    }
+
+    const fetchUserStats = async ({ force = false } = {}) => {
+      const now = Date.now();
+      if (statsRef.current.inFlight) return;
+      if (!force && now - statsRef.current.lastFetched < STATS_REFRESH_MS) {
+        return;
+      }
+
+      statsRef.current.inFlight = true;
       try {
         const data = await userService.getUserStats();
         setUserStats(data);
+        cacheManager.set(STATS_CACHE_KEY, data);
         // Update the auth store with latest data
         updateUser({
           level: data.level,
           xp: data.xp,
           totalXP: data.totalXP,
         });
+        statsRef.current.lastFetched = Date.now();
       } catch (error) {
         // Silently fail - stats will show default values
+      } finally {
+        statsRef.current.inFlight = false;
       }
     };
 
-    fetchUserStats();
+    fetchUserStats({ force: !cachedStats });
 
-    // Refresh stats every 30 seconds
-    const interval = setInterval(fetchUserStats, 30000);
+    // Refresh stats in the background on a steady cadence
+    const interval = setInterval(
+      () => fetchUserStats({ force: false }),
+      STATS_REFRESH_MS
+    );
     return () => clearInterval(interval);
-  }, [location.pathname]); // Refresh when navigating
+  }, [updateUser]);
 
   // Close mobile menu on navigation
   useEffect(() => {
@@ -105,7 +178,7 @@ const Layout = () => {
 
   const handleSettingsClick = () => {
     setShowSettingsMenu(false);
-    navigate("/dashboard/settings");
+    navigate("/settings");
   };
 
   // Use synced stats from API, fallback to user store
@@ -160,7 +233,7 @@ const Layout = () => {
         {/* User Profile Section - No more Skill Quest logo */}
         {user && (
           <div className="p-4 lg:p-6 border-b border-slate-200">
-            <div className="flex lg:flex-row flex-col items-center gap-3">
+            <div className="flex items-center gap-3">
               {user.profileImage ?
                 <img
                   src={user.profileImage}
@@ -175,8 +248,10 @@ const Layout = () => {
                   {user.username?.charAt(0).toUpperCase()}
                 </div>
               }
-              <div className="hidden lg:block flex-1">
-                <p className="font-semibold text-slate-800">{user.username}</p>
+              <div className="flex-1 text-left">
+                <p className="font-semibold text-slate-800">
+                  {user.username || "Adventurer"}
+                </p>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="text-xs text-amber-600 font-semibold">
                     Level {displayLevel}
@@ -194,11 +269,15 @@ const Layout = () => {
         <nav className="flex-1 p-4 space-y-2">
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
+            const prefetchHandler = navPrefetchHandlers[item.path];
             return (
               <Link
                 key={item.path}
                 to={item.path}
                 onClick={() => playSound("nav")}
+                onMouseEnter={prefetchHandler}
+                onFocus={prefetchHandler}
+                onTouchStart={prefetchHandler}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                   isActive ?
                     "bg-gradient-to-r from-teal-500 to-sky-500 text-white shadow-lg"

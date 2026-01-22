@@ -26,7 +26,7 @@ const Login = () => {
       const data = await authService.login(formData.email, formData.password);
       setAuth(data.user, data.token);
       toast.success("Welcome back!");
-      navigate("/dashboard");
+      navigate("/");
     } catch (error) {
       const errorMessage =
         error.response?.data?.message || "Invalid email or password!";

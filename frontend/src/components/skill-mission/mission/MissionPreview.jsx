@@ -55,16 +55,30 @@ const MissionPreview = ({
         };
       default:
         return {
-          icon: <Target className="w-5 h-5 text-teal-500" />,
+          icon: <Target className="w-5 h-5 text-teal-700" />,
           text: "Available",
-          color: "text-teal-600",
-          bgColor: "bg-teal-50",
-          borderColor: "border-teal-200",
+          color: "text-teal-800",
+          bgColor: "bg-teal-100",
+          borderColor: "border-teal-300",
         };
     }
   };
 
   const statusInfo = getStatusInfo();
+
+  const isFinalBoss = mission.type === "final_boss";
+  const missionTypeLabel = isFinalBoss
+    ? "FINAL BOSS"
+    : mission.type?.toUpperCase() || "GENERAL";
+  const monsterVisual = mission.monster?.image || mission.monster?.icon || "👹";
+  const monsterIsImage =
+    typeof monsterVisual === "string" &&
+    /^(https?:|data:|blob:|\/)/.test(monsterVisual);
+  const headerVisual = isFinalBoss ? monsterVisual : mission.icon || "📚";
+  const headerIsImage = isFinalBoss && monsterIsImage;
+  const headerBgColor = isFinalBoss
+    ? "rgba(239, 68, 68, 0.15)"
+    : `${mission.color || "#8b5cf6"}20`;
 
   return (
     <motion.div
@@ -76,9 +90,19 @@ const MissionPreview = ({
       <div className="flex items-start gap-4 mb-4">
         <div
           className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl shadow-lg"
-          style={{ backgroundColor: `${mission.color || "#8b5cf6"}20` }}
+          style={{ backgroundColor: headerBgColor }}
         >
-          {mission.icon || "📚"}
+          {headerIsImage ? (
+            <img
+              src={headerVisual}
+              alt={mission.monster?.name || mission.title}
+              className="h-10 w-10 rounded-lg object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            headerVisual
+          )}
         </div>
         <div className="flex-1">
           <h2 className="text-xl font-bold mb-2 text-slate-900">
@@ -96,7 +120,7 @@ const MissionPreview = ({
       </div>
 
       {/* Description */}
-      <div className="bg-white/70 p-3 rounded-lg border border-slate-200 mb-3">
+        <div className="bg-white p-3 rounded-lg border border-slate-200 mb-3">
         <h3 className="font-semibold mb-2 text-sm text-slate-500">
           Description
         </h3>
@@ -107,33 +131,43 @@ const MissionPreview = ({
 
       {/* Mission Details */}
       <div className="grid grid-cols-2 gap-3 mb-3">
-        <div className="bg-white/70 p-3 rounded-lg border border-slate-200">
+        <div className="bg-white p-3 rounded-lg border border-slate-200">
           <div className="flex items-center gap-2 mb-1">
             <Zap className="w-4 h-4 text-amber-500" />
-            <span className="text-xs text-slate-500">XP Reward</span>
+            <span className="text-xs text-slate-600">XP Reward</span>
           </div>
-          <p className="text-base font-bold text-amber-600">
+          <p className="text-base font-bold text-amber-700">
             {mission.xpReward || 0}
           </p>
         </div>
-        <div className="bg-white/70 p-3 rounded-lg border border-slate-200">
+        <div className="bg-white p-3 rounded-lg border border-slate-200">
           <div className="flex items-center gap-2 mb-1">
             <Clock className="w-4 h-4 text-sky-500" />
-            <span className="text-xs text-slate-500">Duration</span>
+            <span className="text-xs text-slate-600">Duration</span>
           </div>
-          <p className="text-base font-bold text-sky-600">
+          <p className="text-base font-bold text-sky-700">
             {mission.duration || 10} min
           </p>
         </div>
       </div>
 
       {/* Mission Type */}
-      <div className="bg-teal-50 p-3 rounded-lg border border-teal-200 mb-3">
+      <div
+        className={`p-3 rounded-lg border mb-3 ${
+          isFinalBoss
+            ? "bg-red-100 border-red-300"
+            : "bg-teal-100 border-teal-300"
+        }`}
+      >
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-xs text-slate-500">Mission Type</span>
-            <p className="text-sm font-bold text-teal-600 uppercase mt-1">
-              {mission.type || "General"}
+            <span className="text-xs text-slate-600">Mission Type</span>
+            <p
+              className={`text-sm font-bold uppercase mt-1 ${
+                isFinalBoss ? "text-red-700" : "text-teal-800"
+              }`}
+            >
+              {missionTypeLabel}
             </p>
           </div>
           <div className="text-2xl">
@@ -142,6 +176,7 @@ const MissionPreview = ({
             {mission.type === "writing" && "✍️"}
             {mission.type === "reading" && "📖"}
             {mission.type === "matching" && "🔗"}
+            {mission.type === "final_boss" && "👹"}
             {!mission.type && "📚"}
           </div>
         </div>
@@ -149,16 +184,35 @@ const MissionPreview = ({
 
       {/* Monster Info */}
       {mission.monster && (
-        <div className="bg-red-500/10 p-3 rounded-lg border border-red-500/30 mb-3">
+        <div className="bg-red-100/80 p-3 rounded-lg border border-red-300/60 mb-3">
           <div className="flex items-center gap-3">
-            <div className="text-3xl">{mission.monster.icon || "👹"}</div>
+            <div className="text-3xl">
+              {monsterIsImage ? (
+                <img
+                  src={monsterVisual}
+                  alt={mission.monster.name || "Boss"}
+                  className="h-10 w-10 rounded-lg object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                monsterVisual
+              )}
+            </div>
             <div className="flex-1">
-              <h4 className="font-semibold text-red-300 mb-1 text-sm">
-                {mission.monster.name || "Monster"}
-              </h4>
+              <div className="flex items-center gap-2 mb-1">
+                <h4 className="font-semibold text-red-800 text-sm">
+                  {mission.monster.name || "Monster"}
+                </h4>
+                {isFinalBoss && (
+                  <span className="text-[10px] font-semibold uppercase bg-red-500/30 text-red-800 px-2 py-0.5 rounded-full">
+                    Boss
+                  </span>
+                )}
+              </div>
               <div className="flex items-center gap-2">
-                <Award className="w-4 h-4 text-red-400" />
-                <span className="text-xs text-gray-400">Boss Battle</span>
+                <Award className="w-4 h-4 text-red-600" />
+                <span className="text-xs text-red-700">Boss Battle</span>
               </div>
             </div>
           </div>

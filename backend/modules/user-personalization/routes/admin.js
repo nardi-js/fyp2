@@ -11,6 +11,7 @@ import {
   createMission,
   updateMission,
   deleteMission,
+  uploadMissionMonsterImage,
   getStatistics,
   getAllUsers,
   getUserById,
@@ -20,6 +21,7 @@ import {
   getUserStatistics
 } from '../controllers/adminController.js';
 import { adminAuth } from '../middleware/adminAuth.js';
+import { profileImageUpload } from '../middleware/upload.js';
 
 const router = express.Router();
 
@@ -42,6 +44,12 @@ router.get('/missions/:id', adminAuth, getMissionAdmin);
 router.post('/missions', adminAuth, createMission);
 router.put('/missions/:id', adminAuth, updateMission);
 router.delete('/missions/:id', adminAuth, deleteMission);
+router.post(
+  '/missions/monster-image',
+  adminAuth,
+  profileImageUpload.single('image'),
+  uploadMissionMonsterImage
+);
 
 // User management
 router.get('/users', adminAuth, getAllUsers);

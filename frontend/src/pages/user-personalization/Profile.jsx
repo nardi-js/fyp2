@@ -20,41 +20,35 @@ import {
 import { userService } from "../../services";
 import { cacheManager } from "../../lib/cache";
 import CharacterAvatar from "../../components/user-personalization/CharacterAvatar";
+import LoadingSpinner from "../../components/shared/LoadingSpinner";
 import toast from "react-hot-toast";
 import { useAuthStore } from "../../store/user-personalization/authStore";
 
 const Profile = () => {
   const updateUser = useAuthStore((state) => state.updateUser);
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cachedProfileRef = useRef(cacheManager.get("profile"));
+  const [profile, setProfile] = useState(cachedProfileRef.current);
+  const [loading, setLoading] = useState(!cachedProfileRef.current);
   const [uploading, setUploading] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    fetchProfile();
+    fetchProfile({ showLoader: !cachedProfileRef.current });
   }, []);
 
-  const fetchProfile = async () => {
+  const fetchProfile = async ({ showLoader = true } = {}) => {
     try {
-      // Try cached data first
-      const cached = cacheManager.get("profile");
-      if (cached) {
-        setProfile(cached);
-        setLoading(false);
-
-        // Update in background
-        const data = await userService.getProfile();
-        setProfile(data.user);
-        cacheManager.set("profile", data.user);
-      } else {
-        const data = await userService.getProfile();
-        setProfile(data.user);
-        cacheManager.set("profile", data.user);
-        setLoading(false);
+      if (showLoader) {
+        setLoading(true);
       }
+
+      const data = await userService.getProfile();
+      setProfile(data.user);
+      cacheManager.set("profile", data.user);
     } catch (error) {
       toast.error("Failed to load profile");
+    } finally {
       setLoading(false);
     }
   };
@@ -79,47 +73,29 @@ const Profile = () => {
       return;
     }
 
-    // Upload image
+    const previewUrl = URL.createObjectURL(file);
+    setPreviewImage(previewUrl);
     setUploading(true);
     try {
-      // Convert to base64
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const base64String = reader.result;
-        setPreviewImage(base64String);
-
-        try {
-          const data = await userService.updateProfileImage({
-            profileImage: base64String,
-          });
-          setProfile(data.user);
-          cacheManager.set("profile", data.user);
-          // Update auth store so sidebar reflects the change immediately
-          updateUser({ profileImage: data.user.profileImage });
-          toast.success("Profile picture updated successfully!");
-          setPreviewImage(null);
-        } catch (error) {
-          toast.error(
-            error.response?.data?.message || "Failed to upload image",
-          );
-          setPreviewImage(null);
-        } finally {
-          setUploading(false);
-        }
-      };
-      reader.readAsDataURL(file);
+      const data = await userService.updateProfileImage(file);
+      setProfile(data.user);
+      cacheManager.set("profile", data.user);
+      // Update auth store so sidebar reflects the change immediately
+      updateUser({ profileImage: data.user.profileImage });
+      toast.success("Profile picture updated successfully!");
     } catch (error) {
-      toast.error("Failed to process image");
+      toast.error(
+        error.response?.data?.message || "Failed to upload image",
+      );
+    } finally {
       setUploading(false);
+      setPreviewImage(null);
+      URL.revokeObjectURL(previewUrl);
     }
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
+    return <LoadingSpinner message="Loading profile..." />;
   }
 
   return (

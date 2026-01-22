@@ -5,7 +5,8 @@ import {
   getMissionById,
   startMission,
   submitMission,
-  retryMission
+  retryMission,
+  runMissionCode
 } from '../controllers/missionController.js';
 
 const router = express.Router();
@@ -15,5 +16,6 @@ router.get('/:id', authenticate, getMissionById);
 router.post('/:id/start', authenticate, startMission);
 router.post('/:id/submit', authenticate, submitMission);
 router.post('/:id/retry', authenticate, retryMission);
+router.post('/:id/run', authenticate, runMissionCode);
 
 export default router;

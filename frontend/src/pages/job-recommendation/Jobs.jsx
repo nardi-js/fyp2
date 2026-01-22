@@ -1,48 +1,118 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { Briefcase, MapPin, Clock, TrendingUp, ExternalLink, Eye } from 'lucide-react';
+import { Briefcase, MapPin, Clock, TrendingUp, ExternalLink } from 'lucide-react';
 import { jobService } from '../../services/job-recommendation/jobService';
+import LoadingSpinner from '../../components/shared/LoadingSpinner';
 import toast from 'react-hot-toast';
 
+const PAGE_SIZE = 20;
+
+const sortJobsByMatch = (items) => {
+  return [...items].sort((a, b) => {
+    const matchDiff = (b.matchPercentage || 0) - (a.matchPercentage || 0);
+    if (matchDiff !== 0) return matchDiff;
+    return (b.postedDate?.getTime?.() || 0) - (a.postedDate?.getTime?.() || 0);
+  });
+};
+
+const transformRecommendations = (data) => {
+  if (!data || !Array.isArray(data.results)) {
+    return { jobs: [], totalJobs: 0, hasMore: false };
+  }
+
+  const jobs = data.results.map((job) => {
+    const matchedSkills = Array.isArray(job.matchedSkills)
+      ? job.matchedSkills
+      : [];
+    const missingSkills = Array.isArray(job.missingSkills)
+      ? job.missingSkills
+      : [];
+    const totalSkills = matchedSkills.length + missingSkills.length;
+
+    return {
+      id: job.id,
+      title: job.title,
+      company: job.company,
+      location: job.location,
+      type: "Full-time",
+      category: job.category || "Technology",
+      salary: job.salary,
+      matchPercentage: Math.round((job.skillMatch || 0) * 100),
+      matchedSkills,
+      matchedCount: matchedSkills.length,
+      missingSkills,
+      totalUserSkills: totalSkills,
+      applyLink: job.applyUrl || "#",
+      postedDate: job.postedAt ? new Date(job.postedAt) : new Date(),
+    };
+  });
+
+  return {
+    jobs: sortJobsByMatch(jobs),
+    totalJobs: data.total || jobs.length,
+    hasMore: Boolean(data.hasMore),
+  };
+};
+
 const Jobs = () => {
-  const navigate = useNavigate();
-  const [jobs, setJobs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCache = jobService.peekRecommendations({
+    page: 1,
+    limit: PAGE_SIZE,
+  });
+  const initialData = transformRecommendations(initialCache);
+  const [jobs, setJobs] = useState(initialData.jobs);
+  const [loading, setLoading] = useState(initialData.jobs.length === 0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(
+    initialData.jobs.length ? initialData.hasMore : true
+  );
+  const [totalJobs, setTotalJobs] = useState(initialData.totalJobs);
+  const loadMoreRef = useRef(null);
 
   useEffect(() => {
-    fetchJobs();
+    fetchJobs({
+      page: 1,
+      append: false,
+      showLoader: initialData.jobs.length === 0,
+    });
   }, []);
 
-  const fetchJobs = async () => {
+  const hydrateJobsFromResponse = (data, { append }) => {
+    const { jobs: transformedJobs, totalJobs: total, hasMore: more } =
+      transformRecommendations(data);
+
+    setJobs((prev) => {
+      if (!append) return sortJobsByMatch(transformedJobs);
+      const existingIds = new Set(prev.map((item) => item.id));
+      const merged = [...prev];
+      transformedJobs.forEach((item) => {
+        if (!existingIds.has(item.id)) {
+          merged.push(item);
+        }
+      });
+      return sortJobsByMatch(merged);
+    });
+
+    setTotalJobs(total);
+    setHasMore(more);
+  };
+
+  const fetchJobs = async ({ page: nextPage, append, showLoader = true }) => {
     try {
-      const data = await jobService.getRecommendations();
+      if (append) setLoadingMore(true);
+      else if (showLoader) setLoading(true);
+
+      const data = await jobService.getRecommendations({
+        page: nextPage,
+        limit: PAGE_SIZE,
+        force: false,
+      });
       
       // Transform data from backend to match expected format
       if (data && data.results && Array.isArray(data.results)) {
-        const transformedJobs = data.results.map(job => {
-          const matchedSkills = Array.isArray(job.matchedSkills) ? job.matchedSkills : [];
-          const missingSkills = Array.isArray(job.missingSkills) ? job.missingSkills : [];
-          const totalSkills = matchedSkills.length + missingSkills.length;
-
-          return ({
-          id: job.id,
-          title: job.title,
-          company: job.company,
-          location: job.location,
-          type: 'Full-time', // Default, adjust as needed
-          category: job.category || 'Technology',
-          salary: job.salary,
-          matchPercentage: Math.round((job.skillMatch || 0) * 100),
-          matchedSkills,
-          matchedCount: matchedSkills.length,
-          missingSkills,
-          totalUserSkills: totalSkills,
-          applyLink: job.applyUrl || '#',
-          postedDate: job.postedAt ? new Date(job.postedAt) : new Date()
-        })});
-        
-        setJobs(transformedJobs);
+        hydrateJobsFromResponse(data, { append });
+        setPage(nextPage);
       } else {
         setJobs([]);
       }
@@ -50,18 +120,34 @@ const Jobs = () => {
     } catch (error) {
       console.error('❌ Failed to fetch jobs:', error);
       toast.error('Failed to load jobs. Please try again later.');
-      setJobs([]);
+      if (!append) setJobs([]);
     } finally {
-      setLoading(false);
+      if (showLoader) {
+        setLoading(false);
+      }
+      setLoadingMore(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-game-purple"></div>
-      </div>
+  useEffect(() => {
+    if (!loadMoreRef.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (!entry.isIntersecting) return;
+        if (loading || loadingMore || !hasMore) return;
+        fetchJobs({ page: page + 1, append: true });
+      },
+      { rootMargin: "200px 0px", threshold: 0 }
     );
+
+    observer.observe(loadMoreRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, loading, loadingMore, page]);
+
+  if (loading) {
+    return <LoadingSpinner message="Loading jobs..." />;
   }
 
   return (
@@ -74,7 +160,9 @@ const Jobs = () => {
         <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-teal-500 to-sky-500 bg-clip-text text-transparent">
           Job Recommendations
         </h1>
-        <p className="text-gray-600">Find opportunities that match your skills ({jobs.length} jobs available)</p>
+        <p className="text-gray-600">
+          Find opportunities that match your skills ({totalJobs || jobs.length} jobs available)
+        </p>
       </motion.div>
 
       <div className="space-y-4">
@@ -149,11 +237,11 @@ const Jobs = () => {
                         </div>
 
                         {/* Missing Skills */}
-                        <div className="flex flex-wrap items-center gap-2 mb-2">
-                          <span className="text-xs font-semibold text-slate-500 uppercase">
-                            Missing
-                          </span>
-                          {(job.missingSkills?.length || 0) > 0 ? (
+                        {(job.missingSkills?.length || 0) > 0 && (
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
+                            <span className="text-xs font-semibold text-slate-500 uppercase">
+                              Missing
+                            </span>
                             <div className="flex flex-wrap gap-1.5">
                               {job.missingSkills.slice(0, 5).map((skill, idx) => (
                                 <span
@@ -169,12 +257,8 @@ const Jobs = () => {
                                 </span>
                               )}
                             </div>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-500">
-                              None detected
-                            </span>
-                          )}
-                        </div>
+                          </div>
+                        )}
 
                         {/* Salary Info */}
                         {job.salary && (
@@ -198,24 +282,10 @@ const Jobs = () => {
                           ✓ {job.matchedCount} matches
                         </div>
                       )}
-                      {(!job.matchedSkills || job.matchedSkills.length === 0) &&
-                        job.missingSkills &&
-                        job.missingSkills.length > 0 && (
-                          <div className="text-amber-600">
-                            ✕ {job.missingSkills.length} missing
-                          </div>
-                        )}
                     </div>
 
                     {/* Action Buttons */}
                     <div className="flex flex-col gap-2">
-                      <button
-                        onClick={() => navigate(`/dashboard/jobs/${job.id}`)}
-                        className="w-full px-4 py-2 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg text-sm font-semibold text-center text-white hover:shadow-lg hover:shadow-teal-300/60 transition-all flex items-center justify-center gap-1"
-                      >
-                        <Eye className="w-3 h-3" />
-                        View Details
-                      </button>
                       <a
                         href={job.applyLink}
                         target="_blank"
@@ -233,6 +303,19 @@ const Jobs = () => {
           </motion.div>
         ))}
       </div>
+
+      {hasMore && jobs.length > 0 && (
+        <div className="mt-8 flex flex-col items-center">
+          <div
+            ref={loadMoreRef}
+            className="h-10 w-full"
+            aria-hidden="true"
+          />
+          {loadingMore && (
+            <div className="text-sm text-slate-500">Loading more...</div>
+          )}
+        </div>
+      )}
 
       {jobs.length === 0 && (
         <div className="text-center py-12">

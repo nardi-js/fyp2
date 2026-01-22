@@ -103,10 +103,16 @@ export async function register(userData) {
  * @throws {Error} If credentials are invalid
  */
 export async function login(email, password) {
-  // Find user by email
-  const user = await User.findOne({ email }).select("+password");
+  const normalizedEmail = email?.trim().toLowerCase();
 
-  if (!user) {
+  // Find user by email
+  const user = await User.findOne({ email: normalizedEmail })
+    .select(
+      "email username password level xp totalXP darah maxDarah streak profileImage hasCompletedOnboarding character"
+    )
+    .lean();
+
+  if (!user || !user.password) {
     throw new AuthenticationError("Invalid email or password");
   }
 

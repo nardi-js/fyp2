@@ -14,9 +14,9 @@ import { successResponse } from "../../../utils/responseHelper.js";
  * Get global leaderboard rankings
  */
 export const getGlobalLeaderboard = asyncHandler(async (req, res) => {
-  const { sortBy = "totalXP", limit = 100, page = 1 } = req.query;
+  const { sortBy = "totalXP", limit = 30, page = 1 } = req.query;
 
-  const limitNum = Math.min(parseInt(limit) || 100, 100); // Max 100 per page
+  const limitNum = Math.min(parseInt(limit) || 30, 30); // Max 30 per page
   const pageNum = parseInt(page) || 1;
   const skip = (pageNum - 1) * limitNum;
 
@@ -31,7 +31,7 @@ export const getGlobalLeaderboard = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/leaderboard/my-rank
- * Get current user's rank and nearby competitors
+ * Get current user's rank
  */
 export const getMyRank = asyncHandler(async (req, res) => {
   const userId = req.user._id;
@@ -50,24 +50,4 @@ export const getStats = asyncHandler(async (req, res) => {
   const stats = await leaderboardService.getLeaderboardStats();
 
   successResponse(res, stats, "Stats retrieved successfully");
-});
-
-/**
- * GET /api/leaderboard/nearby-competitors
- * Get nearby competitors within similar level range
- */
-export const getNearbyCompetitors = asyncHandler(async (req, res) => {
-  const userId = req.user._id;
-  const { range = 5 } = req.query;
-
-  const competitors = await leaderboardService.getNearbyCompetitors(
-    userId,
-    parseInt(range) || 5
-  );
-
-  successResponse(
-    res,
-    { competitors },
-    "Nearby competitors retrieved successfully"
-  );
 });

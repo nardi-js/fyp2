@@ -4,17 +4,21 @@ import { User, Save, Eye, EyeOff, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { userService } from '../../services';
 import { useAuthStore } from '../../store/user-personalization/authStore';
+import { cacheManager } from '../../lib/cache';
+import LoadingSpinner from '../../components/shared/LoadingSpinner';
 
 const Settings = () => {
   const { user, updateUser } = useAuthStore();
-  const [loading, setLoading] = useState(true);
+  const cachedProfile = cacheManager.get('profile');
+  const initialProfile = cachedProfile || user;
+  const [loading, setLoading] = useState(!initialProfile);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('personal');
   
   const [formData, setFormData] = useState({
-    username: '',
-    email: '',
-    bio: ''
+    username: initialProfile?.username || '',
+    email: initialProfile?.email || '',
+    bio: initialProfile?.bio || ''
   });
 
   const [passwordData, setPasswordData] = useState({
@@ -30,12 +34,17 @@ const Settings = () => {
   });
 
   useEffect(() => {
-    fetchProfile();
+    fetchProfile({ showLoader: !initialProfile });
   }, []);
 
-  const fetchProfile = async () => {
+  const fetchProfile = async ({ showLoader = true } = {}) => {
     try {
+      if (showLoader) {
+        setLoading(true);
+      }
+
       const data = await userService.getProfile();
+      cacheManager.set('profile', data.user);
       setFormData({
         username: data.user.username || '',
         email: data.user.email || '',
@@ -56,6 +65,8 @@ const Settings = () => {
         bio: formData.bio
       });
       updateUser(data.user);
+      const cached = cacheManager.get('profile') || {};
+      cacheManager.set('profile', { ...cached, ...data.user });
       toast.success('Profile updated successfully!');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to update profile');
@@ -100,11 +111,7 @@ const Settings = () => {
   ];
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
+    return <LoadingSpinner message="Loading settings..." />;
   }
 
   return (

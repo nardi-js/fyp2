@@ -24,7 +24,6 @@ import Missions from "./pages/skill-mission/Missions";
 import MissionPlay from "./pages/skill-mission/MissionPlay";
 import Profile from "./pages/user-personalization/Profile";
 import Jobs from "./pages/job-recommendation/Jobs";
-import JobDetail from "./pages/job-recommendation/JobDetail";
 import Settings from "./pages/user-personalization/Settings";
 import AdminLogin from "./pages/user-personalization/AdminLogin";
 import AdminDashboard from "./pages/user-personalization/AdminDashboard";
@@ -49,7 +48,7 @@ function PrivateRoute({ children }) {
 
 function PublicRoute({ children }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  return isAuthenticated ? <Navigate to="/dashboard" /> : children;
+  return isAuthenticated ? <Navigate to="/" /> : children;
 }
 
 function OnboardingRoute({ children }) {
@@ -61,7 +60,7 @@ function OnboardingRoute({ children }) {
 
   // If onboarding is already completed, redirect to dashboard
   if (user && user.hasCompletedOnboarding) {
-    return <Navigate to="/dashboard" />;
+    return <Navigate to="/" />;
   }
 
   return children;
@@ -139,7 +138,7 @@ function App() {
 
           {/* User Routes */}
           <Route
-            path="/dashboard"
+            path="/"
             element={
               <PrivateRoute>
                 <Layout />
@@ -153,13 +152,12 @@ function App() {
             <Route path="leaderboard" element={<LeaderboardPage />} />
             <Route path="profile" element={<Profile />} />
             <Route path="jobs" element={<Jobs />} />
-            <Route path="jobs/:id" element={<JobDetail />} />
             <Route path="settings" element={<Settings />} />
           </Route>
 
           {/* Mission Play - Full screen without sidebar */}
           <Route
-            path="/dashboard/mission/:id"
+            path="/mission/:id"
             element={
               <PrivateRoute>
                 <MissionPlay />
@@ -167,8 +165,8 @@ function App() {
             }
           />
 
-          {/* Redirect root to welcome or dashboard based on auth */}
-          <Route path="/" element={<RootRedirect />} />
+          {/* Legacy dashboard routes */}
+          <Route path="/dashboard/*" element={<LegacyDashboardRedirect />} />
           <Route path="*" element={<Navigate to="/welcome" />} />
         </Routes>
       </Router>
@@ -194,12 +192,14 @@ function MusicPlayerGate() {
   return isAdminRoute ? null : <GlobalMusicPlayer />;
 }
 
-function RootRedirect() {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  return isAuthenticated ? (
-    <Navigate to="/dashboard" />
-  ) : (
-    <Navigate to="/welcome" />
+function LegacyDashboardRedirect() {
+  const location = useLocation();
+  const nextPath = location.pathname.replace(/^\/dashboard/, "") || "/";
+  return (
+    <Navigate
+      to={`${nextPath}${location.search}${location.hash}`}
+      replace
+    />
   );
 }
 

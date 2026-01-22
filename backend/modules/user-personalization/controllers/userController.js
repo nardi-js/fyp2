@@ -6,19 +6,28 @@ import {
 } from "../../../utils/responseHelper.js";
 import Achievement from "../models/Achievement.js";
 import User from "../models/User.js";
+import cloudinary, {
+  isCloudinaryConfigured,
+} from "../../../config/cloudinary.js";
 
 export const getProfile = asyncHandler(async (req, res) => {
   const user = await userService.getProfile(req.userId);
 
   // Get all achievements to show progress
-  const allAchievements = await Achievement.find().sort({ requirement: 1 });
+  const allAchievements = await Achievement.find()
+    .sort({ requirement: 1 })
+    .lean();
 
   // Check which achievements are earned
+  const earnedIds = new Set(
+    (user.achievements || []).map((achievement) =>
+      (achievement?._id || achievement).toString()
+    )
+  );
+
   const achievementsWithProgress = allAchievements.map((achievement) => {
     let currentValue = 0;
-    let isEarned = user.achievements.some(
-      (a) => a._id.toString() === achievement._id.toString()
-    );
+    let isEarned = earnedIds.has(achievement._id.toString());
 
     // Calculate current progress based on achievement type
     switch (achievement.type) {
@@ -48,7 +57,7 @@ export const getProfile = asyncHandler(async (req, res) => {
     }
 
     return {
-      ...achievement.toObject(),
+      ...achievement,
       isEarned,
       currentValue,
       progress: Math.min(100, (currentValue / achievement.requirement) * 100),
@@ -104,12 +113,46 @@ export const updateProfile = asyncHandler(async (req, res) => {
 export const updateProfileImage = asyncHandler(async (req, res) => {
   const { profileImage } = req.body;
 
-  if (!profileImage) {
-    return errorResponse(res, "Profile image is required", 400);
+  if (!isCloudinaryConfigured()) {
+    return errorResponse(res, "Cloudinary is not configured", 500);
+  }
+
+  const uploadOptions = {
+    folder: "skill-quest/profile-images",
+    resource_type: "image",
+    transformation: [
+      { width: 256, height: 256, crop: "fill", gravity: "face" },
+      { quality: "auto" },
+      { fetch_format: "auto" },
+    ],
+  };
+
+  let imageUrl;
+
+  if (req.file) {
+    const result = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        uploadOptions,
+        (error, uploaded) => {
+          if (error) {
+            reject(error);
+            return;
+          }
+          resolve(uploaded);
+        }
+      );
+      stream.end(req.file.buffer);
+    });
+    imageUrl = result.secure_url;
+  } else if (profileImage?.startsWith("data:")) {
+    const result = await cloudinary.uploader.upload(profileImage, uploadOptions);
+    imageUrl = result.secure_url;
+  } else {
+    return errorResponse(res, "Profile image file is required", 400);
   }
 
   const updatedUser = await userService.updateProfile(req.userId, {
-    profileImage,
+    profileImage: imageUrl,
   });
 
   successResponse(
@@ -149,7 +192,11 @@ export const updateInterests = asyncHandler(async (req, res) => {
 });
 
 export const getDashboard = asyncHandler(async (req, res) => {
-  const dashboardData = await userService.getDashboard(req.userId);
+  const summary =
+    req.query.summary === "1" || req.query.summary === "true";
+  const dashboardData = await userService.getDashboard(req.userId, {
+    summary,
+  });
   successResponse(res, dashboardData);
 });
 
