@@ -13,7 +13,23 @@ import logger from '../utils/logger.js';
 export const setupMiddleware = (app) => {
   // CORS - Allow cross-origin requests
   app.use(cors({
-    origin: config.corsOrigin,
+    origin: (origin, callback) => {
+      // Allow server-to-server or same-origin requests
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      if (config.corsOrigin.includes(origin)) {
+        return callback(null, true);
+      }
+
+      // Allow Vercel preview/production origins.
+      if (/^https:\/\/.*\.vercel\.app$/.test(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
   }));
 

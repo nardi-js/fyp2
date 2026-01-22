@@ -102,84 +102,32 @@ const Landing = () => {
   ];
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-sky-100 via-slate-100 to-amber-100 overflow-hidden relative flex items-center justify-center">
-      {/* Logo - Top Left Corner with Border */}
-      
-
-      {/* Mission Feature - Top Left */}
-      <motion.div
-        className="absolute top-28 left-8 sm:left-12 flex flex-col items-center gap-2"
-        animate={{ y: [-6, 6, -6] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-white/80 border border-cyan-200 rounded-2xl shadow-lg flex items-center justify-center text-3xl">
-          🎯
-        </div>
-        <div
-          className="text-[10px] sm:text-xs font-bold text-cyan-700 bg-white/90 px-2 py-1 rounded-lg border border-cyan-200 shadow-sm"
-          style={{ fontFamily: "'Press Start 2P', monospace" }}
-        >
-          Mission
-        </div>
-      </motion.div>
-
-      {/* Job Recommendation Feature - Top Right */}
-      <motion.div
-        className="absolute top-24 right-10 sm:right-16 flex flex-col items-center gap-2"
-        animate={{ y: [-6, 6, -6] }}
-        transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-white/80 border border-sky-200 rounded-2xl shadow-lg flex items-center justify-center text-3xl">
-          💼
-        </div>
-        <div
-          className="text-[10px] sm:text-xs font-bold text-sky-700 bg-white/90 px-2 py-1 rounded-lg border border-sky-200 shadow-sm"
-          style={{ fontFamily: "'Press Start 2P', monospace" }}
-        >
-          Jobs
-        </div>
-      </motion.div>
-
-      {/* Wave - Left */}
-      <motion.div
-        className="absolute top-1/3 left-12 text-5xl sm:text-6xl lg:text-7xl opacity-15"
-        animate={{
-          x: [-10, 10, -10],
+    <div className="min-h-screen w-full overflow-hidden relative flex items-center justify-center text-slate-900">
+      <div className="absolute inset-0 bg-gradient-to-br from-sky-50 via-amber-50 to-emerald-50" />
+      <div
+        className="absolute inset-0 opacity-80"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 12% 15%, rgba(14, 165, 233, 0.25), transparent 45%), radial-gradient(circle at 80% 10%, rgba(34, 197, 94, 0.18), transparent 45%), radial-gradient(circle at 20% 80%, rgba(251, 191, 36, 0.2), transparent 40%)",
         }}
-        transition={{ duration: 6, repeat: Infinity }}
-      >
-        🌊
-      </motion.div>
-
-      {/* Skills Feature - Bottom Left */}
-      <motion.div
-        className="absolute bottom-28 left-10 sm:left-16 flex flex-col items-center gap-2"
-        animate={{ y: [-6, 6, -6] }}
-        transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <div className="w-14 h-14 sm:w-16 sm:h-16 bg-white/80 border border-violet-200 rounded-2xl shadow-lg flex items-center justify-center text-3xl">
-          ⚔️
-        </div>
-        <div
-          className="text-[10px] sm:text-xs font-bold text-violet-700 bg-white/90 px-2 py-1 rounded-lg border border-violet-200 shadow-sm"
-          style={{ fontFamily: "'Press Start 2P', monospace" }}
-        >
-          Skills
-        </div>
-      </motion.div>
-
-      {/* Coral - Left Bottom */}
-      <div className="absolute bottom-1/3 left-16 text-4xl sm:text-5xl opacity-25">
-        🪸
-      </div>
+      />
+      <div
+        className="absolute inset-0 opacity-25"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, 0.08) 1px, transparent 1px)",
+          backgroundSize: "28px 28px",
+        }}
+      />
+      {/* Decorative floating icons removed to prevent overlap */}
       
       {/* Decorative Bushes - Bottom Center */}
-      <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex gap-3 text-5xl z-0 opacity-80">
+      <div className="absolute bottom-1 left-1/2 -translate-x-1/2 hidden sm:flex gap-3 text-5xl z-0 opacity-80">
         🌳🌳🌳
       </div>
       
       {/* Brick Pattern - Bottom */}
-      <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-amber-500 to-amber-400 z-0" style={{
+      <div className="absolute bottom-0 left-0 right-0 h-20 sm:h-24 bg-gradient-to-t from-amber-500 to-amber-400 z-0" style={{
         backgroundImage: 'repeating-linear-gradient(90deg, #b45309 0px, #b45309 30px, #d97706 30px, #d97706 32px)',
         backgroundSize: '32px 100%'
       }}>
@@ -189,14 +137,14 @@ const Landing = () => {
       </div>
       
       {/* Sun Mascot - Top Right */}
-      <div className="absolute -top-10 -right-8 w-44 h-44 sm:w-52 sm:h-52 z-30 opacity-90">
+      <div className="absolute -top-6 right-0 w-28 h-28 sm:w-36 sm:h-36 lg:w-52 lg:h-52 z-30 opacity-90 pointer-events-none">
         <img src="/picture/sun.png" alt="sun" className="w-full h-full object-contain drop-shadow-xl" />
       </div>
       
       {/* Content Container */}
       <div className="relative z-10 w-full h-full">
       {/* Main Content Container - Split View */}
-      <div className="relative z-10 w-full h-full flex items-center px-4 sm:px-6 lg:px-12">
+      <div className="relative z-10 w-full h-full flex items-center px-4 sm:px-6 lg:px-12 py-10 sm:py-16">
         <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 items-center">
           {/* Left Side - Hero Content */}
           <motion.div
@@ -211,33 +159,89 @@ const Landing = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
+              <div className="flex items-center justify-center lg:justify-start gap-2 mb-4">
+                <span
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold shadow-sm"
+                  style={{ fontFamily: "var(--font-pixel)" }}
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Quest Mode Active
+                </span>
+              </div>
               <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-4 md:mb-6 leading-none">
                 <span
-                  className="bg-gradient-to-r from-slate-900 via-sky-800 to-teal-700 bg-clip-text text-transparent"
+                  className="bg-gradient-to-r from-slate-900 via-sky-700 to-emerald-700 bg-clip-text text-transparent"
                   style={{
-                    fontFamily:
-                      "'Fredoka One', 'Rounded Mplus 1c', 'Arial Rounded MT Bold', sans-serif",
-                    letterSpacing: '0.02em',
+                    fontFamily: "var(--font-display)",
+                    letterSpacing: "0.02em",
+                    textShadow: "0 6px 24px rgba(15, 23, 42, 0.12)",
                   }}
                 >
                   Larvra Learning
                 </span>
               </h1>
-              <div className="flex items-center justify-center lg:justify-start gap-2 text-base sm:text-lg md:text-xl lg:text-2xl font-bold">
-                <span className="text-slate-700">
-                  Level up your future skills in a fun way.
-                </span>
-              </div>
-              <div className="flex items-center justify-center lg:justify-start gap-2 text-base sm:text-lg md:text-xl lg:text-2xl font-bold">
-                <span className="text-slate-700">
-                  Complete missions, develop abilities,
-                </span>
-              </div>
-              <div className="flex items-center justify-center lg:justify-start gap-2 text-base sm:text-lg md:text-xl lg:text-2xl font-bold">
-                <span className="text-slate-700">
-                  and achieve your dream career!
-                </span>
-              </div>
+              <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-semibold text-slate-700">
+                Level up your future skills in a fun way.
+              </p>
+              <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-semibold text-slate-700">
+                Complete missions, collect abilities,
+              </p>
+              <p className="text-base sm:text-lg md:text-xl lg:text-2xl font-semibold text-slate-700">
+                and unlock your dream career!
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="flex flex-wrap items-center justify-center lg:justify-start gap-3"
+            >
+              <button
+                onClick={() => {
+                  setAuthMode("signup");
+                  setError("");
+                  playSound("click");
+                }}
+                className="px-6 py-3 rounded-2xl bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-200/80 hover:-translate-y-0.5 transition-all"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                Start Free Quest
+              </button>
+              <button
+                onClick={() => {
+                  setAuthMode("login");
+                  setError("");
+                  playSound("click");
+                }}
+                className="px-6 py-3 rounded-2xl bg-white/90 border border-slate-200 text-slate-700 font-bold shadow-sm hover:border-emerald-300 hover:text-emerald-700 transition-all"
+              >
+                Continue Journey
+              </button>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.45 }}
+              className="flex flex-wrap items-center justify-center lg:justify-start gap-3"
+            >
+              {[
+                { icon: Star, label: "XP Boosts" },
+                { icon: Shield, label: "Guild Support" },
+                { icon: Zap, label: "Daily Quests" },
+              ].map((perk) => {
+                const PerkIcon = perk.icon;
+                return (
+                  <div
+                    key={perk.label}
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/80 border border-slate-200 text-slate-700 text-sm font-semibold shadow-sm"
+                  >
+                    <PerkIcon className="w-4 h-4 text-amber-500" />
+                    {perk.label}
+                  </div>
+                );
+              })}
             </motion.div>
 
             {/* Stats */}
@@ -247,16 +251,21 @@ const Landing = () => {
               transition={{ delay: 0.5 }}
               className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 pt-4"
             >
-              {stats.map((stat, index) => (
+              {stats.map((stat, index) => {
+                const StatIcon = stat.icon;
+                return (
                 <motion.div
                   key={stat.label}
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.6 + index * 0.1 }}
-                  className="text-center lg:text-left bg-white/80 text-slate-700 px-4 py-3 rounded-2xl border border-slate-200 shadow-sm"
+                  className="text-center lg:text-left game-card text-slate-700 px-4 py-4 rounded-2xl shadow-sm"
                 >
-                  <div className="flex items-center justify-center lg:justify-start gap-2 mb-1">
-                    <div className="text-xl font-bold text-slate-900">
+                  <div className="flex items-center justify-center lg:justify-start gap-2 mb-2">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600">
+                      <StatIcon className="w-5 h-5" />
+                    </div>
+                    <div className="text-2xl font-extrabold text-slate-900">
                       {stat.value}
                     </div>
                   </div>
@@ -264,7 +273,8 @@ const Landing = () => {
                     {stat.label}
                   </div>
                 </motion.div>
-              ))}
+                );
+              })}
             </motion.div>
           </motion.div>
 
@@ -275,9 +285,15 @@ const Landing = () => {
             transition={{ duration: 0.8 }}
             className="relative w-full max-w-md mx-auto lg:mx-20"
           >
-            <div className="bg-white/90 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200">
+            <div className="relative bg-white/90 rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200 min-h-[500px] sm:min-h-[520px]">
+              <div
+                className="absolute -top-6 left-6 px-4 py-2 rounded-full bg-amber-400 text-slate-900 font-bold shadow-md"
+                style={{ fontFamily: "var(--font-pixel)" }}
+              >
+                Guild Portal
+              </div>
               {/* Toggle Buttons */}
-              <div className="flex gap-2 mb-6 p-1 bg-slate-100 rounded-xl">
+              <div className="flex gap-2 mb-6 mt-4 p-1 bg-slate-100 rounded-xl">
                 <button
                   onClick={() => {
                     setAuthMode("login");
@@ -286,9 +302,10 @@ const Landing = () => {
                   }}
                   className={`flex-1 py-3 rounded-2xl font-bold transition-all ${
                     authMode === "login"
-                      ? "bg-gradient-to-r from-teal-500 to-sky-500 text-white shadow-md"
+                      ? "bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-md"
                       : "text-slate-500 hover:text-slate-700"
                   }`}
+                  style={{ fontFamily: "var(--font-pixel)" }}
                 >
                   sign in
                 </button>
@@ -300,19 +317,23 @@ const Landing = () => {
                   }}
                   className={`flex-1 py-3 rounded-2xl font-bold transition-all ${
                     authMode === "signup"
-                      ? "bg-gradient-to-r from-teal-500 to-sky-500 text-white shadow-md"
+                      ? "bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-md"
                       : "text-slate-500 hover:text-slate-700"
                   }`}
+                  style={{ fontFamily: "var(--font-pixel)" }}
                 >
                   sign up
                 </button>
               </div>
 
               <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-teal-500 to-sky-500 rounded-2xl mb-4">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-emerald-500 to-sky-500 rounded-2xl mb-4">
                   <Zap className="w-8 h-8 text-white" />
                 </div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-2">
+                <h2
+                  className="text-2xl font-bold text-slate-900 mb-2"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
                   {authMode === "login" ? "Welcome Back" : "Start Your Quest"}
                 </h2>
                 <p className="text-slate-600 text-sm">
@@ -333,9 +354,10 @@ const Landing = () => {
                 </motion.div>
               )}
 
-              {/* Login Form */}
-              {authMode === "login" && (
-                <form onSubmit={handleLogin} className="space-y-5">
+              <div className="min-h-[280px] sm:min-h-[300px]">
+                {/* Login Form */}
+                {authMode === "login" && (
+                  <form onSubmit={handleLogin} className="space-y-5">
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-2">
                       Email
@@ -403,12 +425,12 @@ const Landing = () => {
                   >
                     {loading ? "Signing in..." : "Sign In"}
                   </button>
-                </form>
-              )}
+                  </form>
+                )}
 
-              {/* Signup Form */}
-              {authMode === "signup" && (
-                <form onSubmit={handleSignup} className="space-y-5">
+                {/* Signup Form */}
+                {authMode === "signup" && (
+                  <form onSubmit={handleSignup} className="space-y-5">
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-2">
                       Email
@@ -475,8 +497,9 @@ const Landing = () => {
                   >
                     {loading ? "Creating account..." : "Sign Up"}
                   </button>
-                </form>
-              )}
+                  </form>
+                )}
+              </div>
             </div>
           </motion.div>
         </div>
