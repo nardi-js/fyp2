@@ -194,7 +194,7 @@ const Layout = () => {
             <span className="text-white font-bold text-lg">SQ</span>
           </div>
           <span className="font-bold text-slate-800 text-lg tracking-wide">
-            Skill Quest
+            Larvra System
           </span>
         </div>
         <button
@@ -230,7 +230,7 @@ const Layout = () => {
           isMobileMenuOpen ? "shadow-2xl" : ""
         }`}
       >
-        {/* User Profile Section - No more Skill Quest logo */}
+        {/* User Profile Section - No more Larvra System logo */}
         {user && (
           <div className="p-4 lg:p-6 border-b border-slate-200">
             <div className="flex items-center gap-3">

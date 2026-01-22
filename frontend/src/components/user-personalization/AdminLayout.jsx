@@ -25,7 +25,7 @@ const AdminLayout = ({ children, title, subtitle, action }) => {
                 </svg>
               </button>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">Skill Quest</h1>
+                <h1 className="text-xl font-bold text-gray-900">Larvra System</h1>
                 <p className="text-xs text-gray-500">Admin Panel</p>
               </div>
             </div>

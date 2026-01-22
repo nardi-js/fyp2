@@ -1,7 +1,7 @@
 {
   "name": "skill-quest-backend",
   "version": "1.0.0",
-  "description": "Backend for Skill Quest",
+  "description": "Backend for Larvra System",
   "type": "module",
   "main": "server.js",
   "scripts": {

@@ -57,7 +57,7 @@ const AdminLogin = () => {
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
             Admin Portal
           </h1>
-          <p className="text-gray-500">Skill Quest Management System</p>
+          <p className="text-gray-500">Larvra System Management System</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
