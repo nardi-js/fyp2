@@ -11,7 +11,7 @@ import logger from './utils/logger.js';
 import './models/index.js';
 
 /**
- * Skill Quest API Server
+ * Larvra System API Server
  * Main application entry point
  */
 

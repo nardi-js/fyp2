@@ -38,7 +38,7 @@ export const setupRoutes = (app) => {
   app.get("/api/health", (req, res) => {
     res.json({
       status: "ok",
-      message: "Skill Quest API is running",
+      message: "Larvra System API is running",
       timestamp: new Date().toISOString(),
     });
   });
