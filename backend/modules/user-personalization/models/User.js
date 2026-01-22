@@ -17,6 +17,7 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       match: [/^\S+@\S+\.\S+$/, "Please enter a valid email"],
+      unique: true,
     },
     password: {
       type: String,
@@ -196,7 +197,6 @@ const userSchema = new mongoose.Schema(
 );
 
 // Indexes for better query performance
-userSchema.index({ email: 1 }, { unique: true });
 userSchema.index({ username: 1 });
 userSchema.index({ level: -1 });
 userSchema.index({ totalXP: -1 });

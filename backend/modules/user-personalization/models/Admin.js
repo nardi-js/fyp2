@@ -6,7 +6,8 @@ const adminSchema = new mongoose.Schema({
     type: String,
     required: true,
     lowercase: true,
-    trim: true
+    trim: true,
+    unique: true
   },
   password: {
     type: String,
@@ -24,8 +25,6 @@ const adminSchema = new mongoose.Schema({
 }, {
   timestamps: true
 });
-
-adminSchema.index({ email: 1 }, { unique: true });
 
 adminSchema.pre('save', async function(next) {
   if (!this.isModified('password')) return next();

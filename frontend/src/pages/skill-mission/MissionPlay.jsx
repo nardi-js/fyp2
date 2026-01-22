@@ -917,7 +917,7 @@ const MissionPlay = () => {
               )}
 
               {/* Battle View */}
-              <div className="flex-1 min-h-[300px]">
+              <div className="flex-none sm:flex-1 min-h-0 sm:min-h-[300px]">
                 <BattleVisualization
                   userCharacter={user?.character}
                   playerImage={user?.profileImage}

@@ -12,10 +12,10 @@ const GamePanel = ({
   const leftPanelHasBg = /\bbg-/.test(leftPanelClassName);
   const rightPanelHasBg = /\bbg-/.test(rightPanelClassName);
 
-  const leftPanelBase = `w-full lg:w-1/2 lg:h-full min-h-[260px] sm:min-h-[340px] lg:min-h-0 ${
+  const leftPanelBase = `w-full lg:w-1/2 lg:h-full min-h-0 sm:min-h-[340px] lg:min-h-0 ${
     leftPanelHasBg ? "" : "bg-white/85"
   } backdrop-blur-sm rounded-2xl shadow-xl overflow-hidden border border-slate-200`;
-  const rightPanelBase = `w-full lg:w-1/2 lg:h-full min-h-[260px] sm:min-h-[340px] lg:min-h-0 ${
+  const rightPanelBase = `w-full lg:w-1/2 lg:h-full min-h-0 sm:min-h-[340px] lg:min-h-0 ${
     rightPanelHasBg ? "" : "bg-white/85"
   } backdrop-blur-sm rounded-2xl shadow-xl overflow-auto border border-slate-200`;
 
@@ -27,7 +27,7 @@ const GamePanel = ({
         animate={{ opacity: 1, x: 0 }}
         className={`${leftPanelBase} ${leftPanelClassName}`}
       >
-        <div className={`h-full min-h-[260px] sm:min-h-[340px] lg:min-h-[420px] overflow-y-auto overflow-x-hidden ${leftPanelContentClassName}`}>
+        <div className={`h-full min-h-0 sm:min-h-[340px] lg:min-h-[420px] overflow-y-auto overflow-x-hidden ${leftPanelContentClassName}`}>
           {leftPanel}
         </div>
       </motion.div>
