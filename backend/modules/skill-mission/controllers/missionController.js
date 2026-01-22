@@ -211,8 +211,10 @@ export const startMission = asyncHandler(async (req, res) => {
     return errorResponse(res, 'Mission is locked', 400);
   }
 
-  userMission.status = 'in_progress';
-  await userMission.save();
+  if (userMission.status !== 'completed') {
+    userMission.status = 'in_progress';
+    await userMission.save();
+  }
 
   successResponse(res, { userMission }, 'Mission started');
 });
