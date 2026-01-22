@@ -124,7 +124,10 @@ const MissionPlay = () => {
         } else {
           // Still have more missions, go to mission list
           setTimeout(() => {
-            navigate(`/missions/${mission.skillId}`);
+            navigate(`/missions/${mission.skillId}`, {
+              replace: true,
+              state: { refresh: Date.now() },
+            });
           }, 3000);
         }
       } else {

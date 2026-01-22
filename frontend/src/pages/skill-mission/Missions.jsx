@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, X } from "lucide-react";
 import { missionService } from "../../services";
@@ -14,6 +14,7 @@ import toast from "react-hot-toast";
 const Missions = () => {
   const { skillId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useAuthStore((state) => state.user);
   const [missions, setMissions] = useState(() => {
     const cached = cacheManager.get(`missions_${skillId}`);
@@ -39,7 +40,7 @@ const Missions = () => {
     }
 
     fetchMissions({ showLoader: !cached });
-  }, [skillId]);
+  }, [skillId, location.state?.refresh]);
 
   const fetchMissions = async ({ showLoader = true } = {}) => {
     try {
@@ -52,6 +53,13 @@ const Missions = () => {
       const data = await missionService.getMissionsBySkillId(skillId);
       setMissions(data.missions);
       cacheManager.set(cacheKey, data.missions);
+      if (selectedMissionIndex !== null) {
+        const nextMission =
+          data.missions[selectedMissionIndex] ||
+          data.missions.find((m) => m._id === selectedMission?._id) ||
+          null;
+        setSelectedMission(nextMission);
+      }
     } catch (error) {
       toast.error("Failed to load missions");
     } finally {
