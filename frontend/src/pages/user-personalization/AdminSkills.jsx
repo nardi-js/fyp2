@@ -4,6 +4,8 @@ import axios from "axios";
 
 const AdminSkills = () => {
   const navigate = useNavigate();
+  const API_BASE_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:5000/api";
   const [skills, setSkills] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -35,7 +37,7 @@ const AdminSkills = () => {
     try {
       const token = localStorage.getItem("adminToken");
       const response = await axios.get(
-        "http://localhost:5000/api/admin/skills",
+        `${API_BASE_URL}/admin/skills`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -56,12 +58,12 @@ const AdminSkills = () => {
     try {
       if (editingSkill) {
         await axios.put(
-          `http://localhost:5000/api/admin/skills/${editingSkill._id}`,
+          `${API_BASE_URL}/admin/skills/${editingSkill._id}`,
           formData,
           { headers: { Authorization: `Bearer ${token}` } }
         );
       } else {
-        await axios.post("http://localhost:5000/api/admin/skills", formData, {
+        await axios.post(`${API_BASE_URL}/admin/skills`, formData, {
           headers: { Authorization: `Bearer ${token}` },
         });
       }
@@ -105,7 +107,7 @@ const AdminSkills = () => {
 
     try {
       const token = localStorage.getItem("adminToken");
-      await axios.delete(`http://localhost:5000/api/admin/skills/${id}`, {
+      await axios.delete(`${API_BASE_URL}/admin/skills/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       fetchSkills();

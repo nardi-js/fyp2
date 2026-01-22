@@ -4,6 +4,8 @@ import axios from "axios";
 
 const AdminUsers = () => {
   const navigate = useNavigate();
+  const API_BASE_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:5000/api";
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -24,7 +26,7 @@ const AdminUsers = () => {
     try {
       const token = localStorage.getItem("adminToken");
       const response = await axios.get(
-        "http://localhost:5000/api/admin/users",
+        `${API_BASE_URL}/admin/users`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -49,7 +51,7 @@ const AdminUsers = () => {
 
     try {
       const token = localStorage.getItem("adminToken");
-      await axios.delete(`http://localhost:5000/api/admin/users/${id}`, {
+      await axios.delete(`${API_BASE_URL}/admin/users/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       alert("User deleted successfully");
@@ -69,7 +71,7 @@ const AdminUsers = () => {
     try {
       const token = localStorage.getItem("adminToken");
       await axios.post(
-        `http://localhost:5000/api/admin/users/${selectedUser._id}/reset-password`,
+        `${API_BASE_URL}/admin/users/${selectedUser._id}/reset-password`,
         { newPassword },
         { headers: { Authorization: `Bearer ${token}` } }
       );

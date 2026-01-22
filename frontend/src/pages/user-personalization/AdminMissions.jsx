@@ -4,6 +4,8 @@ import axios from "axios";
 
 const AdminMissions = () => {
   const navigate = useNavigate();
+  const API_BASE_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:5000/api";
   const [missions, setMissions] = useState([]);
   const [skills, setSkills] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -78,11 +80,11 @@ const AdminMissions = () => {
     try {
       const token = localStorage.getItem("adminToken");
       const [missionsRes, skillsRes] = await Promise.all([
-        axios.get("http://localhost:5000/api/admin/missions", {
+        axios.get(`${API_BASE_URL}/admin/missions`, {
           params: { summary: 1 },
           headers: { Authorization: `Bearer ${token}` },
         }),
-        axios.get("http://localhost:5000/api/admin/skills", {
+        axios.get(`${API_BASE_URL}/admin/skills`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
@@ -149,12 +151,12 @@ const AdminMissions = () => {
 
       if (editingMission) {
         await axios.put(
-          `http://localhost:5000/api/admin/missions/${editingMission._id}`,
+          `${API_BASE_URL}/admin/missions/${editingMission._id}`,
           payload,
           { headers: { Authorization: `Bearer ${token}` } }
         );
       } else {
-        await axios.post("http://localhost:5000/api/admin/missions", payload, {
+        await axios.post(`${API_BASE_URL}/admin/missions`, payload, {
           headers: { Authorization: `Bearer ${token}` },
         });
       }
@@ -179,7 +181,7 @@ const AdminMissions = () => {
     try {
       const token = localStorage.getItem("adminToken");
       const response = await axios.get(
-        `http://localhost:5000/api/admin/missions/${mission._id}`,
+        `${API_BASE_URL}/admin/missions/${mission._id}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       const missionData = response.data.data.mission;
@@ -237,7 +239,7 @@ const AdminMissions = () => {
 
     try {
       const token = localStorage.getItem("adminToken");
-      await axios.delete(`http://localhost:5000/api/admin/missions/${id}`, {
+      await axios.delete(`${API_BASE_URL}/admin/missions/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       fetchData();
@@ -267,7 +269,7 @@ const AdminMissions = () => {
       setMonsterUploadLoading(true);
       setMonsterUploadError("");
       const response = await axios.post(
-        "http://localhost:5000/api/admin/missions/monster-image",
+        `${API_BASE_URL}/admin/missions/monster-image`,
         payload,
         {
           headers: {

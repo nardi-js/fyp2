@@ -4,6 +4,8 @@ import axios from "axios";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
+  const API_BASE_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:5000/api";
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -18,7 +20,7 @@ const AdminLogin = () => {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/admin/login",
+        `${API_BASE_URL}/admin/login`,
         formData
       );
       // The response is wrapped in response.data.data due to successResponse helper
