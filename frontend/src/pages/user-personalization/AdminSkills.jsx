@@ -137,9 +137,9 @@ const AdminSkills = () => {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 shadow-sm">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+        <div className="container mx-auto px-4 sm:px-6 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
               <Link
                 to="/admin/dashboard"
                 className="text-gray-600 hover:text-gray-900"
@@ -156,7 +156,7 @@ const AdminSkills = () => {
                 resetForm();
                 setShowForm(true);
               }}
-              className="px-6 py-2 bg-gray-900 text-white rounded-lg font-semibold hover:bg-gray-800 transition-all"
+              className="px-6 py-2 bg-gray-900 text-white rounded-lg font-semibold hover:bg-gray-800 transition-all w-full sm:w-auto"
             >
               + Add Skill
             </button>
@@ -164,17 +164,17 @@ const AdminSkills = () => {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-8">
+      <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Form Modal */}
         {showForm && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl p-8 max-w-2xl w-full border border-gray-200 max-h-[90vh] overflow-y-auto">
+            <div className="bg-white rounded-2xl p-5 sm:p-8 max-w-2xl w-full border border-gray-200 max-h-[90vh] overflow-y-auto">
               <h2 className="text-2xl font-bold text-gray-900 mb-6">
                 {editingSkill ? "Edit Skill" : "Create New Skill"}
               </h2>
 
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-gray-700 text-sm font-medium mb-2">
                       Title
@@ -221,7 +221,7 @@ const AdminSkills = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-gray-700 text-sm font-medium mb-2">
                       Difficulty
@@ -258,7 +258,7 @@ const AdminSkills = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-gray-700 text-sm font-medium mb-2">
                       XP Reward
@@ -306,7 +306,7 @@ const AdminSkills = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-gray-700 text-sm font-medium mb-2">
                       Prerequisites
@@ -426,7 +426,7 @@ const AdminSkills = () => {
                   </label>
                 </div>
 
-                <div className="flex gap-4 mt-6">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-6">
                   <button
                     type="submit"
                     className="flex-1 bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition-all"
@@ -454,15 +454,15 @@ const AdminSkills = () => {
         {loading ? (
           <div className="text-gray-900 text-center text-2xl">Loading...</div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {skills.map((skill) => (
               <div
                 key={skill._id}
-                className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all"
+                className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all"
               >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="text-4xl">{skill.icon}</div>
-                  <div className="flex gap-2">
+                <div className="flex items-start justify-between mb-4 gap-3">
+                  <div className="text-3xl sm:text-4xl">{skill.icon}</div>
+                  <div className="flex flex-wrap gap-2 justify-end">
                     <button
                       onClick={() => handleEdit(skill)}
                       className="px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded text-sm font-medium"

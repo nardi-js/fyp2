@@ -57,14 +57,14 @@ const AdminDashboard = () => {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 shadow-sm">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
+        <div className="container mx-auto px-4 sm:px-6 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-2xl font-bold text-gray-900">
               Admin Dashboard
             </h1>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white rounded-lg transition-all"
+              className="px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white rounded-lg transition-all w-full sm:w-auto"
             >
               Logout
             </button>
@@ -72,7 +72,7 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-8">
+      <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm">

@@ -582,7 +582,7 @@ const AdminMissions = () => {
             {pairs.map((pair, pIndex) => (
               <div
                 key={pIndex}
-                className="grid grid-cols-2 gap-4 p-4 bg-white/5 rounded-lg"
+                className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-white/5 rounded-lg"
               >
                 <div>
                   <label className="block text-gray-700 text-sm font-medium mb-2">
@@ -916,7 +916,7 @@ const AdminMissions = () => {
             {pairs.map((pair, pIndex) => (
               <div
                 key={pIndex}
-                className="grid grid-cols-2 gap-4 p-4 bg-white/5 rounded-lg"
+                className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-white/5 rounded-lg"
               >
                 <div>
                   <label className="block text-gray-700 text-sm font-medium mb-2">
@@ -1070,9 +1070,9 @@ const AdminMissions = () => {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 shadow-sm">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+        <div className="container mx-auto px-4 sm:px-6 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
               <Link
                 to="/admin/dashboard"
                 className="text-gray-600 hover:text-gray-900"
@@ -1090,7 +1090,7 @@ const AdminMissions = () => {
                 resetForm();
                 setShowForm(true);
               }}
-              className="px-6 py-2 bg-gray-900 text-white rounded-lg font-semibold hover:bg-gray-800 transition-all"
+              className="px-6 py-2 bg-gray-900 text-white rounded-lg font-semibold hover:bg-gray-800 transition-all w-full sm:w-auto"
             >
               + Add Mission
             </button>
@@ -1098,7 +1098,7 @@ const AdminMissions = () => {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-8">
+      <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Filter */}
         <div className="mb-6">
           <label className="block text-gray-700 text-sm font-medium mb-2">
@@ -1121,7 +1121,7 @@ const AdminMissions = () => {
         {/* Form Modal */}
         {showForm && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl p-8 max-w-2xl w-full border border-gray-200 max-h-[90vh] overflow-y-auto">
+            <div className="bg-white rounded-2xl p-5 sm:p-8 max-w-2xl w-full border border-gray-200 max-h-[90vh] overflow-y-auto">
               <h2 className="text-2xl font-bold text-gray-900 mb-6">
                 {editingMission ? "Edit Mission" : "Create New Mission"}
               </h2>
@@ -1200,7 +1200,7 @@ const AdminMissions = () => {
                     </div>
                   ) : (
                     <>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-gray-700 text-sm font-medium mb-2">
                       Title
@@ -1253,7 +1253,7 @@ const AdminMissions = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div>
                     <label className="block text-gray-700 text-sm font-medium mb-2">
                       Type
@@ -1348,7 +1348,7 @@ const AdminMissions = () => {
                   <h3 className="text-gray-900 font-semibold mb-4">
                     Monster Settings
                   </h3>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-gray-700 text-sm font-medium mb-2">
                         Monster Name
@@ -1519,7 +1519,7 @@ const AdminMissions = () => {
                     </>
                   )}
 
-                <div className="flex gap-4 mt-6">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-6">
                   <button
                     type="submit"
                     className="flex-1 bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition-all"
@@ -1552,12 +1552,12 @@ const AdminMissions = () => {
             {filteredMissions.map((mission) => (
               <div
                 key={mission._id}
-                className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all"
+                className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all"
               >
-                <div className="flex items-start justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-xl font-bold text-gray-900">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      <h3 className="text-lg sm:text-xl font-bold text-gray-900">
                         {mission.title}
                       </h3>
                       <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-medium">
@@ -1584,16 +1584,16 @@ const AdminMissions = () => {
                       </span>
                     </div>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                     <button
                       onClick={() => handleEdit(mission)}
-                      className="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded font-medium"
+                      className="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded font-medium w-full sm:w-auto"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(mission._id)}
-                      className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded font-medium"
+                      className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded font-medium w-full sm:w-auto"
                     >
                       Delete
                     </button>
