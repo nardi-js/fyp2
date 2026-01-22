@@ -7,7 +7,6 @@ import { missionService } from "../../services";
 import { cacheManager } from "../../lib/cache";
 import { useAuthStore } from "../../store/user-personalization/authStore";
 import GamePanel from "../../components/skill-mission/mission/GamePanel";
-import MissionMap from "../../components/skill-mission/mission/MissionMap";
 import BattleVisualization from "../../components/skill-mission/mission/BattleVisualization";
 import QuestionProgress from "../../components/skill-mission/mission/QuestionProgress";
 import AnswerOption from "../../components/skill-mission/mission/AnswerOption";
@@ -25,9 +24,6 @@ const MissionPlay = () => {
   const updateUser = useAuthStore((state) => state.updateUser);
 
   const [mission, setMission] = useState(null);
-  const [allMissions, setAllMissions] = useState([]);
-  const [currentMissionIndexInSkill, setCurrentMissionIndexInSkill] =
-    useState(0);
   const [loading, setLoading] = useState(true);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -42,116 +38,62 @@ const MissionPlay = () => {
   const [monsterAttack, setMonsterAttack] = useState(false);
   const [readingComplete, setReadingComplete] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
-  const [showMapView, setShowMapView] = useState(true);
   const [isAnswering, setIsAnswering] = useState(false);
+  const [bossStageIndex, setBossStageIndex] = useState(0);
+  const [bossStageResults, setBossStageResults] = useState([]);
+  const [codingLanguage, setCodingLanguage] = useState("javascript");
+  const [codeRunResult, setCodeRunResult] = useState(null);
+  const [isRunningCode, setIsRunningCode] = useState(false);
+  const [canSubmitCode, setCanSubmitCode] = useState(false);
 
   useEffect(() => {
     fetchMission();
   }, [id]);
 
-  // Auto-switch to battle view when mission loads (show hero and monster immediately)
-  useEffect(() => {
-    if (mission && !loading) {
-      // Automatically show battle view when mission is loaded
-      setShowMapView(false);
+  const isFinalBoss = mission?.type === "final_boss";
+  const bossStages = isFinalBoss ? mission.content?.stages || [] : [];
+  const currentStage = isFinalBoss ? bossStages[bossStageIndex] : null;
+  const activeType = isFinalBoss ? currentStage?.type : mission?.type;
+  const activeContent = isFinalBoss
+    ? currentStage?.content || {}
+    : mission?.content || {};
+  const missionTypeLabel =
+    mission?.type === "final_boss" ? "FINAL BOSS" : mission?.type;
+
+  const resetStageState = ({ resetHealth = true, keepAnswering = true } = {}) => {
+    setCurrentQuestionIndex(0);
+    setAnswers({});
+    setCorrectAnswers(0);
+    setMatchedOptions([]);
+    setReadingComplete(false);
+    setSubmitting(false);
+    setIsAttacking(false);
+    setMonsterAttack(false);
+    setShowVictory(false);
+    setShowDefeat(false);
+    setCodeRunResult(null);
+    setCanSubmitCode(false);
+    if (resetHealth) {
+      setMonsterHealth(100);
+      setPlayerHealth(100);
     }
-  }, [mission, loading]);
-
-  // Auto-switch to battle view when user starts answering
-  useEffect(() => {
-    if (isAnswering && showMapView) {
-      setShowMapView(false);
-    }
-  }, [isAnswering]);
-
-  const fetchMission = async () => {
-    try {
-      const data = await missionService.getMissionById(id);
-      setMission(data.mission);
-
-      if (data.mission.status === "locked") {
-        toast.error("This mission is locked");
-        navigate(`/dashboard/missions/${data.mission.skillId}`);
-        return;
-      }
-
-      // Fetch all missions in this skill for the map
-      try {
-        const missionsData = await missionService.getMissionsBySkillId(
-          data.mission.skillId
-        );
-        setAllMissions(missionsData.missions || []);
-
-        // Find current mission index
-        const currentIndex = missionsData.missions.findIndex(
-          (m) => m._id === id
-        );
-        setCurrentMissionIndexInSkill(currentIndex >= 0 ? currentIndex : 0);
-      } catch (error) {
-        console.error("Failed to load all missions for map:", error);
-      }
-
-      // Start mission for any status except locked (allows retaking completed missions)
-      await missionService.startMission(id);
-    } catch (error) {
-      toast.error("Failed to load mission");
-    } finally {
-      setLoading(false);
+    if (!keepAnswering) {
+      setIsAnswering(false);
     }
   };
 
-  const handleMissionComplete = async (success, currentAnswers = null) => {
+  const computeFinalBossScore = (results) => {
+    if (!results.length) return 0;
+    const total = results.reduce((sum, stage) => sum + (stage.score || 0), 0);
+    return Math.round(total / results.length);
+  };
+
+  const submitMissionResult = async ({ success, score, answer }) => {
     try {
-      // Use passed answers if available (for when state hasn't updated yet), otherwise fall back to state
-      const answersToUse = currentAnswers || answers;
-      let finalAnswer = answersToUse[0];
-      let score = 0;
-
-      if (mission.type === "mcq") {
-        const questions = mission.content.questions || [];
-        // Calculate score from answers object to ensure accuracy
-        let correctCount = 0;
-        questions.forEach((question, index) => {
-          if (answersToUse[index] === question.correctAnswer) {
-            correctCount++;
-          }
-        });
-        score = Math.round((correctCount / questions.length) * 100);
-        finalAnswer = answersToUse;
-      } else if (mission.type === "matching") {
-        const pairs = mission.content.pairs || [];
-        const matchingAnswer = {};
-        let correctCount = 0;
-
-        pairs.forEach((pair, index) => {
-          if (answersToUse[index]) {
-            matchingAnswer[pair.left] = answersToUse[index];
-            // Check if answer is correct
-            if (answersToUse[index] === pair.right) {
-              correctCount++;
-            }
-          }
-        });
-
-        score = Math.round((correctCount / pairs.length) * 100);
-        finalAnswer = matchingAnswer;
-      } else if (mission.type === "coding") {
-        finalAnswer = answersToUse[0];
-        score = 100;
-      } else if (mission.type === "writing") {
-        finalAnswer = answersToUse[0];
-        // Score calculation logic is handled by backend based on word count
-        // But we can estimate it here for immediate feedback if needed
-        score = 100;
-      } else if (mission.type === "reading") {
-        score = 100;
-      }
-
-      // Set the final score for display in MissionResult
       setFinalScore(score);
 
       const data = await missionService.submitMission(id, {
-        answer: finalAnswer,
+        answer,
         success,
         score,
       });
@@ -177,19 +119,151 @@ const MissionPlay = () => {
           });
 
           setTimeout(() => {
-            navigate("/dashboard/skills");
+            navigate("/skills");
           }, 3000);
         } else {
           // Still have more missions, go to mission list
           setTimeout(() => {
-            navigate(`/dashboard/missions/${mission.skillId}`);
+            navigate(`/missions/${mission.skillId}`);
           }, 3000);
         }
       } else {
         setTimeout(() => {
-          navigate(`/dashboard/missions/${mission.skillId}`);
+          navigate(`/missions/${mission.skillId}`);
         }, 2500);
       }
+    } catch (error) {
+      toast.error("Failed to submit mission");
+    }
+  };
+
+  const handleFinalBossStageComplete = ({ success, score, answer }) => {
+    const stageResult = {
+      type: activeType,
+      title: currentStage?.title,
+      score,
+      answer,
+    };
+    const nextResults = [...bossStageResults, stageResult];
+    setBossStageResults(nextResults);
+
+    if (!success) {
+      const finalScore = computeFinalBossScore(nextResults);
+      setShowDefeat(true);
+      submitMissionResult({
+        success: false,
+        score: finalScore,
+        answer: { stages: nextResults },
+      });
+      return;
+    }
+
+    const isLastStage = bossStageIndex >= bossStages.length - 1;
+    if (isLastStage) {
+      const finalScore = computeFinalBossScore(nextResults);
+      const finalSuccess = finalScore >= 70;
+      setShowVictory(finalSuccess);
+      if (!finalSuccess) {
+        setShowDefeat(true);
+      }
+      submitMissionResult({
+        success: finalSuccess,
+        score: finalScore,
+        answer: { stages: nextResults },
+      });
+      return;
+    }
+
+    setBossStageIndex(bossStageIndex + 1);
+    resetStageState({ resetHealth: true, keepAnswering: true });
+  };
+
+  const fetchMission = async () => {
+    try {
+      setBossStageIndex(0);
+      setBossStageResults([]);
+      resetStageState({ resetHealth: true, keepAnswering: false });
+
+      const data = await missionService.getMissionById(id);
+      setMission(data.mission);
+      if (
+        typeof data.mission?.userAnswer === "string" &&
+        data.mission.type === "writing"
+      ) {
+        setAnswers({ 0: data.mission.userAnswer });
+      }
+
+      if (data.mission.status === "locked") {
+        toast.error("This mission is locked");
+        navigate(`/missions/${data.mission.skillId}`);
+        return;
+      }
+
+      // Start mission for any status except locked (allows retaking completed missions)
+      await missionService.startMission(id);
+    } catch (error) {
+      toast.error("Failed to load mission");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleMissionComplete = async (success, currentAnswers = null) => {
+    try {
+      if (isFinalBoss) {
+        return;
+      }
+
+      // Use passed answers if available (for when state hasn't updated yet), otherwise fall back to state
+      const answersToUse = currentAnswers || answers;
+      let finalAnswer = answersToUse[0];
+      let score = 0;
+
+      if (activeType === "mcq") {
+        const questions = activeContent.questions || [];
+        // Calculate score from answers object to ensure accuracy
+        let correctCount = 0;
+        questions.forEach((question, index) => {
+          if (answersToUse[index] === question.correctAnswer) {
+            correctCount++;
+          }
+        });
+        score = Math.round((correctCount / questions.length) * 100);
+        finalAnswer = answersToUse;
+      } else if (activeType === "matching") {
+        const pairs = activeContent.pairs || [];
+        const matchingAnswer = {};
+        let correctCount = 0;
+
+        pairs.forEach((pair, index) => {
+          if (answersToUse[index]) {
+            matchingAnswer[pair.left] = answersToUse[index];
+            // Check if answer is correct
+            if (answersToUse[index] === pair.right) {
+              correctCount++;
+            }
+          }
+        });
+
+        score = Math.round((correctCount / pairs.length) * 100);
+        finalAnswer = matchingAnswer;
+      } else if (activeType === "coding") {
+        finalAnswer = answersToUse[0];
+        score = 100;
+      } else if (activeType === "writing") {
+        finalAnswer = answersToUse[0];
+        // Score calculation logic is handled by backend based on word count
+        // But we can estimate it here for immediate feedback if needed
+        score = 100;
+      } else if (activeType === "reading") {
+        score = 100;
+      }
+
+      await submitMissionResult({
+        success,
+        score,
+        answer: finalAnswer,
+      });
     } catch (error) {
       toast.error("Failed to submit mission");
     }
@@ -198,7 +272,7 @@ const MissionPlay = () => {
   const renderReadingContent = () => {
     return (
       <ReadingContent
-        content={mission.content.readingMaterial}
+        content={activeContent.readingMaterial}
         onComplete={() => {
           setReadingComplete(true);
           setIsAttacking(true);
@@ -206,10 +280,20 @@ const MissionPlay = () => {
             setMonsterHealth(0);
             setIsAttacking(false);
           }, 500);
-          setTimeout(() => {
-            setShowVictory(true);
-            handleMissionComplete(true);
-          }, 1500);
+          if (isFinalBoss) {
+            setTimeout(() => {
+              handleFinalBossStageComplete({
+                success: true,
+                score: 100,
+                answer: { completed: true },
+              });
+            }, 900);
+          } else {
+            setTimeout(() => {
+              setShowVictory(true);
+              handleMissionComplete(true);
+            }, 1500);
+          }
         }}
       />
     );
@@ -217,7 +301,7 @@ const MissionPlay = () => {
 
   const handleAnswerQuestion = (answer) => {
     setIsAnswering(true); // Switch to battle view
-    const questions = mission.content.questions || [];
+    const questions = activeContent.questions || [];
     const currentQuestion = questions[currentQuestionIndex];
 
     // Update answers state immediately
@@ -245,17 +329,30 @@ const MissionPlay = () => {
           const finalCorrect = correctAnswers + 1;
           const successRate = (finalCorrect / questions.length) * 100;
 
-          if (successRate >= 70) {
+          if (isFinalBoss) {
             setTimeout(() => {
-              setMonsterHealth(0);
-              setShowVictory(true);
-              handleMissionComplete(true, newAnswers);
+              if (successRate >= 70) {
+                setMonsterHealth(0);
+              }
+              handleFinalBossStageComplete({
+                success: successRate >= 70,
+                score: Math.round(successRate),
+                answer: newAnswers,
+              });
             }, 800);
           } else {
-            setTimeout(() => {
-              setShowDefeat(true);
-              handleMissionComplete(false, newAnswers);
-            }, 800);
+            if (successRate >= 70) {
+              setTimeout(() => {
+                setMonsterHealth(0);
+                setShowVictory(true);
+                handleMissionComplete(true, newAnswers);
+              }, 800);
+            } else {
+              setTimeout(() => {
+                setShowDefeat(true);
+                handleMissionComplete(false, newAnswers);
+              }, 800);
+            }
           }
         }, 400); // Wait 400ms for green dot to show
       } else {
@@ -274,10 +371,19 @@ const MissionPlay = () => {
       toast.error("Wrong answer! You took damage!");
 
       if (newPlayerHealth === 0) {
-        setShowDefeat(true);
-        setTimeout(() => {
-          handleMissionComplete(false, newAnswers);
-        }, 2000);
+        const successRate = (correctAnswers / questions.length) * 100;
+        if (isFinalBoss) {
+          handleFinalBossStageComplete({
+            success: false,
+            score: Math.round(successRate),
+            answer: newAnswers,
+          });
+        } else {
+          setShowDefeat(true);
+          setTimeout(() => {
+            handleMissionComplete(false, newAnswers);
+          }, 2000);
+        }
       } else {
         // Still alive, continue to next question after showing error
         if (currentQuestionIndex < questions.length - 1) {
@@ -286,17 +392,28 @@ const MissionPlay = () => {
           }, 1500);
         } else {
           // Last question and failed - show defeat
-          setTimeout(() => {
-            setShowDefeat(true);
-            handleMissionComplete(false, newAnswers);
-          }, 1500);
+          const successRate = (correctAnswers / questions.length) * 100;
+          if (isFinalBoss) {
+            setTimeout(() => {
+              handleFinalBossStageComplete({
+                success: false,
+                score: Math.round(successRate),
+                answer: newAnswers,
+              });
+            }, 1500);
+          } else {
+            setTimeout(() => {
+              setShowDefeat(true);
+              handleMissionComplete(false, newAnswers);
+            }, 1500);
+          }
         }
       }
     }
   };
 
   const renderMCQContent = () => {
-    const questions = mission.content.questions || [];
+    const questions = activeContent.questions || [];
     const currentQuestion = questions[currentQuestionIndex];
 
     if (!currentQuestion) return null;
@@ -332,7 +449,7 @@ const MissionPlay = () => {
 
   const handleAnswerMatching = (selectedOption) => {
     setIsAnswering(true); // Switch to battle view
-    const pairs = mission.content.pairs || [];
+    const pairs = activeContent.pairs || [];
     const currentPair = pairs[currentQuestionIndex];
 
     // Create newAnswers with the current selection included
@@ -355,16 +472,26 @@ const MissionPlay = () => {
 
       if (currentQuestionIndex === pairs.length - 1) {
         const successRate = (newCorrect / pairs.length) * 100;
-        if (successRate >= 70) {
+        if (isFinalBoss) {
           setTimeout(() => {
-            setShowVictory(true);
-            handleMissionComplete(true, newAnswers);
+            handleFinalBossStageComplete({
+              success: successRate >= 70,
+              score: Math.round(successRate),
+              answer: newAnswers,
+            });
           }, 1000);
         } else {
-          setTimeout(() => {
-            setShowDefeat(true);
-            handleMissionComplete(false, newAnswers);
-          }, 1000);
+          if (successRate >= 70) {
+            setTimeout(() => {
+              setShowVictory(true);
+              handleMissionComplete(true, newAnswers);
+            }, 1000);
+          } else {
+            setTimeout(() => {
+              setShowDefeat(true);
+              handleMissionComplete(false, newAnswers);
+            }, 1000);
+          }
         }
       } else {
         setTimeout(() => {
@@ -381,23 +508,42 @@ const MissionPlay = () => {
       toast.error("Wrong match! You took damage!");
 
       if (newPlayerHealth === 0) {
-        setShowDefeat(true);
-        setTimeout(() => {
-          handleMissionComplete(false, newAnswers);
-        }, 2000);
+        const successRate = (correctAnswers / pairs.length) * 100;
+        if (isFinalBoss) {
+          handleFinalBossStageComplete({
+            success: false,
+            score: Math.round(successRate),
+            answer: newAnswers,
+          });
+        } else {
+          setShowDefeat(true);
+          setTimeout(() => {
+            handleMissionComplete(false, newAnswers);
+          }, 2000);
+        }
       } else {
         if (currentQuestionIndex === pairs.length - 1) {
           const successRate = (correctAnswers / pairs.length) * 100;
-          if (successRate >= 70) {
+          if (isFinalBoss) {
             setTimeout(() => {
-              setShowVictory(true);
-              handleMissionComplete(true, newAnswers);
+              handleFinalBossStageComplete({
+                success: successRate >= 70,
+                score: Math.round(successRate),
+                answer: newAnswers,
+              });
             }, 1000);
           } else {
-            setTimeout(() => {
-              setShowDefeat(true);
-              handleMissionComplete(false, newAnswers);
-            }, 1000);
+            if (successRate >= 70) {
+              setTimeout(() => {
+                setShowVictory(true);
+                handleMissionComplete(true, newAnswers);
+              }, 1000);
+            } else {
+              setTimeout(() => {
+                setShowDefeat(true);
+                handleMissionComplete(false, newAnswers);
+              }, 1000);
+            }
           }
         } else {
           setTimeout(() => {
@@ -409,7 +555,7 @@ const MissionPlay = () => {
   };
 
   const renderMatchingContent = () => {
-    const pairs = mission.content.pairs || [];
+    const pairs = activeContent.pairs || [];
     const currentPair = pairs[currentQuestionIndex];
 
     if (!currentPair) return null;
@@ -497,22 +643,76 @@ const MissionPlay = () => {
       setMonsterHealth(0);
       setTimeout(() => {
         setIsAttacking(false);
-        setShowVictory(true);
-        handleMissionComplete(true);
+        if (isFinalBoss) {
+          handleFinalBossStageComplete({
+            success: true,
+            score: 100,
+            answer: answers[0] || activeContent.starterCode || "",
+          });
+        } else {
+          setShowVictory(true);
+          handleMissionComplete(true);
+        }
       }, 1000);
     }, 1500);
   };
 
   const renderCodingContent = () => {
+    const codeValue = answers[0] ?? activeContent.starterCode ?? "";
     return (
       <CodingChallenge
-        content={mission.content}
-        answer={answers[0] || mission.content.starterCode || ""}
+        content={activeContent}
+        answer={codeValue}
+        language={codingLanguage}
+        onLanguageChange={(value) => {
+          setCodingLanguage(value);
+          setCodeRunResult(null);
+          setCanSubmitCode(false);
+        }}
         onAnswerChange={(value) => {
           setAnswers({ ...answers, 0: value });
           setIsAnswering(true); // Show battle when typing
+          setCodeRunResult(null);
+          setCanSubmitCode(false);
         }}
-        onSubmit={handleSubmitCoding}
+        onRun={async () => {
+          if (!codeValue) {
+            toast.error("Please write your code first");
+            return;
+          }
+          try {
+            setIsRunningCode(true);
+            setAnswers({ ...answers, 0: codeValue });
+            const result = await missionService.runMissionCode(id, {
+              code: codeValue,
+              language: codingLanguage,
+            });
+            setCodeRunResult(result);
+            setCanSubmitCode(result.passed);
+            if (!result.passed) {
+              toast.error("Some tests failed. Fix your code first.");
+            } else {
+              toast.success("All tests passed! You can submit now.");
+            }
+          } catch (error) {
+            toast.error(
+              error.response?.data?.message || "Failed to run code"
+            );
+          } finally {
+            setIsRunningCode(false);
+          }
+        }}
+        runResult={codeRunResult}
+        isRunning={isRunningCode}
+        canSubmit={canSubmitCode}
+        onSubmit={() => {
+          if (!canSubmitCode) {
+            toast.error("Run tests and pass them before submit");
+            return;
+          }
+          setAnswers({ ...answers, 0: codeValue });
+          handleSubmitCoding();
+        }}
       />
     );
   };
@@ -527,8 +727,23 @@ const MissionPlay = () => {
       setMonsterHealth(0);
       setTimeout(() => {
         setIsAttacking(false);
-        setShowVictory(true);
-        handleMissionComplete(true);
+        if (isFinalBoss) {
+          const text = answers[0] || "";
+          const minWords = activeContent.minWords || 50;
+          const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+          const score = Math.min(
+            100,
+            minWords ? (wordCount / minWords) * 100 : 0
+          );
+          handleFinalBossStageComplete({
+            success: wordCount >= minWords,
+            score: Math.round(score),
+            answer: text,
+          });
+        } else {
+          setShowVictory(true);
+          handleMissionComplete(true);
+        }
       }, 1000);
     }, 1000);
   };
@@ -536,7 +751,7 @@ const MissionPlay = () => {
   const renderWritingContent = () => {
     return (
       <WritingPrompt
-        content={mission.content}
+        content={activeContent}
         answer={answers[0] || ""}
         onAnswerChange={(value) => {
           setAnswers({ ...answers, 0: value });
@@ -547,10 +762,47 @@ const MissionPlay = () => {
     );
   };
 
+  const renderFinalBossContent = () => {
+    if (!bossStages.length) {
+      return (
+        <div className="text-center py-12">
+          <p className="text-gray-400">Final boss has no stages yet.</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+          <div className="text-sm font-semibold text-amber-700">
+            Stage {bossStageIndex + 1} of {bossStages.length}
+          </div>
+          <div className="text-xs font-bold uppercase text-slate-600">
+            {activeType || "Stage"}
+          </div>
+        </div>
+        {currentStage?.title && (
+          <h2 className="text-xl font-bold text-slate-900">
+            {currentStage.title}
+          </h2>
+        )}
+        {activeType === "reading" && renderReadingContent()}
+        {activeType === "mcq" && renderMCQContent()}
+        {activeType === "matching" && renderMatchingContent()}
+        {activeType === "coding" && renderCodingContent()}
+        {activeType === "writing" && renderWritingContent()}
+      </div>
+    );
+  };
+
   const renderMissionContent = () => {
     if (!mission) return null;
 
-    if (mission.type === "reading") {
+    if (isFinalBoss) {
+      return renderFinalBossContent();
+    }
+
+    if (activeType === "reading") {
       return readingComplete ? (
         <div className="text-center py-12">
           <CheckCircle className="w-16 h-16 text-green-400 mx-auto mb-4" />
@@ -564,19 +816,19 @@ const MissionPlay = () => {
       );
     }
 
-    if (mission.type === "mcq") {
+    if (activeType === "mcq") {
       return renderMCQContent();
     }
 
-    if (mission.type === "matching") {
+    if (activeType === "matching") {
       return renderMatchingContent();
     }
 
-    if (mission.type === "coding") {
+    if (activeType === "coding") {
       return renderCodingContent();
     }
 
-    if (mission.type === "writing") {
+    if (activeType === "writing") {
       return renderWritingContent();
     }
 
@@ -600,20 +852,13 @@ const MissionPlay = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <button
-            onClick={() => navigate(`/dashboard/missions/${mission?.skillId}`)}
+            onClick={() => navigate(`/missions/${mission?.skillId}`)}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
             Back to Missions
           </button>
 
-          {/* Toggle View Button */}
-          <button
-            onClick={() => setShowMapView(!showMapView)}
-            className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors text-sm font-semibold"
-          >
-            {showMapView ? "Show Battle View" : "Show Map View"}
-          </button>
         </div>
 
         {/* Mission Title */}
@@ -640,7 +885,7 @@ const MissionPlay = () => {
               </div>
               <div className="px-3 md:px-4 py-1.5 md:py-2 bg-purple-500/20 rounded-lg">
                 <span className="font-bold text-purple-400 uppercase text-xs md:text-sm">
-                  {mission?.type}
+                  {missionTypeLabel}
                 </span>
               </div>
             </div>
@@ -649,18 +894,12 @@ const MissionPlay = () => {
 
         {/* Split Panel Layout */}
         <GamePanel
-          leftPanelClassName={
-            showMapView && !isAnswering
-              ? ""
-              : "bg-transparent shadow-none border-0 min-h-0"
-          }
-          leftPanelContentClassName={
-            showMapView && !isAnswering ? "" : "min-h-0"
-          }
+          leftPanelClassName="bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 shadow-2xl border border-slate-800/80 min-h-0"
+          leftPanelContentClassName="min-h-0"
           leftPanel={
             <div className="h-full flex flex-col gap-4">
               {/* Status Indicator */}
-              {isAnswering && !showMapView && (
+              {isAnswering && (
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -677,30 +916,19 @@ const MissionPlay = () => {
                 </motion.div>
               )}
 
-              {/* Map or Battle View */}
+              {/* Battle View */}
               <div className="flex-1 min-h-[300px]">
-                {showMapView && !isAnswering ? (
-                  <MissionMap
-                    missions={allMissions}
-                    currentMissionIndex={currentMissionIndexInSkill}
-                    userCharacter={user?.character}
-                    bossData={{
-                      name: mission?.monster?.name || "Final Boss",
-                      icon: mission?.monster?.icon || "👹",
-                    }}
-                  />
-                ) : (
-                  <BattleVisualization
-                    userCharacter={user?.character}
-                    monster={mission?.monster}
-                    playerHealth={playerHealth}
-                    monsterHealth={monsterHealth}
-                    isAttacking={isAttacking}
-                    monsterAttack={monsterAttack}
-                    showVictory={showVictory}
-                    showDefeat={showDefeat}
-                  />
-                )}
+                <BattleVisualization
+                  userCharacter={user?.character}
+                  playerImage={user?.profileImage}
+                  monster={mission?.monster}
+                  playerHealth={playerHealth}
+                  monsterHealth={monsterHealth}
+                  isAttacking={isAttacking}
+                  monsterAttack={monsterAttack}
+                  showVictory={showVictory}
+                  showDefeat={showDefeat}
+                />
               </div>
             </div>
           }
@@ -715,7 +943,7 @@ const MissionPlay = () => {
           score={finalScore}
           xpEarned={mission.xpReward}
           onContinue={() => {
-            navigate(`/dashboard/missions/${mission.skillId}`);
+            navigate(`/missions/${mission.skillId}`);
           }}
           skillName={mission.skillName}
         />
@@ -727,7 +955,7 @@ const MissionPlay = () => {
           score={finalScore}
           xpEarned={0}
           onContinue={() => {
-            navigate(`/dashboard/missions/${mission.skillId}`);
+            navigate(`/missions/${mission.skillId}`);
           }}
           skillName={mission.skillName}
         />

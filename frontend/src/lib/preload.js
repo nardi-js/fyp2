@@ -1,4 +1,10 @@
-import { skillService, dashboardService, userService, missionService } from '../services';
+import {
+  skillService,
+  dashboardService,
+  userService,
+  missionService,
+  leaderboardService,
+} from '../services';
 import { cacheManager } from './cache';
 
 // Preload frequently accessed data in background
@@ -42,6 +48,21 @@ export const preloadManager = {
     }
   },
 
+  // Preload leaderboard data
+  async preloadLeaderboard() {
+    try {
+      const cached = cacheManager.get('leaderboard');
+      if (!cached) {
+        const data = await leaderboardService.getGlobalLeaderboard({
+          limit: 30,
+        });
+        cacheManager.set('leaderboard', data);
+      }
+    } catch (error) {
+      console.warn('Preload leaderboard failed:', error);
+    }
+  },
+
   // Preload missions for a skill
   async preloadMissions(skillId) {
     try {
@@ -58,11 +79,7 @@ export const preloadManager = {
 
   // Preload all common data
   async preloadAll() {
-    // Run preloads in parallel for speed
-    await Promise.allSettled([
-      this.preloadDashboard(),
-      this.preloadSkills(),
-      this.preloadProfile()
-    ]);
+    // Keep initial preloads light to avoid backend timeouts
+    await Promise.allSettled([this.preloadDashboard()]);
   }
 };

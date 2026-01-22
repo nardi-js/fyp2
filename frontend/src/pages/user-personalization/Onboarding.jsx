@@ -40,6 +40,7 @@ const Onboarding = () => {
 
   // Step 2: Skills
   const [skillAnswers, setSkillAnswers] = useState({});
+  const [personalizationAnswers, setPersonalizationAnswers] = useState({});
   const [interests, setInterests] = useState([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
@@ -93,6 +94,13 @@ const Onboarding = () => {
     const question = SKILL_QUESTIONS.find((q) => q.id === questionId);
     const selectedOption = question.options.find((opt) => opt.value === answer);
 
+    if (selectedOption?.profile) {
+      setPersonalizationAnswers((prev) => ({
+        ...prev,
+        ...selectedOption.profile,
+      }));
+    }
+
     if (selectedOption?.skills && selectedOption.skills.length > 0) {
       const newInterests = selectedOption.skills.map((skill) => ({
         skill,
@@ -113,16 +121,23 @@ const Onboarding = () => {
       setLoading(true);
 
       // Combine all onboarding data
+      const finalInterests =
+        interests.length > 0
+          ? interests
+          : [
+              { skill: "JavaScript", rating: 3 },
+              { skill: "HTML", rating: 3 },
+              { skill: "CSS", rating: 3 },
+            ];
+
       const onboardingData = {
         username,
-        interests:
-          interests.length > 0
-            ? interests
-            : [
-                { skill: "JavaScript", rating: 3 },
-                { skill: "HTML", rating: 3 },
-                { skill: "CSS", rating: 3 },
-              ],
+        interests: finalInterests,
+        personalizationAnswers: {
+          ...personalizationAnswers,
+          interests: finalInterests,
+          answers: skillAnswers,
+        },
         hasCompletedOnboarding: true,
       };
 
@@ -142,7 +157,7 @@ const Onboarding = () => {
       setAuth(response.user, response.token);
 
       toast.success("🎉 Welcome to SkillQuest! Let's start your journey!");
-      navigate("/dashboard");
+      navigate("/");
     } catch (error) {
       console.error("Onboarding error:", error);
       console.error("Error details:", error.response?.data);

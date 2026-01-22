@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Flame, Zap, Heart, TrendingUp, Target, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuthStore } from '../../store/user-personalization/authStore';
@@ -6,39 +6,33 @@ import { dashboardService } from '../../services';
 import { cacheManager } from '../../lib/cache';
 import { Link } from 'react-router-dom';
 import { InlineMascot } from '../../components/user-personalization/Mascot';
+import LoadingSpinner from '../../components/shared/LoadingSpinner';
 import toast from 'react-hot-toast';
 
 const Dashboard = () => {
   const user = useAuthStore((state) => state.user);
-  const [dashboard, setDashboard] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cachedDashboardRef = useRef(cacheManager.get('dashboard'));
+  const [dashboard, setDashboard] = useState(cachedDashboardRef.current);
+  const [loading, setLoading] = useState(!cachedDashboardRef.current);
   const [skillsPage, setSkillsPage] = useState(0);
   const [achievementsPage, setAchievementsPage] = useState(0);
 
   useEffect(() => {
-    fetchDashboard();
+    fetchDashboard({ showLoader: !cachedDashboardRef.current });
   }, []);
 
-  const fetchDashboard = async () => {
+  const fetchDashboard = async ({ showLoader = true } = {}) => {
     try {
-      // Try cached data first
-      const cached = cacheManager.get('dashboard');
-      if (cached) {
-        setDashboard(cached);
-        setLoading(false);
-        
-        // Update in background
-        const data = await dashboardService.getDashboard();
-        setDashboard(data);
-        cacheManager.set('dashboard', data);
-      } else {
-        const data = await dashboardService.getDashboard();
-        setDashboard(data);
-        cacheManager.set('dashboard', data);
-        setLoading(false);
+      if (showLoader) {
+        setLoading(true);
       }
+
+      const data = await dashboardService.getDashboard();
+      setDashboard(data);
+      cacheManager.set('dashboard', data);
     } catch (error) {
       toast.error('Failed to load dashboard');
+    } finally {
       setLoading(false);
     }
   };
@@ -85,11 +79,7 @@ const Dashboard = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
+    return <LoadingSpinner message="Loading dashboard..." />;
   }
 
   return (
@@ -258,7 +248,7 @@ const Dashboard = () => {
                 {paginatedSkills.map((skill) => (
                   <Link
                     key={skill._id}
-                    to={`/dashboard/skills/${skill._id}`}
+                    to={`/skills/${skill._id}`}
                     className="block p-4 bg-white/70 rounded-lg hover:bg-white transition-colors border border-slate-200"
                   >
                     <div className="flex items-center gap-3">
@@ -275,7 +265,7 @@ const Dashboard = () => {
               <div className="text-center py-8">
                 <p className="text-slate-600 mb-4">No active skills yet</p>
                 <Link
-                  to="/dashboard/skills"
+                  to="/skills"
                   className="inline-block px-6 py-2 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-teal-300/60 transition-all"
                 >
                   Browse Skills

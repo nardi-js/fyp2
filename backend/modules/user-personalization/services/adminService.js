@@ -53,8 +53,9 @@ export async function getProfile(adminId) {
  */
 export async function getAllSkills() {
   const skills = await Skill.find()
-    .populate('prerequisites', 'title')
-    .populate('relatedSkills', 'title')
+    .select(
+      'title description category difficulty duration xpReward icon color prerequisites relatedSkills isActive createdAt'
+    )
     .sort('-createdAt')
     .lean();
 
@@ -133,13 +134,18 @@ export async function deleteSkill(skillId) {
 /**
  * Mission Management
  */
-export async function getAllMissions(skillId = null) {
+export async function getAllMissions({ skillId = null, summary = false } = {}) {
   const query = skillId ? { skillId } : {};
-  
-  const missions = await Mission.find(query)
-    .populate('skillId', 'title category')
-    .sort('skillId order')
-    .lean();
+
+  let missionQuery = Mission.find(query).populate('skillId', 'title category');
+
+  if (summary) {
+    missionQuery = missionQuery.select(
+      'title description type skillId order xpReward difficulty'
+    );
+  }
+
+  const missions = await missionQuery.sort('skillId order').lean();
 
   return missions;
 }
@@ -260,10 +266,10 @@ export async function getStatistics() {
  */
 export async function getAllUsers() {
   const users = await User.find()
-    .select('-password')
+    .select('username email level totalXP streak createdAt')
     .sort({ createdAt: -1 })
     .lean();
-  
+
   return { users, total: users.length };
 }
 

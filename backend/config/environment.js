@@ -27,6 +27,11 @@ export const config = {
   
   // External API Keys
   joobleApiKey: process.env.JOOBLE_API_KEY,
+
+  // Cloudinary Configuration
+  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME,
+  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY,
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET,
 };
 
 // Validate required environment variables

@@ -1,4 +1,39 @@
-import api from "../../lib/api";
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
+const getAuthHeaders = () => {
+  try {
+    const authData = localStorage.getItem("auth-storage");
+    const token = authData ? JSON.parse(authData)?.token : null;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch (error) {
+    return {};
+  }
+};
+
+const fetchJson = async (path, params = "") => {
+  const suffix = params ? `?${params}` : "";
+  const response = await fetch(`${API_BASE_URL}${path}${suffix}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+  });
+
+  if (response.status === 401 && window.location.pathname !== "/login") {
+    const authData = localStorage.getItem("auth-storage");
+    if (authData) {
+      localStorage.removeItem("auth-storage");
+      window.location.href = "/welcome";
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+
+  return response.json();
+};
 
 /**
  * Leaderboard Service
@@ -15,13 +50,16 @@ import api from "../../lib/api";
  */
 export const getGlobalLeaderboard = async ({
   sortBy = "totalXP",
-  limit = 100,
+  limit = 30,
   page = 1,
 } = {}) => {
-  const response = await api.get("/leaderboard", {
-    params: { sortBy, limit, page },
+  const params = new URLSearchParams({
+    sortBy,
+    limit: String(limit),
+    page: String(page),
   });
-  return response.data;
+  const payload = await fetchJson("/leaderboard", params.toString());
+  return payload.data;
 };
 
 /**
@@ -30,10 +68,9 @@ export const getGlobalLeaderboard = async ({
  * @returns {Promise<Object>} User rank data
  */
 export const getMyRank = async (sortBy = "totalXP") => {
-  const response = await api.get("/leaderboard/my-rank", {
-    params: { sortBy },
-  });
-  return response.data;
+  const params = new URLSearchParams({ sortBy });
+  const payload = await fetchJson("/leaderboard/my-rank", params.toString());
+  return payload.data;
 };
 
 /**
@@ -41,18 +78,6 @@ export const getMyRank = async (sortBy = "totalXP") => {
  * @returns {Promise<Object>} Leaderboard stats
  */
 export const getLeaderboardStats = async () => {
-  const response = await api.get("/leaderboard/stats");
-  return response.data;
-};
-
-/**
- * Get nearby competitors
- * @param {number} range - Level range
- * @returns {Promise<Object>} Nearby competitors
- */
-export const getNearbyCompetitors = async (range = 5) => {
-  const response = await api.get("/leaderboard/nearby-competitors", {
-    params: { range },
-  });
-  return response.data;
+  const payload = await fetchJson("/leaderboard/stats");
+  return payload.data;
 };

@@ -9,8 +9,15 @@ const AdminMissions = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingMission, setEditingMission] = useState(null);
+  const [formLoading, setFormLoading] = useState(false);
+  const [editorMode, setEditorMode] = useState("form");
+  const [jsonDraft, setJsonDraft] = useState("");
+  const [jsonError, setJsonError] = useState("");
   const [selectedSkill, setSelectedSkill] = useState("");
-  const [formData, setFormData] = useState({
+  const [monsterImageMode, setMonsterImageMode] = useState("emoji");
+  const [monsterUploadLoading, setMonsterUploadLoading] = useState(false);
+  const [monsterUploadError, setMonsterUploadError] = useState("");
+  const initialFormState = {
     title: "",
     description: "",
     type: "mcq",
@@ -26,7 +33,37 @@ const AdminMissions = () => {
       attack: 10,
       image: "👾",
     },
-  });
+  };
+  const [formData, setFormData] = useState(initialFormState);
+
+  const isImageUrl = (value) =>
+    typeof value === "string" && /^(https?:|data:|blob:|\/)/.test(value);
+
+  const parseTestCases = (value) =>
+    String(value || "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+  const attachTestCaseText = (content) => {
+    if (!content || typeof content !== "object") return content;
+    if (typeof content.testCasesText === "string") return content;
+    return {
+      ...content,
+      testCasesText: (content.testCases || []).join("\n"),
+    };
+  };
+
+  const normalizeTestCases = (content) => {
+    if (!content || typeof content !== "object") return content;
+    const text = content.testCasesText;
+    const testCases = typeof text === "string" ? parseTestCases(text) : content.testCases;
+    const { testCasesText, ...rest } = content;
+    return {
+      ...rest,
+      testCases,
+    };
+  };
 
   useEffect(() => {
     const token = localStorage.getItem("adminToken");
@@ -42,6 +79,7 @@ const AdminMissions = () => {
       const token = localStorage.getItem("adminToken");
       const [missionsRes, skillsRes] = await Promise.all([
         axios.get("http://localhost:5000/api/admin/missions", {
+          params: { summary: 1 },
           headers: { Authorization: `Bearer ${token}` },
         }),
         axios.get("http://localhost:5000/api/admin/skills", {
@@ -58,19 +96,65 @@ const AdminMissions = () => {
     }
   };
 
+  const normalizeMissionPayload = (payload) => {
+    if (!payload || typeof payload !== "object") return {};
+    const normalized = {
+      title: payload.title,
+      description: payload.description,
+      type: payload.type,
+      skillId:
+        payload.skillId?._id || payload.skillId?.id || payload.skillId,
+      order: payload.order,
+      xpReward: payload.xpReward,
+      difficulty: payload.difficulty,
+      content: payload.content,
+      monster: payload.monster,
+    };
+    return Object.fromEntries(
+      Object.entries(normalized).filter(([, value]) => value !== undefined)
+    );
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem("adminToken");
 
     try {
+      let payload = normalizeMissionPayload(formData);
+
+      if (editorMode === "json") {
+        try {
+          const parsed = JSON.parse(jsonDraft);
+          payload = normalizeMissionPayload(parsed);
+          setJsonError("");
+        } catch (error) {
+          setJsonError("JSON tidak valid. Periksa formatnya.");
+          return;
+        }
+      }
+
+      if (payload.type === "coding") {
+        payload.content = normalizeTestCases(payload.content || {});
+      }
+
+      if (payload.type === "final_boss" && payload.content?.stages) {
+        payload.content = {
+          ...payload.content,
+          stages: payload.content.stages.map((stage) => ({
+            ...stage,
+            content: normalizeTestCases(stage.content || {}),
+          })),
+        };
+      }
+
       if (editingMission) {
         await axios.put(
           `http://localhost:5000/api/admin/missions/${editingMission._id}`,
-          formData,
+          payload,
           { headers: { Authorization: `Bearer ${token}` } }
         );
       } else {
-        await axios.post("http://localhost:5000/api/admin/missions", formData, {
+        await axios.post("http://localhost:5000/api/admin/missions", payload, {
           headers: { Authorization: `Bearer ${token}` },
         });
       }
@@ -78,6 +162,8 @@ const AdminMissions = () => {
       setShowForm(false);
       setEditingMission(null);
       resetForm();
+      setJsonDraft("");
+      setJsonError("");
       fetchData();
     } catch (error) {
       console.error("Error saving mission:", error);
@@ -85,26 +171,63 @@ const AdminMissions = () => {
     }
   };
 
-  const handleEdit = (mission) => {
-    setEditingMission(mission);
-    setFormData({
-      title: mission.title,
-      description: mission.description,
-      type: mission.type,
-      skillId: mission.skillId._id,
-      order: mission.order,
-      xpReward: mission.xpReward,
-      difficulty: mission.difficulty,
-      content: mission.content || {},
-      monster: mission.monster || {
-        name: "Code Goblin",
-        type: "bug",
-        health: 50,
-        attack: 10,
-        image: "👾",
-      },
-    });
+  const handleEdit = async (mission) => {
     setShowForm(true);
+    setFormLoading(true);
+    setEditorMode("form");
+    setJsonError("");
+    try {
+      const token = localStorage.getItem("adminToken");
+      const response = await axios.get(
+        `http://localhost:5000/api/admin/missions/${mission._id}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      const missionData = response.data.data.mission;
+
+      setEditingMission(missionData);
+      const nextContent =
+        missionData.type === "final_boss"
+          ? {
+              stages:
+                missionData.content?.stages?.length > 0
+                  ? missionData.content.stages.map((stage) => ({
+                      ...stage,
+                      content: attachTestCaseText(stage.content || {}),
+                    }))
+                  : [createBossStage()],
+            }
+          : attachTestCaseText(missionData.content || {});
+      setFormData({
+        title: missionData.title,
+        description: missionData.description,
+        type: missionData.type,
+        skillId: missionData.skillId._id,
+        order: missionData.order,
+        xpReward: missionData.xpReward,
+        difficulty: missionData.difficulty,
+        content: nextContent,
+        monster: missionData.monster || {
+          name: "Code Goblin",
+          type: "bug",
+          health: 50,
+          attack: 10,
+          image: "👾",
+        },
+      });
+      const monsterImage = missionData.monster?.image || "";
+      setMonsterImageMode(isImageUrl(monsterImage) ? "upload" : "emoji");
+      setMonsterUploadError("");
+      setJsonDraft(
+        JSON.stringify(normalizeMissionPayload(missionData), null, 2)
+      );
+    } catch (error) {
+      console.error("Error loading mission:", error);
+      alert(error.response?.data?.message || "Error loading mission");
+      setShowForm(false);
+      setEditingMission(null);
+    } finally {
+      setFormLoading(false);
+    }
   };
 
   const handleDelete = async (id) => {
@@ -125,23 +248,407 @@ const AdminMissions = () => {
   };
 
   const resetForm = () => {
+    setFormData(initialFormState);
+    setJsonDraft(
+      JSON.stringify(normalizeMissionPayload(initialFormState), null, 2)
+    );
+    setJsonError("");
+    setMonsterImageMode("emoji");
+    setMonsterUploadError("");
+  };
+
+  const handleMonsterImageUpload = async (file) => {
+    if (!file) return;
+    const token = localStorage.getItem("adminToken");
+    const payload = new FormData();
+    payload.append("image", file);
+
+    try {
+      setMonsterUploadLoading(true);
+      setMonsterUploadError("");
+      const response = await axios.post(
+        "http://localhost:5000/api/admin/missions/monster-image",
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      const imageUrl = response.data?.data?.imageUrl;
+      if (!imageUrl) {
+        throw new Error("Upload failed");
+      }
+      setFormData({
+        ...formData,
+        monster: {
+          ...formData.monster,
+          image: imageUrl,
+        },
+      });
+    } catch (error) {
+      setMonsterUploadError(
+        error.response?.data?.message || "Failed to upload image"
+      );
+    } finally {
+      setMonsterUploadLoading(false);
+    }
+  };
+
+  const getDefaultStageContent = (type) => {
+    switch (type) {
+      case "mcq":
+        return {
+          questions: [
+            { question: "", options: ["", "", "", ""], correctAnswer: "" },
+          ],
+        };
+      case "writing":
+        return { prompt: "", minWords: 50 };
+      case "reading":
+        return { readingMaterial: "" };
+      case "coding":
+        return { prompt: "", starterCode: "", testCases: [] };
+      case "matching":
+        return { pairs: [{ left: "", right: "" }] };
+      default:
+        return {};
+    }
+  };
+
+  const createBossStage = (type = "mcq") => ({
+    title: "",
+    type,
+    content: getDefaultStageContent(type),
+  });
+
+  const updateStages = (stages) => {
     setFormData({
-      title: "",
-      description: "",
-      type: "mcq",
-      skillId: "",
-      order: 1,
-      xpReward: 50,
-      difficulty: "medium",
-      content: {},
-      monster: {
-        name: "Code Goblin",
-        type: "bug",
-        health: 50,
-        attack: 10,
-        image: "👾",
-      },
+      ...formData,
+      content: { ...formData.content, stages },
     });
+  };
+
+  const updateStage = (stageIndex, updates) => {
+    const stages = [...(formData.content.stages || [])];
+    stages[stageIndex] = { ...stages[stageIndex], ...updates };
+    updateStages(stages);
+  };
+
+  const updateStageContent = (stageIndex, updates) => {
+    const stages = [...(formData.content.stages || [])];
+    const currentStage = stages[stageIndex] || createBossStage();
+    stages[stageIndex] = {
+      ...currentStage,
+      content: { ...currentStage.content, ...updates },
+    };
+    updateStages(stages);
+  };
+
+  const renderStageContentFields = (stage, stageIndex) => {
+    switch (stage.type) {
+      case "mcq": {
+        const questions = stage.content.questions || [
+          { question: "", options: ["", "", "", ""], correctAnswer: "" },
+        ];
+        return (
+          <div className="space-y-6">
+            {questions.map((q, qIndex) => (
+              <div key={qIndex} className="space-y-3 p-4 bg-white/5 rounded-lg">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-gray-900 font-medium">
+                    Question {qIndex + 1}
+                  </h4>
+                  {questions.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newQuestions = questions.filter(
+                          (_, i) => i !== qIndex
+                        );
+                        updateStageContent(stageIndex, {
+                          questions: newQuestions,
+                        });
+                      }}
+                      className="text-red-400 hover:text-red-300 text-sm"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">
+                    Question
+                  </label>
+                  <textarea
+                    required
+                    rows={2}
+                    value={q.question}
+                    onChange={(e) => {
+                      const newQuestions = [...questions];
+                      newQuestions[qIndex].question = e.target.value;
+                      updateStageContent(stageIndex, {
+                        questions: newQuestions,
+                      });
+                    }}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">
+                    Options (4 options)
+                  </label>
+                  {[0, 1, 2, 3].map((optIndex) => (
+                    <input
+                      key={optIndex}
+                      type="text"
+                      required
+                      placeholder={`Option ${optIndex + 1}`}
+                      value={q.options[optIndex] || ""}
+                      onChange={(e) => {
+                        const newQuestions = [...questions];
+                        newQuestions[qIndex].options[optIndex] = e.target.value;
+                        updateStageContent(stageIndex, {
+                          questions: newQuestions,
+                        });
+                      }}
+                      className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent mb-2"
+                    />
+                  ))}
+                </div>
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">
+                    Correct Answer
+                  </label>
+                  <select
+                    required
+                    value={q.correctAnswer}
+                    onChange={(e) => {
+                      const newQuestions = [...questions];
+                      newQuestions[qIndex].correctAnswer = e.target.value;
+                      updateStageContent(stageIndex, {
+                        questions: newQuestions,
+                      });
+                    }}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  >
+                    <option value="">Select Correct Answer</option>
+                    {q.options
+                      .filter((opt) => opt)
+                      .map((opt, i) => (
+                        <option key={i} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                updateStageContent(stageIndex, {
+                  questions: [
+                    ...questions,
+                    {
+                      question: "",
+                      options: ["", "", "", ""],
+                      correctAnswer: "",
+                    },
+                  ],
+                });
+              }}
+              className="w-full py-2 bg-green-500/20 hover:bg-green-500/30 text-green-300 rounded-lg"
+            >
+              + Add Question
+            </button>
+          </div>
+        );
+      }
+      case "writing":
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">
+                Prompt
+              </label>
+              <textarea
+                required
+                rows={3}
+                value={stage.content.prompt || ""}
+                onChange={(e) =>
+                  updateStageContent(stageIndex, { prompt: e.target.value })
+                }
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">
+                Minimum Words
+              </label>
+              <input
+                type="number"
+                required
+                value={stage.content.minWords || 50}
+                onChange={(e) =>
+                  updateStageContent(stageIndex, {
+                    minWords: parseInt(e.target.value),
+                  })
+                }
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+              />
+            </div>
+          </div>
+        );
+      case "reading":
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">
+                Reading Material (Markdown supported)
+              </label>
+              <textarea
+                required
+                rows={10}
+                value={stage.content.readingMaterial || ""}
+                onChange={(e) =>
+                  updateStageContent(stageIndex, {
+                    readingMaterial: e.target.value,
+                  })
+                }
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent font-mono text-sm"
+                placeholder="# Title\n\nYour content here with **markdown** support"
+              />
+            </div>
+          </div>
+        );
+      case "coding":
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">
+                Problem Description
+              </label>
+              <textarea
+                required
+                rows={3}
+                value={stage.content.prompt || ""}
+                onChange={(e) =>
+                  updateStageContent(stageIndex, { prompt: e.target.value })
+                }
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">
+                Starter Code
+              </label>
+              <textarea
+                rows={5}
+                value={stage.content.starterCode || ""}
+                onChange={(e) =>
+                  updateStageContent(stageIndex, {
+                    starterCode: e.target.value,
+                  })
+                }
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">
+                Test Cases (one per line, format: input => output)
+              </label>
+              <textarea
+                rows={4}
+                value={stage.content.testCasesText || (stage.content.testCases || []).join("\n")}
+                onChange={(e) =>
+                  updateStageContent(stageIndex, {
+                    testCasesText: e.target.value,
+                  })
+                }
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent font-mono text-sm"
+                placeholder={"2 3 => 5\nhello => hello\n5 => 25"}
+              />
+            </div>
+          </div>
+        );
+      case "matching": {
+        const pairs = stage.content.pairs || [{ left: "", right: "" }];
+        return (
+          <div className="space-y-4">
+            {pairs.map((pair, pIndex) => (
+              <div
+                key={pIndex}
+                className="grid grid-cols-2 gap-4 p-4 bg-white/5 rounded-lg"
+              >
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">
+                    Left Item {pIndex + 1}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={pair.left}
+                    onChange={(e) => {
+                      const newPairs = [...pairs];
+                      newPairs[pIndex].left = e.target.value;
+                      updateStageContent(stageIndex, { pairs: newPairs });
+                    }}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">
+                    Right Item {pIndex + 1}
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      required
+                      value={pair.right}
+                      onChange={(e) => {
+                        const newPairs = [...pairs];
+                        newPairs[pIndex].right = e.target.value;
+                        updateStageContent(stageIndex, { pairs: newPairs });
+                      }}
+                      className="flex-1 px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                    />
+                    {pairs.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newPairs = pairs.filter(
+                            (_, i) => i !== pIndex
+                          );
+                          updateStageContent(stageIndex, { pairs: newPairs });
+                        }}
+                        className="px-3 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                updateStageContent(stageIndex, {
+                  pairs: [...pairs, { left: "", right: "" }],
+                });
+              }}
+              className="w-full py-2 bg-green-500/20 hover:bg-green-500/30 text-green-300 rounded-lg"
+            >
+              + Add Pair
+            </button>
+          </div>
+        );
+      }
+      default:
+        return null;
+    }
   };
 
   const renderContentFields = () => {
@@ -377,6 +884,26 @@ const AdminMissions = () => {
                 className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent font-mono"
               />
             </div>
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">
+                Test Cases (one per line, format: input => output)
+              </label>
+              <textarea
+                rows={4}
+                value={formData.content.testCasesText || (formData.content.testCases || []).join("\n")}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    content: {
+                      ...formData.content,
+                      testCasesText: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent font-mono text-sm"
+                placeholder={"2 3 => 5\nhello => hello\n5 => 25"}
+              />
+            </div>
           </div>
         );
 
@@ -461,48 +988,72 @@ const AdminMissions = () => {
           </div>
         );
 
-      case "project":
+      case "final_boss": {
+        const stages = formData.content.stages || [createBossStage()];
         return (
           <div className="space-y-4">
-            <div>
-              <label className="block text-gray-700 text-sm font-medium mb-2">
-                Project Requirements
-              </label>
-              <textarea
-                required
-                rows={5}
-                value={formData.content.prompt || ""}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    content: { ...formData.content, prompt: e.target.value },
-                  })
-                }
-                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
-                placeholder="Describe the project requirements..."
-              />
-            </div>
-            <div>
-              <label className="block text-gray-700 text-sm font-medium mb-2">
-                Starter Code (optional)
-              </label>
-              <textarea
-                rows={5}
-                value={formData.content.starterCode || ""}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    content: {
-                      ...formData.content,
-                      starterCode: e.target.value,
-                    },
-                  })
-                }
-                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent font-mono"
-              />
-            </div>
+            {stages.map((stage, stageIndex) => (
+              <div
+                key={stageIndex}
+                className="border border-gray-200 rounded-xl p-4 space-y-4"
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
+                    type="text"
+                    placeholder={`Stage ${stageIndex + 1} title`}
+                    value={stage.title || ""}
+                    onChange={(e) =>
+                      updateStage(stageIndex, { title: e.target.value })
+                    }
+                    className="flex-1 px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  />
+                  <select
+                    value={stage.type}
+                    onChange={(e) => {
+                      const nextType = e.target.value;
+                      updateStage(stageIndex, {
+                        type: nextType,
+                        content: getDefaultStageContent(nextType),
+                      });
+                    }}
+                    className="px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  >
+                    <option value="mcq">MCQ</option>
+                    <option value="writing">Writing</option>
+                    <option value="reading">Reading</option>
+                    <option value="coding">Coding</option>
+                    <option value="matching">Matching</option>
+                  </select>
+                  {stages.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextStages = stages.filter(
+                          (_, i) => i !== stageIndex
+                        );
+                        updateStages(nextStages);
+                      }}
+                      className="px-3 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                {renderStageContentFields(stage, stageIndex)}
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                updateStages([...stages, createBossStage()]);
+              }}
+              className="w-full py-2 bg-green-500/20 hover:bg-green-500/30 text-green-300 rounded-lg"
+            >
+              + Add Stage
+            </button>
           </div>
         );
+      }
 
       default:
         return null;
@@ -533,6 +1084,7 @@ const AdminMissions = () => {
             <button
               onClick={() => {
                 setEditingMission(null);
+                setEditorMode("form");
                 resetForm();
                 setShowForm(true);
               }}
@@ -572,7 +1124,80 @@ const AdminMissions = () => {
                 {editingMission ? "Edit Mission" : "Create New Mission"}
               </h2>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2 mb-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditorMode("form");
+                    setJsonError("");
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold border ${
+                    editorMode === "form"
+                      ? "bg-gray-900 text-white border-gray-900"
+                      : "bg-white text-gray-700 border-gray-200"
+                  }`}
+                >
+                  Form
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditorMode("json");
+                    setJsonError("");
+                    if (!jsonDraft) {
+                      setJsonDraft(
+                        JSON.stringify(
+                          normalizeMissionPayload(formData),
+                          null,
+                          2
+                        )
+                      );
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold border ${
+                    editorMode === "json"
+                      ? "bg-gray-900 text-white border-gray-900"
+                      : "bg-white text-gray-700 border-gray-200"
+                  }`}
+                >
+                  JSON
+                </button>
+                <span className="text-xs text-gray-500 ml-auto">
+                  JSON mode: isi payload manual tanpa field.
+                </span>
+              </div>
+
+              {formLoading ? (
+                <div className="text-center py-12 text-gray-600">
+                  Loading mission...
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  {editorMode === "json" ? (
+                    <div className="space-y-3">
+                      <label className="block text-gray-700 text-sm font-medium">
+                        Mission JSON
+                      </label>
+                      <textarea
+                        rows={14}
+                        value={jsonDraft}
+                        onChange={(e) => {
+                          setJsonDraft(e.target.value);
+                          setJsonError("");
+                        }}
+                        className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 font-mono text-sm focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                        placeholder='{"title":"","description":"","type":"mcq","skillId":"","order":1,"xpReward":50,"difficulty":"medium","content":{},"monster":{"name":"","type":"","health":50,"attack":10,"image":"👾"}}'
+                      />
+                      {jsonError && (
+                        <div className="text-sm text-red-600">{jsonError}</div>
+                      )}
+                      <p className="text-xs text-gray-500">
+                        Field yang didukung: title, description, type, skillId,
+                        order, xpReward, difficulty, content, monster.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-gray-700 text-sm font-medium mb-2">
@@ -633,13 +1258,17 @@ const AdminMissions = () => {
                     </label>
                     <select
                       value={formData.type}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const nextType = e.target.value;
                         setFormData({
                           ...formData,
-                          type: e.target.value,
-                          content: {},
-                        })
-                      }
+                          type: nextType,
+                          content:
+                            nextType === "final_boss"
+                              ? { stages: [createBossStage()] }
+                              : {},
+                        });
+                      }}
                       className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                     >
                       <option value="mcq">MCQ</option>
@@ -647,7 +1276,7 @@ const AdminMissions = () => {
                       <option value="reading">Reading</option>
                       <option value="coding">Coding</option>
                       <option value="matching">Matching</option>
-                      <option value="project">Project</option>
+                      <option value="final_boss">Final Boss</option>
                     </select>
                   </div>
 
@@ -801,27 +1430,92 @@ const AdminMissions = () => {
                     </div>
                     <div className="col-span-2">
                       <label className="block text-gray-700 text-sm font-medium mb-2">
-                        Monster Image (Emoji)
+                        Monster Image
                       </label>
-                      <input
-                        type="text"
-                        required
-                        value={formData.monster?.image || ""}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            monster: {
-                              ...formData.monster,
-                              image: e.target.value,
-                            },
-                          })
-                        }
-                        className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent text-2xl text-center"
-                        placeholder="👾"
-                      />
+                      <div className="flex items-center gap-2 mb-3">
+                        <button
+                          type="button"
+                          onClick={() => setMonsterImageMode("emoji")}
+                          className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition ${
+                            monsterImageMode === "emoji"
+                              ? "bg-gray-900 text-white border-gray-900"
+                              : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                          }`}
+                        >
+                          Emoji
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMonsterImageMode("upload")}
+                          className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition ${
+                            monsterImageMode === "upload"
+                              ? "bg-gray-900 text-white border-gray-900"
+                              : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                          }`}
+                        >
+                          Upload Image
+                        </button>
+                      </div>
+
+                      {monsterImageMode === "emoji" ? (
+                        <input
+                          type="text"
+                          required
+                          value={formData.monster?.image || ""}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              monster: {
+                                ...formData.monster,
+                                image: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent text-2xl text-center"
+                          placeholder="👾"
+                        />
+                      ) : (
+                        <div className="space-y-3">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) =>
+                              handleMonsterImageUpload(e.target.files?.[0])
+                            }
+                            className="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700"
+                          />
+                          {monsterUploadError && (
+                            <p className="text-sm text-red-600">
+                              {monsterUploadError}
+                            </p>
+                          )}
+                          {monsterUploadLoading && (
+                            <p className="text-sm text-gray-600">
+                              Uploading...
+                            </p>
+                          )}
+                          {formData.monster?.image && (
+                            <div className="flex items-center gap-3">
+                              <img
+                                src={formData.monster.image}
+                                alt="Monster"
+                                className="h-12 w-12 rounded-full object-cover border border-gray-300"
+                              />
+                              <span className="text-xs text-gray-600 truncate">
+                                {formData.monster.image}
+                              </span>
+                            </div>
+                          )}
+                          <p className="text-xs text-gray-500">
+                            Pilih gambar untuk otomatis upload ke Cloudinary.
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
+                    </>
+                  )}
 
                 <div className="flex gap-4 mt-6">
                   <button
@@ -842,7 +1536,8 @@ const AdminMissions = () => {
                     Cancel
                   </button>
                 </div>
-              </form>
+                </form>
+              )}
             </div>
           </div>
         )}
@@ -872,7 +1567,9 @@ const AdminMissions = () => {
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium capitalize">
-                        {mission.type}
+                        {mission.type === "final_boss"
+                          ? "Final Boss"
+                          : mission.type}
                       </span>
                       <span className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-medium">
                         Order: {mission.order}

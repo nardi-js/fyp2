@@ -33,7 +33,7 @@ export const getJobs = asyncHandler(async (req, res) => {
  * @access Private
  */
 export const getJobRecommendations = asyncHandler(async (req, res) => {
-  const limit = parseInt(req.query.limit) || 1000;
+  const limit = parseInt(req.query.limit) || 20;
   const page = parseInt(req.query.page) || 1;
   const location = req.query.location || '';
   const force = req.query.force === 'true';

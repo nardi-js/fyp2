@@ -21,14 +21,8 @@ export async function getAllSkills(filters = {}) {
   const { search, difficulty, category } = filters;
   const query = { isActive: true };
 
-  // Use regex for flexible case-insensitive search
   if (search) {
-    const searchRegex = new RegExp(search, "i"); // 'i' = case-insensitive
-    query.$or = [
-      { title: searchRegex },
-      { description: searchRegex },
-      { category: searchRegex },
-    ];
+    query.$text = { $search: search };
   }
 
   if (difficulty) {
@@ -40,9 +34,10 @@ export async function getAllSkills(filters = {}) {
   }
 
   const skills = await Skill.find(query)
-    .select("-__v")
+    .select(
+      "title description category difficulty prerequisites duration xpReward icon color missions isActive createdAt"
+    )
     .populate("prerequisites", "title icon difficulty")
-    .populate("relatedSkills", "title icon difficulty")
     .sort({ createdAt: -1 })
     .lean();
 

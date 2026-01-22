@@ -6,6 +6,11 @@ import Mission from '../models/Mission.js';
 import UserMission from '../models/UserMission.js';
 import User from '../../user-personalization/models/User.js';
 import Skill from '../models/Skill.js';
+import ivm from 'isolated-vm';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
 
 /**
  * Mission Controller
@@ -13,6 +18,112 @@ import Skill from '../models/Skill.js';
  * 
  * @module missionController
  */
+
+const DEFAULT_RUN_TIMEOUT_MS = 2000;
+
+const normalizeOutput = (value) =>
+  String(value ?? '')
+    .replace(/\r\n/g, '\n')
+    .trim();
+
+const parseTestCase = (testCase) => {
+  const text = String(testCase ?? '').trim();
+  if (!text) {
+    return { input: '', expected: '', raw: text };
+  }
+
+  const match = text.match(/^(.*?)(?:=>|->|\|)(.*)$/);
+  if (match) {
+    return {
+      input: match[1].trim(),
+      expected: match[2].trim(),
+      raw: text,
+    };
+  }
+
+  return { input: text, expected: '', raw: text };
+};
+
+const runJavaScript = async (code, input, timeoutMs = DEFAULT_RUN_TIMEOUT_MS) => {
+  const isolate = new ivm.Isolate({ memoryLimit: 64 });
+  try {
+    const context = await isolate.createContext();
+    const jail = context.global;
+    await jail.set('global', jail.derefInto());
+
+    const outputLines = [];
+    const logRef = new ivm.Reference((...args) => {
+      const line = args.map((arg) => String(arg)).join(' ');
+      outputLines.push(line);
+    });
+
+    await jail.set('log', logRef);
+    await jail.set('input', String(input ?? ''));
+
+    await context.eval(
+      `
+        const __lines = input.split(/\\r?\\n/);
+        let __idx = 0;
+        globalThis.readLine = () => (__idx < __lines.length ? __lines[__idx++] : "");
+        globalThis.console = {
+          log: (...args) => log.applySync(undefined, args, { arguments: { copy: true } })
+        };
+      `,
+      { timeout: timeoutMs }
+    );
+
+    await context.eval(code, { timeout: timeoutMs });
+
+    return normalizeOutput(outputLines.join('\n'));
+  } finally {
+    isolate.dispose();
+  }
+};
+
+const runPython = async (code, input, timeoutMs = DEFAULT_RUN_TIMEOUT_MS) => {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'skillquest-'));
+  const filePath = path.join(tempDir, 'solution.py');
+  await fs.writeFile(filePath, code, 'utf8');
+
+  return await new Promise((resolve, reject) => {
+    const child = spawn('python3', [filePath], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+
+    let stdout = '';
+    let stderr = '';
+    const timeout = setTimeout(() => {
+      child.kill('SIGKILL');
+      reject(new Error('Execution timed out'));
+    }, timeoutMs);
+
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk.toString();
+    });
+
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk.toString();
+    });
+
+    child.on('error', (err) => {
+      clearTimeout(timeout);
+      reject(err);
+    });
+
+    child.on('close', async () => {
+      clearTimeout(timeout);
+      await fs.rm(tempDir, { recursive: true, force: true });
+      if (stderr) {
+        reject(new Error(stderr.trim()));
+        return;
+      }
+      resolve(normalizeOutput(stdout));
+    });
+
+    child.stdin.write(String(input ?? ''));
+    child.stdin.end();
+  });
+};
 
 export const getMissionsBySkill = asyncHandler(async (req, res) => {
   const missions = await Mission.find({ skillId: req.params.skillId }).sort('order');
@@ -80,7 +191,8 @@ export const getMissionById = asyncHandler(async (req, res) => {
       ...mission.toObject(),
       status: userMission?.status || 'locked',
       attempts: userMission?.attempts || 0,
-      score: userMission?.score || 0
+      score: userMission?.score || 0,
+      userAnswer: userMission?.userAnswer
     }
   });
 });
@@ -168,6 +280,106 @@ export const submitMission = asyncHandler(async (req, res) => {
       const minWords = mission.content.minWords || 50;
       isCorrect = wordCount >= minWords;
       score = isCorrect ? 100 : (wordCount / minWords) * 100;
+    } else if (mission.type === 'final_boss') {
+      if (providedScore !== undefined) {
+        score = providedScore;
+        isCorrect = score >= 70;
+      } else {
+        const stages = mission.content?.stages || [];
+        const stageAnswers = Array.isArray(answer?.stages)
+          ? answer.stages
+          : Array.isArray(answer)
+          ? answer
+          : [];
+
+        const resolveStageAnswer = (stageAnswer) => {
+          if (!stageAnswer) return stageAnswer;
+          if (stageAnswer.answer !== undefined) return stageAnswer.answer;
+          return stageAnswer;
+        };
+
+        const stageScores = stages.map((stage, index) => {
+          const stageAnswer = resolveStageAnswer(stageAnswers[index]);
+
+          if (stage.type === 'mcq') {
+            const questions = stage.content?.questions || [];
+            let correctCount = 0;
+            questions.forEach((question, qIndex) => {
+              const selected =
+                Array.isArray(stageAnswer)
+                  ? stageAnswer[qIndex]
+                  : stageAnswer?.[qIndex];
+              if (selected === question.correctAnswer) {
+                correctCount += 1;
+              }
+            });
+            const stageScore = questions.length
+              ? (correctCount / questions.length) * 100
+              : 0;
+            return {
+              score: stageScore,
+              success: stageScore >= 70,
+            };
+          }
+
+          if (stage.type === 'matching') {
+            const pairs = stage.content?.pairs || [];
+            let correctCount = 0;
+            pairs.forEach((pair) => {
+              if (stageAnswer?.[pair.left] === pair.right) {
+                correctCount += 1;
+              }
+            });
+            const stageScore = pairs.length
+              ? (correctCount / pairs.length) * 100
+              : 0;
+            return {
+              score: stageScore,
+              success: stageScore >= 70,
+            };
+          }
+
+          if (stage.type === 'writing') {
+            const text = typeof stageAnswer === 'string' ? stageAnswer : '';
+            const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+            const minWords = stage.content?.minWords || 50;
+            const stageScore = Math.min(
+              100,
+              minWords ? (wordCount / minWords) * 100 : 0
+            );
+            return {
+              score: stageScore,
+              success: wordCount >= minWords,
+            };
+          }
+
+          if (stage.type === 'reading') {
+            const completed =
+              stageAnswer === true || stageAnswer?.completed === true;
+            return {
+              score: completed ? 100 : 0,
+              success: completed,
+            };
+          }
+
+          if (stage.type === 'coding') {
+            return {
+              score: 100,
+              success: true,
+            };
+          }
+
+          return { score: 0, success: false };
+        });
+
+        const totalScore = stageScores.length
+          ? stageScores.reduce((sum, stage) => sum + stage.score, 0) /
+            stageScores.length
+          : 0;
+
+        score = Math.round(totalScore);
+        isCorrect = stageScores.every((stage) => stage.success) && score >= 70;
+      }
     }
 
     userMission.score = score;
@@ -275,8 +487,91 @@ export const retryMission = asyncHandler(async (req, res) => {
   }
 
   userMission.status = 'available';
-  userMission.userAnswer = null;
   await userMission.save();
 
   successResponse(res, { userMission }, 'Mission reset for retry');
+});
+
+export const runMissionCode = asyncHandler(async (req, res) => {
+  const mission = await Mission.findById(req.params.id);
+  if (!mission) {
+    return notFoundResponse(res, 'Mission not found');
+  }
+
+  if (mission.type !== 'coding') {
+    return errorResponse(res, 'Mission is not a coding challenge', 400);
+  }
+
+  const { code, language } = req.body || {};
+  if (!code || typeof code !== 'string') {
+    return errorResponse(res, 'Code is required', 400);
+  }
+
+  const testCases = Array.isArray(mission.content?.testCases)
+    ? mission.content.testCases
+    : [];
+
+  if (!testCases.length) {
+    return errorResponse(res, 'No test cases configured for this mission', 400);
+  }
+
+  const lang = String(language || 'javascript').toLowerCase();
+  const runner = lang === 'python' || lang === 'py' ? runPython : runJavaScript;
+
+  const results = [];
+  let passedCount = 0;
+
+  for (const testCase of testCases) {
+    const { input, expected, raw } = parseTestCase(testCase);
+    if (!expected) {
+      results.push({
+        input,
+        expected: '',
+        output: '',
+        status: 'skipped',
+        raw,
+        message: 'No expected output provided',
+      });
+      continue;
+    }
+
+    try {
+      const output = await runner(code, input);
+      const passed = normalizeOutput(output) === normalizeOutput(expected);
+      if (passed) {
+        passedCount += 1;
+      }
+      results.push({
+        input,
+        expected,
+        output,
+        status: passed ? 'passed' : 'failed',
+        raw,
+      });
+    } catch (error) {
+      results.push({
+        input,
+        expected,
+        output: '',
+        status: 'error',
+        raw,
+        message: error.message || 'Execution failed',
+      });
+    }
+  }
+
+  const runnableTests = results.filter((item) => item.status !== 'skipped');
+  const total = runnableTests.length;
+  const allPassed = total > 0 && passedCount === total;
+
+  successResponse(
+    res,
+    {
+      passed: allPassed,
+      passedCount,
+      total,
+      results,
+    },
+    'Code executed'
+  );
 });

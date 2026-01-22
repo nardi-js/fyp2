@@ -2,6 +2,47 @@ import User from "../models/User.js";
 import { NotFoundError } from "../../../utils/asyncHandler.js";
 import { getDefaultAvatarUrl } from "../../../utils/avatar.js";
 
+const TOTAL_USERS_TTL_MS = 300000;
+const totalUsersCache = {
+  value: null,
+  expiresAt: 0,
+};
+
+const LEADERBOARD_TTL_MS = 60000;
+const leaderboardCache = new Map();
+
+const getCachedLeaderboard = (key) => {
+  const entry = leaderboardCache.get(key);
+  if (entry && entry.expiresAt > Date.now()) {
+    return entry.value;
+  }
+  if (entry) leaderboardCache.delete(key);
+  return null;
+};
+
+const setCachedLeaderboard = (key, value) => {
+  leaderboardCache.set(key, {
+    value,
+    expiresAt: Date.now() + LEADERBOARD_TTL_MS,
+  });
+};
+
+const getTotalUsers = async () => {
+  const now = Date.now();
+  if (totalUsersCache.value !== null && totalUsersCache.expiresAt > now) {
+    return totalUsersCache.value;
+  }
+
+  const totalUsers = await User.countDocuments({
+    hasCompletedOnboarding: true,
+  }).hint({ hasCompletedOnboarding: 1 });
+
+  totalUsersCache.value = totalUsers;
+  totalUsersCache.expiresAt = now + TOTAL_USERS_TTL_MS;
+
+  return totalUsers;
+};
+
 /**
  * Leaderboard Service
  * Handles leaderboard rankings and competitive features
@@ -19,7 +60,7 @@ import { getDefaultAvatarUrl } from "../../../utils/avatar.js";
  */
 export async function getGlobalLeaderboard({
   sortBy = "totalXP",
-  limit = 100,
+  limit = 30,
   skip = 0,
 } = {}) {
   // Validate sort field
@@ -36,15 +77,16 @@ export async function getGlobalLeaderboard({
   // Build sort object - descending order for all fields
   const sortOrder = { [sortBy]: -1, _id: 1 }; // Secondary sort by _id for consistency
 
-  // Get users with required fields only
+  const cacheKey = `global:${sortBy}:${limit}:${skip}`;
+  const cached = getCachedLeaderboard(cacheKey);
+  if (cached) return cached;
+
   const users = await User.find({ hasCompletedOnboarding: true })
-    .select(
-      "username profileImage level totalXP streak completedMissionsCount achievements character"
-    )
-    .populate("achievements", "title icon category")
+    .select("username profileImage level totalXP streak completedMissionsCount")
     .sort(sortOrder)
-    .limit(limit)
     .skip(skip)
+    .limit(limit)
+    .hint({ hasCompletedOnboarding: 1, [sortBy]: -1, _id: 1 })
     .lean();
 
   // Calculate rank for each user based on their position
@@ -53,34 +95,31 @@ export async function getGlobalLeaderboard({
     userId: user._id,
     username: user.username || "Anonymous",
     profileImage: user.profileImage || getDefaultAvatarUrl(user),
-    character: user.character,
-    level: user.level,
+    level: user.level || 1,
     totalXP: user.totalXP || 0,
     streak: user.streak || 0,
     completedMissionsCount: user.completedMissionsCount || 0,
-    achievementCount: user.achievements?.length || 0,
-    topAchievements: user.achievements?.slice(0, 3) || [],
   }));
 
-  // Get total count for pagination
-  const totalUsers = await User.countDocuments({
-    hasCompletedOnboarding: true,
-  });
+  const totalUsers = await getTotalUsers();
 
-  return {
+  const response = {
     rankings,
     totalUsers,
     currentPage: Math.floor(skip / limit) + 1,
     totalPages: Math.ceil(totalUsers / limit),
     sortBy,
   };
+
+  setCachedLeaderboard(cacheKey, response);
+  return response;
 }
 
 /**
  * Get user's rank in the global leaderboard
  * @param {string} userId - User ID
  * @param {string} sortBy - Sort criteria (totalXP, level, streak, completedMissionsCount)
- * @returns {Promise<Object>} User's rank and nearby competitors
+ * @returns {Promise<Object>} User's rank
  */
 export async function getUserRank(userId, sortBy = "totalXP") {
   // Validate sort field
@@ -99,7 +138,6 @@ export async function getUserRank(userId, sortBy = "totalXP") {
     .select(
       "username profileImage level totalXP streak completedMissionsCount achievements character"
     )
-    .populate("achievements", "title icon category")
     .lean();
 
   if (!user) {
@@ -115,37 +153,10 @@ export async function getUserRank(userId, sortBy = "totalXP") {
         { [sortBy]: { $gt: userScore } },
         { [sortBy]: userScore, _id: { $lt: userId } },
       ],
-    })) + 1;
-
-  // Get users above and below (context)
-  const nearbyUsers = await User.find({ hasCompletedOnboarding: true })
-    .select(
-      "username profileImage level totalXP streak completedMissionsCount achievements character"
-    )
-    .populate("achievements", "title icon category")
-    .sort({ [sortBy]: -1, _id: 1 })
-    .limit(5)
-    .skip(Math.max(0, rank - 3))
-    .lean();
-
-  const nearbyRankings = nearbyUsers.map((u, index) => ({
-    rank: Math.max(1, rank - 2) + index,
-    userId: u._id,
-    username: u.username || "Anonymous",
-    profileImage: u.profileImage || getDefaultAvatarUrl(u),
-    character: u.character,
-    level: u.level,
-    totalXP: u.totalXP || 0,
-    streak: u.streak || 0,
-    completedMissionsCount: u.completedMissionsCount || 0,
-    achievementCount: u.achievements?.length || 0,
-    isCurrentUser: u._id.toString() === userId.toString(),
-  }));
+    }).hint({ hasCompletedOnboarding: 1, [sortBy]: -1, _id: 1 })) + 1;
 
   // Get total users for context
-  const totalUsers = await User.countDocuments({
-    hasCompletedOnboarding: true,
-  });
+  const totalUsers = await getTotalUsers();
 
   const safeTotalUsers = totalUsers || 1;
 
@@ -163,9 +174,8 @@ export async function getUserRank(userId, sortBy = "totalXP") {
       streak: user.streak || 0,
       completedMissionsCount: user.completedMissionsCount || 0,
       achievementCount: user.achievements?.length || 0,
-      topAchievements: user.achievements?.slice(0, 3) || [],
+      topAchievements: [],
     },
-    nearbyUsers: nearbyRankings,
     sortBy,
   };
 }
@@ -175,27 +185,29 @@ export async function getUserRank(userId, sortBy = "totalXP") {
  * @returns {Promise<Object>} Leaderboard stats
  */
 export async function getLeaderboardStats() {
-  const totalUsers = await User.countDocuments({
-    hasCompletedOnboarding: true,
-  });
+  const totalUsers = await getTotalUsers();
 
   // Get top performers
   const [topByXP, topByLevel, topByStreak, topByMissions] = await Promise.all([
     User.findOne({ hasCompletedOnboarding: true })
       .select("username totalXP")
       .sort({ totalXP: -1 })
+      .hint({ hasCompletedOnboarding: 1, totalXP: -1, _id: 1 })
       .lean(),
     User.findOne({ hasCompletedOnboarding: true })
       .select("username level")
       .sort({ level: -1 })
+      .hint({ hasCompletedOnboarding: 1, level: -1, _id: 1 })
       .lean(),
     User.findOne({ hasCompletedOnboarding: true })
       .select("username streak")
       .sort({ streak: -1 })
+      .hint({ hasCompletedOnboarding: 1, streak: -1, _id: 1 })
       .lean(),
     User.findOne({ hasCompletedOnboarding: true })
       .select("username completedMissionsCount")
       .sort({ completedMissionsCount: -1 })
+      .hint({ hasCompletedOnboarding: 1, completedMissionsCount: -1, _id: 1 })
       .lean(),
   ]);
 
@@ -211,7 +223,7 @@ export async function getLeaderboardStats() {
         avgMissions: { $avg: "$completedMissionsCount" },
       },
     },
-  ]);
+  ]).option({ hint: { hasCompletedOnboarding: 1 } });
 
   const stats = aggregateStats[0] || {};
 
@@ -250,48 +262,4 @@ export async function getLeaderboardStats() {
       missions: Math.round(stats.avgMissions || 0),
     },
   };
-}
-
-/**
- * Get friends/nearby users for comparison
- * @param {string} userId - User ID
- * @param {number} range - Range of levels to include (+/- from user level)
- * @returns {Promise<Array>} List of nearby users
- */
-export async function getNearbyCompetitors(userId, range = 5) {
-  // Get current user
-  const user = await User.findById(userId).select("level totalXP").lean();
-
-  if (!user) {
-    throw new NotFoundError("User not found");
-  }
-
-  // Find users within level range
-  const competitors = await User.find({
-    hasCompletedOnboarding: true,
-    _id: { $ne: userId },
-    level: {
-      $gte: Math.max(1, user.level - range),
-      $lte: user.level + range,
-    },
-  })
-    .select(
-      "username profileImage level totalXP streak completedMissionsCount character"
-    )
-    .sort({ totalXP: -1 })
-    .limit(20)
-    .lean();
-
-  return competitors.map((competitor) => ({
-    userId: competitor._id,
-    username: competitor.username || "Anonymous",
-    profileImage: competitor.profileImage || getDefaultAvatarUrl(competitor),
-    character: competitor.character,
-    level: competitor.level,
-    totalXP: competitor.totalXP || 0,
-    streak: competitor.streak || 0,
-    completedMissionsCount: competitor.completedMissionsCount || 0,
-    levelDifference: competitor.level - user.level,
-    xpDifference: (competitor.totalXP || 0) - (user.totalXP || 0),
-  }));
 }

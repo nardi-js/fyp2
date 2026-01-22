@@ -11,6 +11,25 @@ export const cacheManager = {
       };
       localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(cacheData));
     } catch (error) {
+      const isQuotaExceeded =
+        error?.name === 'QuotaExceededError' ||
+        error?.code === 22 ||
+        String(error?.message || '').toLowerCase().includes('quota');
+
+      if (isQuotaExceeded) {
+        try {
+          this.clear();
+          const cacheData = {
+            data,
+            timestamp: Date.now()
+          };
+          localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(cacheData));
+          return;
+        } catch (retryError) {
+          return;
+        }
+      }
+
       console.warn('Cache set failed:', error);
     }
   },

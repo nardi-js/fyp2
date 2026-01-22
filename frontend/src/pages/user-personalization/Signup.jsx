@@ -23,7 +23,7 @@ const Signup = () => {
       const data = await authService.register(formData.email, formData.password);
       setAuth(data.user, data.token);
       toast.success('Account created successfully!');
-      navigate('/dashboard');
+      navigate('/');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Signup failed');
     } finally {

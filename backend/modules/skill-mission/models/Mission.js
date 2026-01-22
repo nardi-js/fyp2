@@ -33,35 +33,98 @@ const monsterSchema = new mongoose.Schema({
  * Mission Content Schema
  * Dynamic content based on mission type
  */
-const contentSchema = new mongoose.Schema({
-  // MCQ fields
-  question: { type: String },
-  questions: [{
+const stageContentSchema = new mongoose.Schema(
+  {
+    // MCQ fields
     question: { type: String },
+    questions: [
+      {
+        question: { type: String },
+        options: [{ type: String }],
+        correctAnswer: { type: String },
+      },
+    ],
     options: [{ type: String }],
-    correctAnswer: { type: String }
-  }],
-  options: [{ type: String }],
-  correctAnswer: { type: mongoose.Schema.Types.Mixed },
-  
-  // Matching fields
-  pairs: [{
-    left: { type: String },
-    right: { type: String }
-  }],
-  
-  // Writing/Project fields
-  prompt: { type: String },
-  minWords: { type: Number },
-  
-  // Reading fields
-  readingMaterial: { type: String },
-  
-  // Coding fields
-  starterCode: { type: String },
-  solution: { type: String },
-  testCases: [{ type: String }]
-}, { _id: false });
+    correctAnswer: { type: mongoose.Schema.Types.Mixed },
+
+    // Matching fields
+    pairs: [
+      {
+        left: { type: String },
+        right: { type: String },
+      },
+    ],
+
+    // Writing/Project fields
+    prompt: { type: String },
+    minWords: { type: Number },
+
+    // Reading fields
+    readingMaterial: { type: String },
+
+    // Coding fields
+    starterCode: { type: String },
+    solution: { type: String },
+    testCases: [{ type: String }],
+  },
+  { _id: false }
+);
+
+const bossStageSchema = new mongoose.Schema(
+  {
+    title: { type: String },
+    type: {
+      type: String,
+      enum: {
+        values: ['mcq', 'writing', 'matching', 'reading', 'coding'],
+        message: '{VALUE} is not a valid stage type',
+      },
+      required: true,
+    },
+    content: { type: stageContentSchema, required: true },
+  },
+  { _id: false }
+);
+
+const contentSchema = new mongoose.Schema(
+  {
+    // MCQ fields
+    question: { type: String },
+    questions: [
+      {
+        question: { type: String },
+        options: [{ type: String }],
+        correctAnswer: { type: String },
+      },
+    ],
+    options: [{ type: String }],
+    correctAnswer: { type: mongoose.Schema.Types.Mixed },
+
+    // Matching fields
+    pairs: [
+      {
+        left: { type: String },
+        right: { type: String },
+      },
+    ],
+
+    // Writing fields
+    prompt: { type: String },
+    minWords: { type: Number },
+
+    // Reading fields
+    readingMaterial: { type: String },
+
+    // Coding fields
+    starterCode: { type: String },
+    solution: { type: String },
+    testCases: [{ type: String }],
+
+    // Final boss stages
+    stages: { type: [bossStageSchema], default: undefined },
+  },
+  { _id: false }
+);
 
 /**
  * Mission Schema
@@ -84,7 +147,14 @@ const missionSchema = new mongoose.Schema({
   type: {
     type: String,
     enum: {
-      values: ['mcq', 'writing', 'matching', 'project', 'reading', 'coding'],
+      values: [
+        'mcq',
+        'writing',
+        'matching',
+        'reading',
+        'coding',
+        'final_boss',
+      ],
       message: '{VALUE} is not a valid mission type'
     },
     required: [true, 'Mission type is required']

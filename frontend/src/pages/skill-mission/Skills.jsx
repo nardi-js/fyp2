@@ -1,51 +1,65 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Search, Clock, Zap, Lock, CheckCircle, Play, Sword, Shield, Scroll, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { skillService } from '../../services';
 import { cacheManager } from '../../lib/cache';
 import { preloadManager } from '../../lib/preload';
+import LoadingSpinner from '../../components/shared/LoadingSpinner';
 import toast from 'react-hot-toast';
 
 const Skills = () => {
-  const [skills, setSkills] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [skills, setSkills] = useState(() => cacheManager.get('skills') || []);
+  const [loading, setLoading] = useState(() => {
+    const cached = cacheManager.get('skills');
+    return !cached;
+  });
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
 
   useEffect(() => {
+    if (!search) {
+      const cached = cacheManager.get('skills');
+      if (cached) {
+        setSkills(cached);
+        setLoading(false);
+      }
+
+      fetchSkills({ showLoader: !cached });
+      return;
+    }
+
     // Debounce search to avoid fetching on every keystroke
     const timeoutId = setTimeout(() => {
-      fetchSkills();
+      fetchSkills({ showLoader: false, ignoreCache: true });
     }, 300); // Wait 300ms after user stops typing
 
     return () => clearTimeout(timeoutId);
   }, [search]);
 
-  const fetchSkills = async () => {
+  const fetchSkills = async ({ showLoader = false, ignoreCache = false } = {}) => {
     try {
-      // Try to get cached data first for instant loading
-      const cached = cacheManager.get('skills');
-      if (cached && !search) {
-        setSkills(cached);
-        setLoading(false);
-        
-        // Fetch fresh data in background
-        const data = await skillService.getAllSkills({ search });
-        setSkills(data.skills);
-        cacheManager.set('skills', data.skills);
-      } else {
-        // No cache or search query - fetch normally
-        const data = await skillService.getAllSkills({ search });
-        setSkills(data.skills);
-        if (!search) {
-          cacheManager.set('skills', data.skills);
+      if (showLoader) {
+        setLoading(true);
+      }
+
+      if (!ignoreCache && !search) {
+        const cached = cacheManager.get('skills');
+        if (cached) {
+          setSkills(cached);
         }
-        setLoading(false);
+      }
+
+      const data = await skillService.getAllSkills({ search });
+      setSkills(data.skills);
+      if (!search) {
+        cacheManager.set('skills', data.skills);
       }
     } catch (error) {
       toast.error('Failed to load skills');
-      setLoading(false);
+    } finally {
+      if (showLoader) {
+        setLoading(false);
+      }
     }
   };
 
@@ -70,27 +84,19 @@ const Skills = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
+    return <LoadingSpinner message="Loading skills..." />;
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-8"
-      >
+    <div className="p-6 lg:p-8 max-w-7xl mx-auto page-enter">
+      <div className="mb-8">
         <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-slate-900 via-teal-600 to-sky-600 bg-clip-text text-transparent">
           Skill Library
         </h1>
         <p className="text-sm md:text-base text-slate-600">
           Choose your path and master new skills
         </p>
-      </motion.div>
+      </div>
 
       <div className="flex flex-col md:flex-row gap-6 mb-8">
         <div className="relative flex-1">
@@ -128,16 +134,10 @@ const Skills = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredSkills.map((skill, index) => (
-          <motion.div
-            key={skill._id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-            className="h-full"
-          >
+        {filteredSkills.map((skill) => (
+          <div key={skill._id} className="h-full">
             <Link 
-              to={`/dashboard/skills/${skill._id}`} 
+              to={`/skills/${skill._id}`} 
               className="block h-full"
               onMouseEnter={() => preloadManager.preloadMissions(skill._id)}
             >
@@ -226,7 +226,7 @@ const Skills = () => {
                 </div>
               </div>
             </Link>
-          </motion.div>
+          </div>
         ))}
       </div>
 

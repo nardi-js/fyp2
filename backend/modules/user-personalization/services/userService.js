@@ -1,8 +1,7 @@
 import User from '../models/User.js';
 import Skill from '../../skill-mission/models/Skill.js';
-import Mission from '../../skill-mission/models/Mission.js';
-import UserMission from '../../skill-mission/models/UserMission.js';
-import { XP_REWARDS, LEVEL_SYSTEM } from '../../../constants/index.js';
+import Achievement from '../models/Achievement.js';
+import { LEVEL_SYSTEM } from '../../../constants/index.js';
 import { NotFoundError, ValidationError, AuthenticationError } from '../../../utils/asyncHandler.js';
 import { getDefaultAvatarUrl } from '../../../utils/avatar.js';
 
@@ -21,9 +20,9 @@ import { getDefaultAvatarUrl } from '../../../utils/avatar.js';
  */
 export async function getProfile(userId) {
   const user = await User.findById(userId)
-    .select('-password')
-    .populate('activeSkills')
-    .populate('achievements')
+    .select(
+      'email username level xp totalXP darah maxDarah streak interests achievements completedMissionsCount perfectMissionsCount activeSkills completedSkills profileImage bio'
+    )
     .lean();
 
   if (!user) {
@@ -45,13 +44,11 @@ export async function getProfile(userId) {
  * @returns {Promise<Object>} Dashboard data with stats and recent activity
  * @throws {NotFoundError} If user not found
  */
-export async function getDashboard(userId) {
+export async function getDashboard(userId, { summary = false } = {}) {
   const user = await User.findById(userId)
-    .select('-password')
-    .populate({
-      path: 'achievements',
-      options: { sort: { createdAt: -1 } }
-    })
+    .select(
+      'username email profileImage bio level totalXP streak darah maxDarah activeSkills completedSkills achievements completedMissionsCount'
+    )
     .lean();
   
   if (!user) {
@@ -64,15 +61,25 @@ export async function getDashboard(userId) {
     await User.updateOne({ _id: user._id }, { $set: { profileImage } });
   }
 
-  // Parallel queries for better performance
-  const [activeSkills, recentMissions] = await Promise.all([
-    Skill.find({ _id: { $in: user.activeSkills || [] } }).lean(),
-    UserMission.find({ userId })
-      .populate('missionId')
-      .sort({ completedAt: -1 })
-      .limit(5)
-      .lean()
-  ]);
+  let activeSkills = [];
+  let recentAchievements = [];
+
+  if (!summary) {
+    [activeSkills, recentAchievements] = await Promise.all([
+      user.activeSkills?.length
+        ? Skill.find({ _id: { $in: user.activeSkills } })
+            .select('title icon category')
+            .lean()
+        : [],
+      user.achievements?.length
+        ? Achievement.find({ _id: { $in: user.achievements } })
+            .select('title description icon xpReward')
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .lean()
+        : [],
+    ]);
+  }
 
   // Calculate level progress
   const XP_PER_LEVEL = 1000;
@@ -108,8 +115,7 @@ export async function getDashboard(userId) {
     
     // Recent activity
     activeSkills,
-    recentMissions,
-    recentAchievements: user.achievements || [],
+    recentAchievements,
   };
 }
 

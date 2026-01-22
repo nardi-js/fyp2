@@ -61,7 +61,7 @@ const Landing = () => {
       if (!data.user.hasCompletedOnboarding) {
         navigate("/onboarding");
       } else {
-        navigate("/dashboard");
+        navigate("/");
       }
     } catch (error) {
       const errorMessage =

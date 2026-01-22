@@ -16,6 +16,7 @@ export const MISSION_TYPES = {
   READING: 'reading',
   WRITING: 'writing',
   MATCHING: 'matching',
+  FINAL_BOSS: 'final_boss',
 };
 
 // Mission Status

@@ -18,11 +18,4 @@ router.get("/my-rank", authenticate, leaderboardController.getMyRank);
 // Leaderboard statistics
 router.get("/stats", authenticate, leaderboardController.getStats);
 
-// Nearby competitors
-router.get(
-  "/nearby-competitors",
-  authenticate,
-  leaderboardController.getNearbyCompetitors
-);
-
 export default router;

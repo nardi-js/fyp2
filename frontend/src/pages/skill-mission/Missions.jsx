@@ -8,44 +8,55 @@ import { useAuthStore } from "../../store/user-personalization/authStore";
 import GamePanel from "../../components/skill-mission/mission/GamePanel";
 import MissionMap from "../../components/skill-mission/mission/MissionMap";
 import MissionPreview from "../../components/skill-mission/mission/MissionPreview";
+import LoadingSpinner from "../../components/shared/LoadingSpinner";
 import toast from "react-hot-toast";
 
 const Missions = () => {
   const { skillId } = useParams();
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const [missions, setMissions] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [missions, setMissions] = useState(() => {
+    const cached = cacheManager.get(`missions_${skillId}`);
+    return cached || [];
+  });
+  const [loading, setLoading] = useState(() => {
+    const cached = cacheManager.get(`missions_${skillId}`);
+    return !cached;
+  });
   const [selectedMissionIndex, setSelectedMissionIndex] = useState(null);
   const [selectedMission, setSelectedMission] = useState(null);
 
   useEffect(() => {
-    fetchMissions();
+    const cacheKey = `missions_${skillId}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      setMissions(cached);
+      setLoading(false);
+    } else {
+      setMissions([]);
+      setLoading(true);
+    }
+
+    fetchMissions({ showLoader: !cached });
   }, [skillId]);
 
-  const fetchMissions = async () => {
+  const fetchMissions = async ({ showLoader = true } = {}) => {
     try {
       const cacheKey = `missions_${skillId}`;
 
-      // Try cached data first
-      const cached = cacheManager.get(cacheKey);
-      if (cached) {
-        setMissions(cached);
-        setLoading(false);
-
-        // Update in background
-        const data = await missionService.getMissionsBySkillId(skillId);
-        setMissions(data.missions);
-        cacheManager.set(cacheKey, data.missions);
-      } else {
-        const data = await missionService.getMissionsBySkillId(skillId);
-        setMissions(data.missions);
-        cacheManager.set(cacheKey, data.missions);
-        setLoading(false);
+      if (showLoader) {
+        setLoading(true);
       }
+
+      const data = await missionService.getMissionsBySkillId(skillId);
+      setMissions(data.missions);
+      cacheManager.set(cacheKey, data.missions);
     } catch (error) {
       toast.error("Failed to load missions");
-      setLoading(false);
+    } finally {
+      if (showLoader) {
+        setLoading(false);
+      }
     }
   };
 
@@ -72,7 +83,7 @@ const Missions = () => {
   const handleMissionDoubleClick = (index, mission) => {
     const canPlay = mission.status !== "locked";
     if (canPlay) {
-      navigate(`/dashboard/mission/${mission._id}`);
+      navigate(`/mission/${mission._id}`);
     } else {
       toast.error("This mission is locked. Complete previous missions first.");
     }
@@ -80,7 +91,7 @@ const Missions = () => {
 
   const handlePlayMission = () => {
     if (selectedMission) {
-      navigate(`/dashboard/mission/${selectedMission._id}`);
+      navigate(`/mission/${selectedMission._id}`);
     }
   };
 
@@ -92,18 +103,14 @@ const Missions = () => {
     currentMissionIndex >= 0 ? currentMissionIndex : missions.length;
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
+    return <LoadingSpinner message="Loading missions..." />;
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-amber-50 pb-8">
       <div className="p-4 md:p-6 lg:p-8 max-w-[1800px] mx-auto">
         <Link
-          to={`/dashboard/skills/${skillId}`}
+          to={`/skills/${skillId}`}
           className="flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />

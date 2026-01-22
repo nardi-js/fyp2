@@ -14,7 +14,6 @@ const userSchema = new mongoose.Schema(
     email: {
       type: String,
       required: [true, "Email is required"],
-      unique: true,
       lowercase: true,
       trim: true,
       match: [/^\S+@\S+\.\S+$/, "Please enter a valid email"],
@@ -197,11 +196,15 @@ const userSchema = new mongoose.Schema(
 );
 
 // Indexes for better query performance
-userSchema.index({ email: 1 });
+userSchema.index({ email: 1 }, { unique: true });
 userSchema.index({ username: 1 });
 userSchema.index({ level: -1 });
 userSchema.index({ totalXP: -1 });
 userSchema.index({ createdAt: -1 });
+userSchema.index({ hasCompletedOnboarding: 1, totalXP: -1, _id: 1 });
+userSchema.index({ hasCompletedOnboarding: 1, level: -1, _id: 1 });
+userSchema.index({ hasCompletedOnboarding: 1, streak: -1, _id: 1 });
+userSchema.index({ hasCompletedOnboarding: 1, completedMissionsCount: -1, _id: 1 });
 
 /**
  * Pre-save middleware

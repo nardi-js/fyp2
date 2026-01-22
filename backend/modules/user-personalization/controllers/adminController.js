@@ -1,6 +1,7 @@
 import * as adminService from '../services/adminService.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { sendSuccess, sendError } from '../../../utils/responseHelper.js';
+import cloudinary, { isCloudinaryConfigured } from '../../../config/cloudinary.js';
 
 /**
  * Admin Authentication
@@ -43,7 +44,11 @@ export const deleteSkill = asyncHandler(async (req, res) => {
  * Mission Management
  */
 export const getAllMissionsAdmin = asyncHandler(async (req, res) => {
-  const missions = await adminService.getAllMissions(req.query.skillId);
+  const summary = req.query.summary === '1' || req.query.summary === 'true';
+  const missions = await adminService.getAllMissions({
+    skillId: req.query.skillId,
+    summary,
+  });
   sendSuccess(res, { missions });
 });
 
@@ -65,6 +70,42 @@ export const updateMission = asyncHandler(async (req, res) => {
 export const deleteMission = asyncHandler(async (req, res) => {
   const result = await adminService.deleteMission(req.params.id);
   sendSuccess(res, result);
+});
+
+export const uploadMissionMonsterImage = asyncHandler(async (req, res) => {
+  if (!isCloudinaryConfigured()) {
+    return sendError(res, 'Cloudinary is not configured', 500);
+  }
+
+  if (!req.file) {
+    return sendError(res, 'Monster image file is required', 400);
+  }
+
+  const uploadOptions = {
+    folder: 'skill-quest/mission-monsters',
+    resource_type: 'image',
+    transformation: [
+      { width: 256, height: 256, crop: 'fill' },
+      { quality: 'auto' },
+      { fetch_format: 'auto' },
+    ],
+  };
+
+  const result = await new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      uploadOptions,
+      (error, uploaded) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        resolve(uploaded);
+      }
+    );
+    stream.end(req.file.buffer);
+  });
+
+  sendSuccess(res, { imageUrl: result.secure_url }, 'Monster image uploaded');
 });
 
 /**

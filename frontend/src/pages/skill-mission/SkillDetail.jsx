@@ -15,38 +15,43 @@ import {
 import toast from "react-hot-toast";
 import { skillService } from "../../services";
 import { cacheManager } from "../../lib/cache";
+import LoadingSpinner from "../../components/shared/LoadingSpinner";
 
 const SkillDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [skill, setSkill] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [skill, setSkill] = useState(() => cacheManager.get(`skill_${id}`));
+  const [loading, setLoading] = useState(() => {
+    const cached = cacheManager.get(`skill_${id}`);
+    return !cached;
+  });
   const [taking, setTaking] = useState(false);
 
   useEffect(() => {
-    fetchSkill();
+    const cached = cacheManager.get(`skill_${id}`);
+    if (cached) {
+      setSkill(cached);
+      setLoading(false);
+    } else {
+      setSkill(null);
+      setLoading(true);
+    }
+
+    fetchSkill({ showLoader: !cached });
   }, [id]);
 
-  const fetchSkill = async () => {
+  const fetchSkill = async ({ showLoader = true } = {}) => {
     try {
-      // Try cache first
-      const cached = cacheManager.get(`skill_${id}`);
-      if (cached) {
-        setSkill(cached);
-        setLoading(false);
-
-        // Update in background
-        const data = await skillService.getSkillById(id);
-        setSkill(data.skill);
-        cacheManager.set(`skill_${id}`, data.skill);
-      } else {
-        const data = await skillService.getSkillById(id);
-        setSkill(data.skill);
-        cacheManager.set(`skill_${id}`, data.skill);
-        setLoading(false);
+      if (showLoader) {
+        setLoading(true);
       }
+
+      const data = await skillService.getSkillById(id);
+      setSkill(data.skill);
+      cacheManager.set(`skill_${id}`, data.skill);
     } catch (error) {
       toast.error("Failed to load skill");
+    } finally {
       setLoading(false);
     }
   };
@@ -70,7 +75,7 @@ const SkillDetail = () => {
       toast.success("Skill activated!");
 
       // Navigate immediately
-      navigate(`/dashboard/missions/${id}`);
+      navigate(`/missions/${id}`);
     } catch (error) {
       toast.dismiss();
       const message =
@@ -86,11 +91,7 @@ const SkillDetail = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
+    return <LoadingSpinner message="Loading skill..." />;
   }
 
   if (!skill) {
@@ -104,7 +105,7 @@ const SkillDetail = () => {
   return (
     <div className="p-4 md:p-6 lg:p-8 max-w-5xl mx-auto">
       <button
-        onClick={() => navigate("/dashboard/skills")}
+        onClick={() => navigate("/skills")}
         className="flex items-center gap-2 text-slate-500 hover:text-slate-900 mb-6 transition-colors"
       >
         <ArrowLeft className="w-5 h-5" />
@@ -210,7 +211,7 @@ const SkillDetail = () => {
             })()}
           {skill.isActive && (
             <Link
-              to={`/dashboard/missions/${id}`}
+              to={`/missions/${id}`}
               className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg font-semibold hover:shadow-lg hover:shadow-teal-300/60 transition-all flex items-center justify-center gap-2 text-white"
             >
               <Target className="w-5 h-5" />
@@ -224,7 +225,7 @@ const SkillDetail = () => {
               Completed
             </div>
               <Link
-                to={`/dashboard/missions/${id}`}
+                to={`/missions/${id}`}
                 className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-teal-500 to-sky-500 rounded-lg font-semibold hover:shadow-lg hover:shadow-teal-300/60 transition-all flex items-center justify-center gap-2 text-white"
               >
                 <Play className="w-5 h-5" />
@@ -294,10 +295,14 @@ const SkillDetail = () => {
                             ? "bg-emerald-100 text-emerald-600"
                             : mission.type === "coding"
                             ? "bg-amber-100 text-amber-600"
+                            : mission.type === "final_boss"
+                            ? "bg-rose-100 text-rose-600"
                             : "bg-slate-200 text-slate-600"
                         }`}
                       >
-                        {mission.type?.toUpperCase() || "QUEST"}
+                        {mission.type === "final_boss"
+                          ? "FINAL BOSS"
+                          : mission.type?.toUpperCase() || "QUEST"}
                       </span>
                       <div className="flex items-center gap-1 text-amber-600">
                         <Zap className="w-3 h-3" />
@@ -345,7 +350,7 @@ const SkillDetail = () => {
             {skill.prerequisites.map((prereq) => (
               <Link
                 key={prereq._id}
-                to={`/dashboard/skills/${prereq._id}`}
+                to={`/skills/${prereq._id}`}
                 className={`group relative block p-4 rounded-xl transition-all border overflow-hidden ${
                   prereq.isCompleted
                     ? "bg-emerald-50 border-emerald-200/70 hover:bg-emerald-100/60"
@@ -413,7 +418,7 @@ const SkillDetail = () => {
             {skill.relatedSkills.map((related) => (
               <Link
                 key={related._id}
-                to={`/dashboard/skills/${related._id}`}
+                to={`/skills/${related._id}`}
                 className="group relative block p-4 bg-white rounded-xl hover:bg-slate-50 transition-all border border-slate-200/70 shadow-sm hover:shadow-md"
               >
                 <div className="flex items-center gap-3">
