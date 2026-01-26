@@ -132,8 +132,8 @@ const MissionMap = ({
                       </span>
                     )}
                   </div>
-                  <div className="sm:hidden flex items-center gap-3">
-                    <span className="text-xs font-semibold text-amber-600 bg-amber-100 px-2 py-1 rounded-full">
+                  <div className="sm:hidden flex items-center gap-3 shrink-0">
+                    <span className="text-xs font-semibold text-amber-600 bg-amber-100 px-2 py-1 rounded-full shrink-0">
                       +{mission.xpReward || 100} XP
                     </span>
                     {isCurrent && (
@@ -148,11 +148,11 @@ const MissionMap = ({
                 </div>
 
                 <div className="flex-1">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <h3 className={`text-base md:text-lg font-bold ${titleToneClass}`}>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+                    <h3 className={`text-base md:text-lg font-bold ${titleToneClass} sm:flex-1 sm:min-w-0 break-words`}>
                       {mission.title}
                     </h3>
-                    <span className="hidden sm:inline-flex text-xs font-semibold text-amber-600 bg-amber-100 px-2 py-1 rounded-full w-fit">
+                    <span className="hidden sm:inline-flex shrink-0 text-xs font-semibold text-amber-600 bg-amber-100 px-2 py-1 rounded-full w-fit">
                       +{mission.xpReward || 100} XP
                     </span>
                   </div>
