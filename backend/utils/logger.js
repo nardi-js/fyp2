@@ -22,6 +22,12 @@ const logger = {
       console.warn('[WARN]', ...args);
     }
   },
+
+  warning: (...args) => {
+    if (isDevelopment) {
+      console.warn('[WARN]', ...args);
+    }
+  },
   
   debug: (...args) => {
     if (isDevelopment) {

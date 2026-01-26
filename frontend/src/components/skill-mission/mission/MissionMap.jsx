@@ -6,17 +6,10 @@ const MissionMap = ({
   missions = [],
   currentMissionIndex = 0,
   userCharacter,
-  bossData,
   onMissionClick,
   onMissionDoubleClick,
   selectedMissionIndex = null,
 }) => {
-  const hasFinalBoss = missions.some((mission) => mission.type === "final_boss");
-  const bossTileVisual = bossData?.image || bossData?.icon || "👹";
-  const bossTileIsImage =
-    typeof bossTileVisual === "string" &&
-    /^(https?:|data:|blob:|\/)/.test(bossTileVisual);
-
   return (
     <div className="relative w-full min-h-full bg-gradient-to-b from-sky-200 via-slate-100 to-amber-100 rounded-xl p-4 sm:p-6">
       <div
@@ -51,8 +44,29 @@ const MissionMap = ({
           const bossIsImage =
             typeof bossVisual === "string" &&
             /^(https?:|data:|blob:|\/)/.test(bossVisual);
+          const cardToneClass = isFinalBoss
+            ? "bg-gradient-to-r from-rose-50/95 via-red-50/90 to-orange-50/90"
+            : "bg-white/90";
+          const cardBorderClass = isFinalBoss
+            ? isSelected
+              ? "border-red-400 ring-2 ring-red-300"
+              : isCompleted
+              ? "border-red-300"
+              : isCurrent
+              ? "border-red-300"
+              : "border-red-200"
+            : isSelected
+            ? "border-sky-400 ring-2 ring-sky-300"
+            : isCompleted
+            ? "border-emerald-200"
+            : isCurrent
+            ? "border-sky-300"
+            : "border-slate-200";
+          const titleToneClass = isFinalBoss
+            ? "text-red-900"
+            : "text-slate-900";
           const typePillClasses = isFinalBoss
-            ? "bg-red-100 text-red-700"
+            ? "bg-red-100 text-red-700 border border-red-200"
             : "bg-sky-100 text-sky-700";
           const typeLabel = isFinalBoss
             ? "FINAL BOSS"
@@ -64,15 +78,9 @@ const MissionMap = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
-              className={`relative rounded-xl border-2 bg-white/90 shadow-lg transition-all ${
-                isSelected
-                  ? "border-sky-400 ring-2 ring-sky-300"
-                  : isCompleted
-                  ? "border-emerald-200"
-                  : isCurrent
-                  ? "border-sky-300"
-                  : "border-slate-200"
-              } ${isClickable ? "cursor-pointer hover:-translate-y-1" : "opacity-70"}`}
+              className={`relative rounded-xl border-2 shadow-lg transition-all ${cardToneClass} ${cardBorderClass} ${
+                isClickable ? "cursor-pointer hover:-translate-y-1" : "opacity-70"
+              }`}
               onClick={() =>
                 isClickable && onMissionClick?.(index, mission)
               }
@@ -81,53 +89,70 @@ const MissionMap = ({
               }
             >
               <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:gap-4 md:p-5">
-                <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-xl text-lg font-bold shadow-md ${
-                    isCompleted
-                      ? "bg-emerald-600 text-white"
-                      : isCurrent
-                      ? "bg-sky-600 text-white"
-                      : isLocked
-                      ? "bg-slate-300 text-slate-700"
-                      : "bg-amber-500 text-white"
-                  } ${isFinalBoss ? "relative overflow-hidden" : ""}`}
-                >
-                  {isFinalBoss ? (
-                    bossIsImage ? (
-                      <img
-                        src={bossVisual}
-                        alt={mission.monster?.name || "Final Boss"}
-                        className="h-9 w-9 rounded-lg object-cover"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <span className="text-2xl">{bossVisual}</span>
-                    )
-                  ) : isCompleted ? (
-                    <CheckCircle className="w-6 h-6" />
-                  ) : isLocked ? (
-                    <Lock className="w-5 h-5" />
-                  ) : (
-                    index + 1
-                  )}
-                  {isFinalBoss && (isCompleted || isLocked) && (
-                    <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow">
-                      {isCompleted ? (
-                        <CheckCircle className="h-3 w-3 text-emerald-600" />
+                <div className="flex w-full items-center justify-between sm:w-auto sm:flex-col sm:items-start sm:justify-start">
+                  <div
+                    className={`flex h-12 w-12 items-center justify-center rounded-xl text-lg font-bold shadow-md ${
+                      isFinalBoss
+                        ? "bg-gradient-to-br from-red-600 via-rose-500 to-orange-500 text-white"
+                        : isCompleted
+                        ? "bg-emerald-600 text-white"
+                        : isCurrent
+                        ? "bg-sky-600 text-white"
+                        : isLocked
+                        ? "bg-slate-300 text-slate-700"
+                        : "bg-amber-500 text-white"
+                    } ${isFinalBoss ? "relative overflow-hidden" : ""}`}
+                  >
+                    {isFinalBoss ? (
+                      bossIsImage ? (
+                        <img
+                          src={bossVisual}
+                          alt={mission.monster?.name || "Final Boss"}
+                          className="h-9 w-9 rounded-lg object-cover"
+                          loading="lazy"
+                          decoding="async"
+                        />
                       ) : (
-                        <Lock className="h-3 w-3 text-slate-500" />
-                      )}
+                        <span className="text-2xl">{bossVisual}</span>
+                      )
+                    ) : isCompleted ? (
+                      <CheckCircle className="w-6 h-6" />
+                    ) : isLocked ? (
+                      <Lock className="w-5 h-5" />
+                    ) : (
+                      index + 1
+                    )}
+                    {isFinalBoss && (isCompleted || isLocked) && (
+                      <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow">
+                        {isCompleted ? (
+                          <CheckCircle className="h-3 w-3 text-emerald-600" />
+                        ) : (
+                          <Lock className="h-3 w-3 text-slate-500" />
+                        )}
+                      </span>
+                    )}
+                  </div>
+                  <div className="sm:hidden flex items-center gap-3">
+                    <span className="text-xs font-semibold text-amber-600 bg-amber-100 px-2 py-1 rounded-full">
+                      +{mission.xpReward || 100} XP
                     </span>
-                  )}
+                    {isCurrent && (
+                      <div className="flex items-center gap-2">
+                        {userCharacter && (
+                          <MapPin className="w-5 h-5 text-sky-600" />
+                        )}
+                        <Play className="w-6 h-6 text-sky-600" />
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex-1">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <h3 className="text-base md:text-lg font-bold text-slate-900">
+                    <h3 className={`text-base md:text-lg font-bold ${titleToneClass}`}>
                       {mission.title}
                     </h3>
-                    <span className="text-xs font-semibold text-amber-600 bg-amber-100 px-2 py-1 rounded-full w-fit">
+                    <span className="hidden sm:inline-flex text-xs font-semibold text-amber-600 bg-amber-100 px-2 py-1 rounded-full w-fit">
                       +{mission.xpReward || 100} XP
                     </span>
                   </div>
@@ -156,7 +181,7 @@ const MissionMap = ({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-start sm:gap-3">
+                <div className="hidden sm:flex items-center justify-between sm:justify-start sm:gap-3">
                   {isCurrent && userCharacter && (
                     <div className="flex items-center gap-2">
                       <MapPin className="w-5 h-5 text-sky-700" />
@@ -179,53 +204,6 @@ const MissionMap = ({
           );
         })}
 
-        {!hasFinalBoss && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: missions.length * 0.05 + 0.1 }}
-            className={`rounded-xl border-2 bg-white/95 shadow-lg ${
-              currentMissionIndex >= missions.length
-                ? "border-orange-300"
-                : "border-slate-200 opacity-80"
-            }`}
-          >
-            <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center md:p-5">
-              <div
-                className={`flex h-14 w-14 items-center justify-center rounded-xl text-3xl shadow-md ${
-                  currentMissionIndex >= missions.length
-                    ? "bg-orange-600 text-white"
-                    : "bg-slate-300 text-slate-700"
-                }`}
-              >
-                {bossTileIsImage ? (
-                  <img
-                    src={bossTileVisual}
-                    alt={bossData?.name || "Final Boss"}
-                    className="h-10 w-10 rounded-lg object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  bossTileVisual
-                )}
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 text-orange-700 font-bold">
-                  <Skull className="w-5 h-5" />
-                  {bossData?.name || "Final Boss"}
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
-                  Complete all missions to unlock the boss battle.
-                </p>
-              </div>
-              <div className="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full w-fit">
-                {Math.min(currentMissionIndex, missions.length)}/
-                {missions.length}
-              </div>
-            </div>
-          </motion.div>
-        )}
         </div>
       </div>
     </div>

@@ -34,7 +34,9 @@ const Profile = () => {
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    fetchProfile({ showLoader: !cachedProfileRef.current });
+    if (!cachedProfileRef.current) {
+      fetchProfile({ showLoader: true });
+    }
   }, []);
 
   const fetchProfile = async ({ showLoader = true } = {}) => {

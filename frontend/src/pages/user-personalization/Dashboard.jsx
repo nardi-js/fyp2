@@ -18,7 +18,9 @@ const Dashboard = () => {
   const [achievementsPage, setAchievementsPage] = useState(0);
 
   useEffect(() => {
-    fetchDashboard({ showLoader: !cachedDashboardRef.current });
+    if (!cachedDashboardRef.current) {
+      fetchDashboard({ showLoader: true });
+    }
   }, []);
 
   const fetchDashboard = async ({ showLoader = true } = {}) => {

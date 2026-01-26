@@ -152,10 +152,6 @@ const Missions = () => {
               currentMissionIndex={actualCurrentIndex}
               userCharacter={user?.character}
               selectedMissionIndex={selectedMissionIndex}
-              bossData={{
-                name: "Final Boss",
-                icon: "👹",
-              }}
               onMissionClick={handleMissionClick}
               onMissionDoubleClick={handleMissionDoubleClick}
             />

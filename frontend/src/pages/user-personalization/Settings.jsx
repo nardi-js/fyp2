@@ -34,7 +34,9 @@ const Settings = () => {
   });
 
   useEffect(() => {
-    fetchProfile({ showLoader: !initialProfile });
+    if (!initialProfile) {
+      fetchProfile({ showLoader: true });
+    }
   }, []);
 
   const fetchProfile = async ({ showLoader = true } = {}) => {

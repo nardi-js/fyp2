@@ -10,13 +10,33 @@ import cloudinary, {
   isCloudinaryConfigured,
 } from "../../../config/cloudinary.js";
 
-export const getProfile = asyncHandler(async (req, res) => {
-  const user = await userService.getProfile(req.userId);
+const ACHIEVEMENTS_CACHE_TTL_MS = 10 * 60 * 1000;
+const achievementsCache = {
+  data: null,
+  expiresAt: 0,
+};
 
-  // Get all achievements to show progress
-  const allAchievements = await Achievement.find()
+const getCachedAchievements = async () => {
+  const now = Date.now();
+  if (achievementsCache.data && achievementsCache.expiresAt > now) {
+    return achievementsCache.data;
+  }
+
+  const achievements = await Achievement.find()
+    .select("title description icon type requirement xpReward color category")
     .sort({ requirement: 1 })
     .lean();
+
+  achievementsCache.data = achievements;
+  achievementsCache.expiresAt = now + ACHIEVEMENTS_CACHE_TTL_MS;
+
+  return achievements;
+};
+
+export const getProfile = asyncHandler(async (req, res) => {
+  const achievementsPromise = getCachedAchievements();
+  const user = await userService.getProfile(req.userId);
+  const allAchievements = await achievementsPromise;
 
   // Check which achievements are earned
   const earnedIds = new Set(
