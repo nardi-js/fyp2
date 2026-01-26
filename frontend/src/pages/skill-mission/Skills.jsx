@@ -7,6 +7,67 @@ import { preloadManager } from '../../lib/preload';
 import LoadingSpinner from '../../components/shared/LoadingSpinner';
 import toast from 'react-hot-toast';
 
+const normalizeText = (value) =>
+  String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+const getMaxDistance = (tokenLength) => {
+  if (tokenLength <= 3) return 1;
+  if (tokenLength <= 6) return 2;
+  return 3;
+};
+
+const levenshteinDistance = (a, b) => {
+  if (a === b) return 0;
+  if (!a) return b.length;
+  if (!b) return a.length;
+
+  const matrix = Array.from({ length: a.length + 1 }, () =>
+    new Array(b.length + 1).fill(0)
+  );
+
+  for (let i = 0; i <= a.length; i += 1) matrix[i][0] = i;
+  for (let j = 0; j <= b.length; j += 1) matrix[0][j] = j;
+
+  for (let i = 1; i <= a.length; i += 1) {
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j - 1] + cost
+      );
+    }
+  }
+
+  return matrix[a.length][b.length];
+};
+
+const isFuzzyMatch = (query, target) => {
+  if (!query) return true;
+  if (!target) return false;
+
+  if (target.includes(query)) return true;
+
+  const queryTokens = query.split(' ').filter(Boolean);
+  const targetTokens = target.split(' ').filter(Boolean);
+  const compactTarget = targetTokens.join('');
+
+  for (const token of queryTokens) {
+    const maxDistance = getMaxDistance(token.length);
+    if (targetTokens.some((word) => levenshteinDistance(token, word) <= maxDistance)) {
+      return true;
+    }
+    if (compactTarget && levenshteinDistance(token, compactTarget) <= maxDistance) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
 const Skills = () => {
   const [skills, setSkills] = useState(() => cacheManager.get('skills') || []);
   const [loading, setLoading] = useState(() => {
@@ -17,43 +78,24 @@ const Skills = () => {
   const [category, setCategory] = useState('all');
 
   useEffect(() => {
-    if (!search) {
-      const cached = cacheManager.get('skills');
-      if (cached) {
-        setSkills(cached);
-        setLoading(false);
-      }
-
-      fetchSkills({ showLoader: !cached });
-      return;
+    const cached = cacheManager.get('skills');
+    if (cached) {
+      setSkills(cached);
+      setLoading(false);
     }
 
-    // Debounce search to avoid fetching on every keystroke
-    const timeoutId = setTimeout(() => {
-      fetchSkills({ showLoader: false, ignoreCache: true });
-    }, 300); // Wait 300ms after user stops typing
+    fetchSkills({ showLoader: !cached });
+  }, []);
 
-    return () => clearTimeout(timeoutId);
-  }, [search]);
-
-  const fetchSkills = async ({ showLoader = false, ignoreCache = false } = {}) => {
+  const fetchSkills = async ({ showLoader = false } = {}) => {
     try {
       if (showLoader) {
         setLoading(true);
       }
 
-      if (!ignoreCache && !search) {
-        const cached = cacheManager.get('skills');
-        if (cached) {
-          setSkills(cached);
-        }
-      }
-
-      const data = await skillService.getAllSkills({ search });
+      const data = await skillService.getAllSkills({});
       setSkills(data.skills);
-      if (!search) {
-        cacheManager.set('skills', data.skills);
-      }
+      cacheManager.set('skills', data.skills);
     } catch (error) {
       toast.error('Failed to load skills');
     } finally {
@@ -63,11 +105,23 @@ const Skills = () => {
     }
   };
 
+  const normalizedSearch = normalizeText(search);
   const filteredSkills = skills.filter(skill => {
     if (category === 'recommended') return !skill.isCompleted && !skill.isActive;
     if (category === 'active') return skill.isActive && !skill.isCompleted;
     if (category === 'completed') return skill.isCompleted;
     return true;
+  }).filter((skill) => {
+    if (!normalizedSearch) return true;
+    const haystack = normalizeText(
+      [
+        skill.title,
+        skill.description,
+        skill.category,
+        skill.difficulty,
+      ].filter(Boolean).join(' ')
+    );
+    return isFuzzyMatch(normalizedSearch, haystack);
   });
 
   const getDifficultyColor = (difficulty) => {
