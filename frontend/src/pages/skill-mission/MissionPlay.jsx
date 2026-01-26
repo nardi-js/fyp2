@@ -946,7 +946,7 @@ const MissionPlay = () => {
           score={finalScore}
           xpEarned={mission.xpReward}
           onContinue={() => {
-            navigate(`/missions/${mission.skillId}`);
+            window.location.assign(`/missions/${mission.skillId}`);
           }}
           skillName={mission.skillName}
         />
@@ -958,7 +958,7 @@ const MissionPlay = () => {
           score={finalScore}
           xpEarned={0}
           onContinue={() => {
-            navigate(`/missions/${mission.skillId}`);
+            window.location.assign(`/missions/${mission.skillId}`);
           }}
           skillName={mission.skillName}
         />

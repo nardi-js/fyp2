@@ -200,9 +200,6 @@ const Missions = () => {
                   <p className="text-xs text-slate-500 uppercase tracking-wide">
                     Mission Preview
                   </p>
-                  <h3 className="text-lg font-bold text-slate-900">
-                    {selectedMission?.title}
-                  </h3>
                 </div>
                 <button
                   type="button"

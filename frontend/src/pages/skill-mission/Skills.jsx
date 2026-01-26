@@ -110,7 +110,7 @@ const Skills = () => {
           />
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0">
+        <div className="flex flex-wrap gap-2 pb-2 md:pb-0">
           {[
             { id: 'all', label: 'All Missions', icon: Scroll },
             { id: 'recommended', label: 'Recommended', icon: Star },
@@ -120,13 +120,17 @@ const Skills = () => {
             <button
               key={cat.id}
               onClick={() => setCategory(cat.id)}
-              className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg whitespace-nowrap transition-all ${
+              className={`flex flex-1 min-w-[120px] flex-col items-center gap-1 px-3 md:px-4 py-2 rounded-lg whitespace-nowrap transition-all sm:flex-row sm:gap-2 ${
                 category === cat.id
                   ? 'bg-gradient-to-r from-teal-500 to-sky-500 text-white shadow-lg shadow-teal-200'
                   : 'bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-slate-200'
               }`}
+              title={cat.label}
             >
               <cat.icon className="w-4 h-4" />
+              <span className="text-[10px] uppercase tracking-wide sm:hidden">
+                {cat.label}
+              </span>
               <span className="hidden sm:inline">{cat.label}</span>
             </button>
           ))}

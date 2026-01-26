@@ -73,7 +73,7 @@ const BattleVisualization = ({
               />
             </div>
             <div className="text-center text-[10px] sm:text-xs text-slate-200 mt-1 font-semibold">
-              {Math.max(0, playerHealth)}/100
+              {Math.round(Math.max(0, playerHealth))}/100
             </div>
           </div>
 
@@ -176,7 +176,7 @@ const BattleVisualization = ({
               />
             </div>
             <div className="text-center text-[10px] sm:text-xs text-slate-200 mt-1 font-semibold">
-              {Math.max(0, monsterHealth)}/100
+              {Math.round(Math.max(0, monsterHealth))}/100
             </div>
           </div>
 
