@@ -13,6 +13,12 @@ const normalizeText = (value) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
+const truncateWords = (text, maxWords = 20) => {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return words.join(' ');
+  return `${words.slice(0, maxWords).join(' ')}...`;
+};
+
 const getMaxDistance = (tokenLength) => {
   if (tokenLength <= 3) return 1;
   if (tokenLength <= 6) return 2;
@@ -199,18 +205,18 @@ const Skills = () => {
               className="block h-full"
               onMouseEnter={() => preloadManager.preloadMissions(skill._id)}
             >
-              <div className="game-card skill-card p-6 rounded-xl h-full min-h-[280px] flex flex-col relative overflow-hidden">
+              <div className="game-card skill-card p-4 md:p-6 rounded-xl h-auto md:h-[340px] md:min-h-[340px] flex flex-col relative overflow-hidden">
                 <div className="skill-card__glow" aria-hidden="true" />
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
+                <div className="flex items-start justify-between mb-4 md:min-h-[92px]">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
                     <div 
                       className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl flex-shrink-0 shadow-lg shadow-black/20 skill-card__icon"
                       style={{ backgroundColor: `${skill.color}20`, border: `1px solid ${skill.color}40` }}
                     >
                       {skill.icon}
                     </div>
-                    <div>
-                      <h3 className="font-bold text-lg">{skill.title}</h3>
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-lg leading-snug">{skill.title}</h3>
                       <div className="flex items-center gap-2 mt-1">
                         <span className={`text-xs px-2 py-0.5 rounded flex items-center gap-1 ${getDifficultyColor(skill.difficulty)}`}>
                           <Shield className="w-3 h-3" />
@@ -232,38 +238,29 @@ const Skills = () => {
                   )}
                 </div>
 
-                <p
-                  className="text-slate-600 text-sm mb-4 overflow-hidden min-h-[4.5rem] max-h-[4.5rem]"
-                  style={{
-                    display: '-webkit-box',
-                    WebkitLineClamp: 3,
-                    WebkitBoxOrient: 'vertical',
-                  }}
-                >
-                  {skill.description}
+                <p className="text-slate-600 text-sm mb-3 md:min-h-[110px]">
+                  {truncateWords(skill.description, 30)}
                 </p>
 
                 {/* Progress section - fixed height */}
-                <div className="h-12 mb-2">
-                  {skill.progress > 0 ? (
-                    <div>
-                      <div className="flex justify-between text-xs text-slate-500 mb-1">
-                        <span>Progress</span>
-                        <span>{Math.round(skill.progress)}%</span>
-                      </div>
-                      <div className="w-full bg-white/10 rounded-full h-2">
-                        <div
-                          className="bg-gradient-to-r from-teal-500 to-sky-500 h-2 rounded-full transition-all"
-                          style={{ width: `${skill.progress}%` }}
-                        ></div>
-                      </div>
+                {skill.progress > 0 ? (
+                  <div className="h-auto md:h-12 mb-2 md:mb-1">
+                    <div className="flex justify-between text-xs text-slate-500 mb-1">
+                      <span>Progress</span>
+                      <span>{Math.round(skill.progress)}%</span>
                     </div>
-                  ) : null}
-                </div>
+                    <div className="w-full bg-white/10 rounded-full h-2">
+                      <div
+                        className="bg-gradient-to-r from-teal-500 to-sky-500 h-2 rounded-full transition-all"
+                        style={{ width: `${skill.progress}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                ) : null}
 
                 {/* Stats section - always at bottom */}
-                <div className="mt-auto">
-                  <div className="flex items-center gap-4 text-sm text-slate-600">
+                <div className="md:mt-auto">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
                     <div className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
                       <span>{skill.duration} min</span>

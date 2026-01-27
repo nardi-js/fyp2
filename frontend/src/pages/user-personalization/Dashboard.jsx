@@ -246,23 +246,27 @@ const Dashboard = () => {
           </div>
           <div className="min-h-[240px]">
             {paginatedSkills.length > 0 ? (
-              <div className="space-y-3">
+              <motion.div
+                key={skillsPage}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-3"
+              >
                 {paginatedSkills.map((skill) => (
-                  <Link
-                    key={skill._id}
-                    to={`/skills/${skill._id}`}
-                    className="block p-4 bg-white/70 rounded-lg hover:bg-white transition-colors border border-slate-200"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{skill.icon}</span>
-                      <div className="flex-1">
-                        <h3 className="font-semibold">{skill.title}</h3>
-                        <p className="text-sm text-slate-500">{skill.category}</p>
+                  <Link key={skill._id} to={`/skills/${skill._id}`} className="block">
+                    <div className="p-4 bg-white/70 rounded-lg border border-slate-200 transition-all hover:bg-white hover:-translate-y-0.5 hover:shadow-sm">
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl">{skill.icon}</span>
+                        <div className="flex-1">
+                          <h3 className="font-semibold">{skill.title}</h3>
+                          <p className="text-sm text-slate-500">{skill.category}</p>
+                        </div>
                       </div>
                     </div>
                   </Link>
                 ))}
-              </div>
+              </motion.div>
             ) : (
               <div className="text-center py-8">
                 <p className="text-slate-600 mb-4">No active skills yet</p>

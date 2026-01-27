@@ -170,7 +170,7 @@ const buildCacheKey = ({ location, level, keywords, skillIds, page }) => {
     .sort();
   const normalizedSkills = (skillIds || []).map(String).sort();
   const base = [
-    "v7",
+    "v8",
     normalizedLocation,
     level || '',
     normalizedKeywords.join(','),
@@ -190,8 +190,8 @@ const getLevelKeyword = (level) => {
 
 const getUserRecommendationProfile = async (userId, options = {}) => {
   const user = await User.findById(userId)
-    .populate('completedSkills.skillId', 'title')
-    .populate('activeSkills', 'title')
+    .populate('completedSkills.skillId', 'title category aliases searchTerms')
+    .populate('activeSkills', 'title category aliases searchTerms')
     .lean();
 
   if (!user) {
@@ -204,7 +204,18 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
   ].filter(Boolean);
 
   const skillIdSet = new Set(skillDocs.map((skill) => skill._id.toString()));
-  const skillTitleSet = new Set(skillDocs.map((skill) => skill.title));
+  const skillKeywordSet = new Set();
+
+  skillDocs.forEach((skill) => {
+    if (skill.title) skillKeywordSet.add(skill.title);
+    if (skill.category) skillKeywordSet.add(skill.category);
+    (Array.isArray(skill.aliases) ? skill.aliases : []).forEach((alias) => {
+      if (alias) skillKeywordSet.add(alias);
+    });
+    (Array.isArray(skill.searchTerms) ? skill.searchTerms : []).forEach((term) => {
+      if (term) skillKeywordSet.add(term);
+    });
+  });
 
   const interestKeywords = (user.interests || []).map((interest) => interest.skill);
   const levelKeyword = getLevelKeyword(user.level);
@@ -214,7 +225,7 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
     new Set([
       ...explicitKeywords,
       ...interestKeywords,
-      ...Array.from(skillTitleSet).slice(0, 5),
+      ...Array.from(skillKeywordSet).slice(0, 12),
       levelKeyword,
     ])
   ).filter(Boolean);

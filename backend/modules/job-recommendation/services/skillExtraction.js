@@ -4,6 +4,16 @@ const DICTIONARY_TTL_MS = 10 * 60 * 1000;
 let cachedDictionary = null;
 let cachedAt = 0;
 
+const KEYWORD_STOPWORDS = new Set([
+  'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'your', 'you',
+  'will', 'are', 'our', 'their', 'them', 'they', 'have', 'has', 'had', 'not',
+  'but', 'can', 'use', 'using', 'used', 'learn', 'learning', 'build', 'builds',
+  'based', 'core', 'strong', 'clear', 'guided', 'practice', 'practical',
+  'challenges', 'challenge', 'projects', 'project', 'skills', 'skill',
+  'fundamentals', 'essentials', 'basics', 'advanced', 'intermediate',
+  'beginner', 'introduction', 'intro', 'overview', 'complete',
+]);
+
 const SYNONYM_MAP = new Map([
   ['javascript', ['js', 'ecmascript']],
   ['typescript', ['ts']],
@@ -65,6 +75,26 @@ const normalizeText = (value) => {
 const escapeRegExp = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+const deriveKeywordsFromText = (text, { limit = 8 } = {}) => {
+  const normalized = normalizeText(text || '');
+  if (!normalized) return [];
+
+  const tokens = normalized.split(/\s+/).filter(Boolean);
+  const counts = new Map();
+
+  tokens.forEach((token) => {
+    if (token.length <= 3) return;
+    if (KEYWORD_STOPWORDS.has(token)) return;
+    if (/^[0-9]+$/.test(token)) return;
+    counts.set(token, (counts.get(token) || 0) + 1);
+  });
+
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([token]) => token);
+};
+
 const expandTerm = (term) => {
   const expanded = new Set();
   const normalized = normalizeText(term || '');
@@ -101,13 +131,27 @@ export const loadSkillDictionary = async () => {
   }
 
   const skills = await Skill.find({ isActive: true })
-    .select('title aliases searchTerms')
+    .select('title aliases searchTerms description category')
     .lean();
 
   const dictionary = skills.map((skill) => {
     const aliases = Array.isArray(skill.aliases) ? skill.aliases : [];
     const searchTerms = Array.isArray(skill.searchTerms) ? skill.searchTerms : [];
-    const terms = [skill.title, ...aliases, ...searchTerms];
+    const derivedFromDescription = deriveKeywordsFromText(skill.description, {
+      limit: 10,
+    });
+    const derivedFromCategory = deriveKeywordsFromText(skill.category, {
+      limit: 3,
+    });
+
+    const terms = [
+      skill.title,
+      skill.category,
+      ...aliases,
+      ...searchTerms,
+      ...derivedFromDescription,
+      ...derivedFromCategory,
+    ];
     const expandedTerms = terms.flatMap((term) => Array.from(expandTerm(term)));
     const uniqueTerms = Array.from(new Set(expandedTerms));
     const patterns = uniqueTerms.map(
