@@ -7,6 +7,8 @@ import crypto from 'crypto';
 import { fetchJobsFromJooble } from './joobleClient.js';
 import { extractJobSkills, loadSkillDictionary, normalizeForMatch } from './skillExtraction.js';
 import { computeKeywordBoost, computeLocationMatch, rankJobs, scoreJob } from './jobScoring.js';
+import { embedBatch } from '../../skill-mission/services/embeddingService.js';
+import { cosineSimilarity } from '../../skill-mission/utils/similarity.js';
 
 const COMMON_SKILLS_FALLBACK = [
   'JavaScript', 'TypeScript', 'Python', 'Java', 'C++', 'C#', 'Go', 'Rust',
@@ -161,6 +163,8 @@ export async function getUserSkills(userId) {
 }
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
+const EMBEDDING_CACHE_TTL_MS = 30 * 60 * 1000;
+const embeddingCache = new Map();
 
 const buildCacheKey = ({ location, level, keywords, skillIds, page }) => {
   const normalizedLocation = normalizeForMatch(location || '');
@@ -170,7 +174,7 @@ const buildCacheKey = ({ location, level, keywords, skillIds, page }) => {
     .sort();
   const normalizedSkills = (skillIds || []).map(String).sort();
   const base = [
-    "v8",
+    "v10",
     normalizedLocation,
     level || '',
     normalizedKeywords.join(','),
@@ -186,6 +190,88 @@ const getLevelKeyword = (level) => {
   if (level <= 5) return 'junior';
   if (level <= 12) return 'mid';
   return 'senior';
+};
+
+const clamp01 = (value) => Math.max(0, Math.min(1, value));
+
+const toUnitIntervalFromCosine = (similarity) => {
+  if (!Number.isFinite(similarity)) return 0;
+  // Cosine similarity is usually [0,1] here, but clamp defensively.
+  return clamp01(similarity);
+};
+
+const hashEmbeddingText = (text) =>
+  crypto.createHash('sha1').update(normalizeForMatch(text || '')).digest('hex');
+
+const getCachedEmbedding = (text) => {
+  const key = hashEmbeddingText(text);
+  const entry = embeddingCache.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    embeddingCache.delete(key);
+    return null;
+  }
+  return entry.embedding;
+};
+
+const setCachedEmbedding = (text, embedding) => {
+  if (!Array.isArray(embedding) || embedding.length === 0) return;
+  const key = hashEmbeddingText(text);
+  embeddingCache.set(key, {
+    embedding,
+    expiresAt: Date.now() + EMBEDDING_CACHE_TTL_MS,
+  });
+};
+
+const embedBatchWithCache = async (texts, options = {}) => {
+  const inputs = Array.isArray(texts) ? texts : [];
+  if (inputs.length === 0) return [];
+
+  const cachedResults = new Array(inputs.length).fill(null);
+  const missing = [];
+  const missingIndexes = [];
+
+  inputs.forEach((text, index) => {
+    const cached = getCachedEmbedding(text);
+    if (cached) {
+      cachedResults[index] = cached;
+    } else {
+      missing.push(text);
+      missingIndexes.push(index);
+    }
+  });
+
+  if (missing.length > 0) {
+    const embedded = await embedBatch(missing, options);
+    embedded.forEach((embedding, i) => {
+      const idx = missingIndexes[i];
+      cachedResults[idx] = embedding || [];
+      setCachedEmbedding(missing[i], embedding || []);
+    });
+  }
+
+  return cachedResults.map((item) => item || []);
+};
+
+const buildUserJobProfileText = ({
+  keywords = [],
+  location,
+  level,
+  skillKeywords = [],
+  skillTitles = [],
+}) => {
+  const topKeywords = keywords.slice(0, 20).join(', ') || 'none';
+  const topSkillKeywords = skillKeywords.slice(0, 30).join(', ') || 'none';
+  const topSkillTitles = skillTitles.slice(0, 15).join(', ') || 'none';
+  const levelLabel = getLevelKeyword(level) || 'unspecified';
+
+  return [
+    `Role level: ${levelLabel}.`,
+    `Preferred location: ${location || 'remote'}.`,
+    `Interests and keywords: ${topKeywords}.`,
+    `Completed or active courses: ${topSkillTitles}.`,
+    `Skills and related terms: ${topSkillKeywords}.`,
+  ].join(' ');
 };
 
 const getUserRecommendationProfile = async (userId, options = {}) => {
@@ -205,9 +291,11 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
 
   const skillIdSet = new Set(skillDocs.map((skill) => skill._id.toString()));
   const skillKeywordSet = new Set();
+  const skillTitleSet = new Set();
 
   skillDocs.forEach((skill) => {
     if (skill.title) skillKeywordSet.add(skill.title);
+    if (skill.title) skillTitleSet.add(skill.title);
     if (skill.category) skillKeywordSet.add(skill.category);
     (Array.isArray(skill.aliases) ? skill.aliases : []).forEach((alias) => {
       if (alias) skillKeywordSet.add(alias);
@@ -230,12 +318,17 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
     ])
   ).filter(Boolean);
 
+  const skillKeywords = Array.from(skillKeywordSet).filter(Boolean);
+  const skillTitles = Array.from(skillTitleSet).filter(Boolean);
+
   return {
     user,
     level: user.level,
     location: options.location || user.location || 'remote',
     keywords,
     userSkillIds: Array.from(skillIdSet),
+    skillKeywords,
+    skillTitles,
   };
 };
 
@@ -318,6 +411,8 @@ export async function getRecommendations(userId, options = {}) {
     keywords,
     location,
     level,
+    skillKeywords,
+    skillTitles,
   } = await getUserRecommendationProfile(userId, options);
 
   const cacheKey = buildCacheKey({
@@ -369,8 +464,47 @@ export async function getRecommendations(userId, options = {}) {
   skillDictionary.forEach((skill) => {
     skillIdToTitle.set(skill.id, skill.title);
   });
+
+  const jobsList = jobsData.jobs || [];
+  const jobTexts = jobsList.map((job) =>
+    [
+      job.title || '',
+      job.snippet || '',
+      job.description || '',
+      job.company || job.company_name || '',
+      job.location || '',
+    ].join(' ')
+  );
+
+  let userEmbedding = null;
+  let jobEmbeddings = [];
+  const canUseEmbeddings = Boolean(process.env.OPENAI_API_KEY) && jobTexts.length > 0;
+
+  if (canUseEmbeddings) {
+    const userProfileText = buildUserJobProfileText({
+      keywords,
+      location,
+      level,
+      skillKeywords,
+      skillTitles,
+    });
+
+    try {
+      const embeddings = await embedBatchWithCache([userProfileText, ...jobTexts], {
+        requestId: 'job-recommendations',
+        batchSize: 50,
+      });
+
+      userEmbedding = embeddings[0] || null;
+      jobEmbeddings = embeddings.slice(1);
+    } catch (error) {
+      logger.warn('[jobs] Embedding scoring failed, falling back to keyword scoring');
+      userEmbedding = null;
+      jobEmbeddings = [];
+    }
+  }
   
-  const jobResults = (jobsData.jobs || []).map((job) => {
+  const jobResults = jobsList.map((job, index) => {
     const jobText = [
       job.title || '',
       job.snippet || '',
@@ -408,8 +542,26 @@ export async function getRecommendations(userId, options = {}) {
     const skillMatchRatio = allMatchedSkillIds.length / totalJobSkills;
     const locationMatch = computeLocationMatch(job.location, location);
     
-    // Score: 70% skill match, 20% location, 10% keyword boost
-    const calculatedScore = (0.7 * skillMatchRatio) + (0.2 * locationMatch) + (0.1 * keywordBoost);
+    // Score blends skills/location/keywords with optional embedding similarity.
+    let embeddingScore = 0;
+    if (userEmbedding && Array.isArray(jobEmbeddings[index]) && jobEmbeddings[index].length > 0) {
+      embeddingScore = toUnitIntervalFromCosine(
+        cosineSimilarity(userEmbedding, jobEmbeddings[index])
+      );
+    }
+
+    const hasExtractedSkills = allJobSkillIds.length > 0;
+    const calculatedScore = userEmbedding
+      ? hasExtractedSkills
+        ? (0.50 * skillMatchRatio) +
+          (0.15 * locationMatch) +
+          (0.10 * keywordBoost) +
+          (0.25 * embeddingScore)
+        : (0.25 * skillMatchRatio) +
+          (0.20 * locationMatch) +
+          (0.15 * keywordBoost) +
+          (0.40 * embeddingScore)
+      : (0.7 * skillMatchRatio) + (0.2 * locationMatch) + (0.1 * keywordBoost);
     
     const missingSkillIds = allJobSkillIds.filter(
       (skillId) => !userSkillSet.has(skillId)
@@ -436,6 +588,7 @@ export async function getRecommendations(userId, options = {}) {
       score: calculatedScore,
       skillMatch: skillMatchRatio,
       locationMatch: locationMatch,
+      embeddingScore,
       matchedSkills,
       missingSkills,
       postedAt,
@@ -447,12 +600,13 @@ export async function getRecommendations(userId, options = {}) {
     title: job.title,
     company: job.company,
     location: job.location,
-    applyUrl: job.applyUrl,
-    score: job.score,
-    skillMatch: job.skillMatch,
-    matchedSkills: job.matchedSkills,
-    missingSkills: job.missingSkills,
-  }));
+      applyUrl: job.applyUrl,
+      score: job.score,
+      skillMatch: job.skillMatch,
+      matchedSkills: job.matchedSkills,
+      missingSkills: job.missingSkills,
+      embeddingScore: job.embeddingScore,
+    }));
 
   const pageSize = jobsData.jobs?.length || limit;
   const total = jobsData.totalCount || ranked.length;
@@ -465,6 +619,7 @@ export async function getRecommendations(userId, options = {}) {
       location,
       level,
       keywords,
+      embedding: Boolean(userEmbedding),
     },
     results: pagedResults,
     total,
