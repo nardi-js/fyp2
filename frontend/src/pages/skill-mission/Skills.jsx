@@ -232,7 +232,14 @@ const Skills = () => {
                   )}
                 </div>
 
-                <p className="text-slate-600 text-sm mb-4 line-clamp-2 flex-grow">
+                <p
+                  className="text-slate-600 text-sm mb-4 overflow-hidden min-h-[4.5rem] max-h-[4.5rem]"
+                  style={{
+                    display: '-webkit-box',
+                    WebkitLineClamp: 3,
+                    WebkitBoxOrient: 'vertical',
+                  }}
+                >
                   {skill.description}
                 </p>
 

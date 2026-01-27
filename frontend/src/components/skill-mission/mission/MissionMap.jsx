@@ -10,6 +10,13 @@ const MissionMap = ({
   onMissionDoubleClick,
   selectedMissionIndex = null,
 }) => {
+  const completedCount = missions.reduce((count, mission, index) => {
+    const status =
+      mission.status ||
+      (index < currentMissionIndex ? "completed" : "locked");
+    return status === "completed" ? count + 1 : count;
+  }, 0);
+
   return (
     <div className="relative w-full min-h-full bg-gradient-to-b from-sky-200 via-slate-100 to-amber-100 rounded-xl p-4 sm:p-6">
       <div
@@ -27,15 +34,24 @@ const MissionMap = ({
         <div className="mb-5 inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm px-3 py-2 sm:px-4 rounded-lg shadow-lg border border-slate-200">
           <Trophy className="w-5 h-5 text-amber-700" />
           <span className="font-bold text-slate-900">
-            Progress: {currentMissionIndex}/{missions.length}
+            Progress: {completedCount}/{missions.length}
           </span>
         </div>
 
         <div className="space-y-4 pb-4">
         {missions.map((mission, index) => {
-          const isCompleted = index < currentMissionIndex;
-          const isCurrent = index === currentMissionIndex;
-          const isLocked = index > currentMissionIndex;
+          const resolvedStatus =
+            mission.status ||
+            (index < currentMissionIndex
+              ? "completed"
+              : index === currentMissionIndex
+              ? "available"
+              : "locked");
+          const isCompleted = resolvedStatus === "completed";
+          const isLocked = resolvedStatus === "locked";
+          const isCurrent =
+            resolvedStatus === "in_progress" ||
+            (!isCompleted && !isLocked && index === currentMissionIndex);
           const isSelected = selectedMissionIndex === index;
           const isClickable = !isLocked || isCompleted || isCurrent;
           const isFinalBoss = mission.type === "final_boss";
@@ -163,7 +179,13 @@ const MissionMap = ({
 
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1">
-                      {isLocked ? "Locked" : isCompleted ? "Completed" : isCurrent ? "Current" : "Available"}
+                      {resolvedStatus === "locked"
+                        ? "Locked"
+                        : resolvedStatus === "completed"
+                        ? "Completed"
+                        : resolvedStatus === "in_progress"
+                        ? "Current"
+                        : "Available"}
                     </span>
                     {mission.type && (
                       <span

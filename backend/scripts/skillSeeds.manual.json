@@ -1,0 +1,2242 @@
+[
+  {
+    "title": "Time Management Essentials",
+    "description": "Plan your week, prioritize tasks, and protect focus time.",
+    "category": "productivity",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 120,
+    "icon": "⏳",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://hbr.org/topic/time-management",
+      "https://www.mindtools.com/pages/main/newMN_HTE.htm"
+    ]
+  },
+  {
+    "title": "Budgeting Basics",
+    "description": "Create a simple budget and track spending with practical templates.",
+    "category": "finance",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 140,
+    "icon": "🧾",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.consumerfinance.gov/consumer-tools/budgeting/",
+      "https://www.investor.gov/introduction-investing"
+    ]
+  },
+  {
+    "title": "Effective Communication",
+    "description": "Speak clearly, listen actively, and communicate with empathy.",
+    "category": "communication",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 140,
+    "icon": "🗣️",
+    "color": "#f97316",
+    "sources": [
+      "https://www.toastmasters.org/resources/public-speaking-tips",
+      "https://www.skillsyouneed.com/ips/communication-skills.html"
+    ]
+  },
+  {
+    "title": "Public Speaking Fundamentals",
+    "description": "Structure talks, manage nerves, and deliver with confidence.",
+    "category": "communication",
+    "difficulty": "intermediate",
+    "duration": 150,
+    "xpReward": 170,
+    "icon": "🎤",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.toastmasters.org/",
+      "https://hbr.org/2012/07/presentations-101"
+    ]
+  },
+  {
+    "title": "Branding Essentials",
+    "description": "Define brand identity, voice, and consistent visual guidelines.",
+    "category": "marketing",
+    "difficulty": "beginner",
+    "duration": 150,
+    "xpReward": 160,
+    "icon": "🏷️",
+    "color": "#f59e0b",
+    "sources": [
+      "https://www.ama.org/topics/branding/",
+      "https://www.interbrand.com/best-brands/"
+    ]
+  },
+  {
+    "title": "Content Writing Basics",
+    "description": "Write useful articles with strong structure and clear calls to action.",
+    "category": "writing",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 150,
+    "icon": "✍️",
+    "color": "#a855f7",
+    "sources": [
+      "https://owl.purdue.edu/owl/general_writing/index.html",
+      "https://contentmarketinginstitute.com/"
+    ]
+  },
+  {
+    "title": "Design Principles",
+    "description": "Apply contrast, hierarchy, spacing, and alignment to improve layouts.",
+    "category": "design",
+    "difficulty": "beginner",
+    "duration": 140,
+    "xpReward": 150,
+    "icon": "🎨",
+    "color": "#ec4899",
+    "sources": [
+      "https://www.nngroup.com/articles/visual-design/",
+      "https://www.interaction-design.org/literature/topics/visual-design"
+    ]
+  },
+  {
+    "title": "UX Research Starter",
+    "description": "Learn interviews, surveys, and usability testing to understand users.",
+    "category": "design",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 190,
+    "icon": "🔎",
+    "color": "#06b6d4",
+    "sources": [
+      "https://www.nngroup.com/topic/user-research/",
+      "https://www.usability.gov/what-and-why/user-research.html"
+    ]
+  },
+  {
+    "title": "Negotiation Basics",
+    "description": "Prepare goals, explore interests, and negotiate toward win-win outcomes.",
+    "category": "business",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 150,
+    "icon": "🤝",
+    "color": "#22c55e",
+    "sources": [
+      "https://www.pon.harvard.edu/",
+      "https://hbr.org/topic/negotiation"
+    ]
+  },
+  {
+    "title": "Critical Thinking",
+    "description": "Analyze claims, test assumptions, and make better decisions.",
+    "category": "thinking",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 150,
+    "icon": "🧠",
+    "color": "#6366f1",
+    "sources": [
+      "https://plato.stanford.edu/entries/critical-thinking/",
+      "https://www.britannica.com/topic/critical-thinking"
+    ]
+  },
+  {
+    "title": "Finance Foundations: Planning",
+    "description": "Build practical finance skills with guided exercises and real-world scenarios.",
+    "category": "finance",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 120,
+    "icon": "📘",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://www.consumerfinance.gov/consumer-tools/budgeting/",
+      "https://www.investor.gov/introduction-investing"
+    ]
+  },
+  {
+    "title": "Design Essentials: Planning",
+    "description": "Build practical design skills with guided exercises and real-world scenarios.",
+    "category": "design",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 130,
+    "icon": "🧠",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.nngroup.com/articles/visual-design/",
+      "https://www.interaction-design.org/literature/topics/visual-design"
+    ]
+  },
+  {
+    "title": "Art Basics: Planning",
+    "description": "Build practical art skills with guided exercises and real-world scenarios.",
+    "category": "art",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 140,
+    "icon": "🧩",
+    "color": "#f97316",
+    "sources": [
+      "https://www.tate.org.uk/art",
+      "https://www.khanacademy.org/humanities/art-history"
+    ]
+  },
+  {
+    "title": "Communication Toolkit: Planning",
+    "description": "Build practical communication skills with guided exercises and real-world scenarios.",
+    "category": "communication",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 150,
+    "icon": "🛠️",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.toastmasters.org/",
+      "https://www.skillsyouneed.com/ips/communication-skills.html"
+    ]
+  },
+  {
+    "title": "Marketing Playbook: Planning",
+    "description": "Build practical marketing skills with guided exercises and real-world scenarios.",
+    "category": "marketing",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 160,
+    "icon": "🎯",
+    "color": "#f59e0b",
+    "sources": [
+      "https://www.ama.org/topics/marketing/",
+      "https://hbr.org/topic/marketing"
+    ]
+  },
+  {
+    "title": "Writing Bootcamp: Planning",
+    "description": "Build practical writing skills with guided exercises and real-world scenarios.",
+    "category": "writing",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 170,
+    "icon": "📝",
+    "color": "#a855f7",
+    "sources": [
+      "https://owl.purdue.edu/",
+      "https://www.grammarly.com/blog/"
+    ]
+  },
+  {
+    "title": "Productivity Sprint: Planning",
+    "description": "Build practical productivity skills with guided exercises and real-world scenarios.",
+    "category": "productivity",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 180,
+    "icon": "📊",
+    "color": "#22c55e",
+    "sources": [
+      "https://hbr.org/topic/time-management",
+      "https://www.mindtools.com/"
+    ]
+  },
+  {
+    "title": "Leadership Lab: Planning",
+    "description": "Build practical leadership skills with guided exercises and real-world scenarios.",
+    "category": "leadership",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 190,
+    "icon": "🎨",
+    "color": "#14b8a6",
+    "sources": [
+      "https://hbr.org/topic/leadership",
+      "https://www.mckinsey.com/capabilities/people-and-organizational-performance/our-insights"
+    ]
+  },
+  {
+    "title": "Data Studio: Planning",
+    "description": "Build practical data skills with guided exercises and real-world scenarios.",
+    "category": "data",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 120,
+    "icon": "🎤",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.kaggle.com/learn",
+      "https://developers.google.com/machine-learning/crash-course"
+    ]
+  },
+  {
+    "title": "Ai Workshop: Planning",
+    "description": "Build practical ai skills with guided exercises and real-world scenarios.",
+    "category": "ai",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 130,
+    "icon": "💡",
+    "color": "#eab308",
+    "sources": [
+      "https://ai.google/education/",
+      "https://openai.com/research"
+    ]
+  },
+  {
+    "title": "Business Foundations: Analysis",
+    "description": "Build practical business skills with guided exercises and real-world scenarios.",
+    "category": "business",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 140,
+    "icon": "🚀",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://hbr.org/",
+      "https://www.sba.gov/"
+    ]
+  },
+  {
+    "title": "Psychology Essentials: Analysis",
+    "description": "Build practical psychology skills with guided exercises and real-world scenarios.",
+    "category": "psychology",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 150,
+    "icon": "📈",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.apa.org/topics",
+      "https://www.simplypsychology.org/"
+    ]
+  },
+  {
+    "title": "Health Basics: Analysis",
+    "description": "Build practical health skills with guided exercises and real-world scenarios.",
+    "category": "health",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 160,
+    "icon": "🧪",
+    "color": "#f97316",
+    "sources": [
+      "https://www.cdc.gov/",
+      "https://www.who.int/health-topics"
+    ]
+  },
+  {
+    "title": "Education Toolkit: Analysis",
+    "description": "Build practical education skills with guided exercises and real-world scenarios.",
+    "category": "education",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 170,
+    "icon": "🧭",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.edutopia.org/",
+      "https://eric.ed.gov/"
+    ]
+  },
+  {
+    "title": "Research Playbook: Analysis",
+    "description": "Build practical research skills with guided exercises and real-world scenarios.",
+    "category": "research",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 180,
+    "icon": "🏗️",
+    "color": "#f59e0b",
+    "sources": [
+      "https://scholar.google.com/",
+      "https://www.nature.com/"
+    ]
+  },
+  {
+    "title": "Strategy Bootcamp: Analysis",
+    "description": "Build practical strategy skills with guided exercises and real-world scenarios.",
+    "category": "strategy",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 190,
+    "icon": "📘",
+    "color": "#a855f7",
+    "sources": [
+      "https://hbr.org/topic/strategy",
+      "https://www.bcg.com/capabilities/strategy"
+    ]
+  },
+  {
+    "title": "Sales Sprint: Analysis",
+    "description": "Build practical sales skills with guided exercises and real-world scenarios.",
+    "category": "sales",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 120,
+    "icon": "🧠",
+    "color": "#22c55e",
+    "sources": [
+      "https://www.salesforce.com/resources/articles/",
+      "https://blog.hubspot.com/sales"
+    ]
+  },
+  {
+    "title": "Operations Lab: Analysis",
+    "description": "Build practical operations skills with guided exercises and real-world scenarios.",
+    "category": "operations",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 130,
+    "icon": "🧩",
+    "color": "#14b8a6",
+    "sources": [
+      "https://www.investopedia.com/terms/o/operations.asp",
+      "https://hbr.org/topic/operations"
+    ]
+  },
+  {
+    "title": "Career Studio: Analysis",
+    "description": "Build practical career skills with guided exercises and real-world scenarios.",
+    "category": "career",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 140,
+    "icon": "🛠️",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.onetonline.org/",
+      "https://www.bls.gov/ooh/"
+    ]
+  },
+  {
+    "title": "Creative Workshop: Analysis",
+    "description": "Build practical creative skills with guided exercises and real-world scenarios.",
+    "category": "creative",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 150,
+    "icon": "🎯",
+    "color": "#eab308",
+    "sources": [
+      "https://www.ideou.com/blogs/inspiration",
+      "https://www.interaction-design.org/literature/topics/design-thinking"
+    ]
+  },
+  {
+    "title": "Finance Foundations: Communication",
+    "description": "Build practical finance skills with guided exercises and real-world scenarios.",
+    "category": "finance",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 160,
+    "icon": "📝",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://www.consumerfinance.gov/consumer-tools/budgeting/",
+      "https://www.investor.gov/introduction-investing"
+    ]
+  },
+  {
+    "title": "Design Essentials: Communication",
+    "description": "Build practical design skills with guided exercises and real-world scenarios.",
+    "category": "design",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 170,
+    "icon": "📊",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.nngroup.com/articles/visual-design/",
+      "https://www.interaction-design.org/literature/topics/visual-design"
+    ]
+  },
+  {
+    "title": "Art Basics: Communication",
+    "description": "Build practical art skills with guided exercises and real-world scenarios.",
+    "category": "art",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 180,
+    "icon": "🎨",
+    "color": "#f97316",
+    "sources": [
+      "https://www.tate.org.uk/art",
+      "https://www.khanacademy.org/humanities/art-history"
+    ]
+  },
+  {
+    "title": "Communication Toolkit: Communication",
+    "description": "Build practical communication skills with guided exercises and real-world scenarios.",
+    "category": "communication",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 190,
+    "icon": "🎤",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.toastmasters.org/",
+      "https://www.skillsyouneed.com/ips/communication-skills.html"
+    ]
+  },
+  {
+    "title": "Marketing Playbook: Communication",
+    "description": "Build practical marketing skills with guided exercises and real-world scenarios.",
+    "category": "marketing",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 120,
+    "icon": "💡",
+    "color": "#f59e0b",
+    "sources": [
+      "https://www.ama.org/topics/marketing/",
+      "https://hbr.org/topic/marketing"
+    ]
+  },
+  {
+    "title": "Writing Bootcamp: Communication",
+    "description": "Build practical writing skills with guided exercises and real-world scenarios.",
+    "category": "writing",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 130,
+    "icon": "🚀",
+    "color": "#a855f7",
+    "sources": [
+      "https://owl.purdue.edu/",
+      "https://www.grammarly.com/blog/"
+    ]
+  },
+  {
+    "title": "Productivity Sprint: Communication",
+    "description": "Build practical productivity skills with guided exercises and real-world scenarios.",
+    "category": "productivity",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 140,
+    "icon": "📈",
+    "color": "#22c55e",
+    "sources": [
+      "https://hbr.org/topic/time-management",
+      "https://www.mindtools.com/"
+    ]
+  },
+  {
+    "title": "Leadership Lab: Communication",
+    "description": "Build practical leadership skills with guided exercises and real-world scenarios.",
+    "category": "leadership",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 150,
+    "icon": "🧪",
+    "color": "#14b8a6",
+    "sources": [
+      "https://hbr.org/topic/leadership",
+      "https://www.mckinsey.com/capabilities/people-and-organizational-performance/our-insights"
+    ]
+  },
+  {
+    "title": "Data Studio: Communication",
+    "description": "Build practical data skills with guided exercises and real-world scenarios.",
+    "category": "data",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 160,
+    "icon": "🧭",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.kaggle.com/learn",
+      "https://developers.google.com/machine-learning/crash-course"
+    ]
+  },
+  {
+    "title": "Ai Workshop: Communication",
+    "description": "Build practical ai skills with guided exercises and real-world scenarios.",
+    "category": "ai",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 170,
+    "icon": "🏗️",
+    "color": "#eab308",
+    "sources": [
+      "https://ai.google/education/",
+      "https://openai.com/research"
+    ]
+  },
+  {
+    "title": "Business Foundations: Execution",
+    "description": "Build practical business skills with guided exercises and real-world scenarios.",
+    "category": "business",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 180,
+    "icon": "📘",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://hbr.org/",
+      "https://www.sba.gov/"
+    ]
+  },
+  {
+    "title": "Psychology Essentials: Execution",
+    "description": "Build practical psychology skills with guided exercises and real-world scenarios.",
+    "category": "psychology",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 190,
+    "icon": "🧠",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.apa.org/topics",
+      "https://www.simplypsychology.org/"
+    ]
+  },
+  {
+    "title": "Health Basics: Execution",
+    "description": "Build practical health skills with guided exercises and real-world scenarios.",
+    "category": "health",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 120,
+    "icon": "🧩",
+    "color": "#f97316",
+    "sources": [
+      "https://www.cdc.gov/",
+      "https://www.who.int/health-topics"
+    ]
+  },
+  {
+    "title": "Education Toolkit: Execution",
+    "description": "Build practical education skills with guided exercises and real-world scenarios.",
+    "category": "education",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 130,
+    "icon": "🛠️",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.edutopia.org/",
+      "https://eric.ed.gov/"
+    ]
+  },
+  {
+    "title": "Research Playbook: Execution",
+    "description": "Build practical research skills with guided exercises and real-world scenarios.",
+    "category": "research",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 140,
+    "icon": "🎯",
+    "color": "#f59e0b",
+    "sources": [
+      "https://scholar.google.com/",
+      "https://www.nature.com/"
+    ]
+  },
+  {
+    "title": "Strategy Bootcamp: Execution",
+    "description": "Build practical strategy skills with guided exercises and real-world scenarios.",
+    "category": "strategy",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 150,
+    "icon": "📝",
+    "color": "#a855f7",
+    "sources": [
+      "https://hbr.org/topic/strategy",
+      "https://www.bcg.com/capabilities/strategy"
+    ]
+  },
+  {
+    "title": "Sales Sprint: Execution",
+    "description": "Build practical sales skills with guided exercises and real-world scenarios.",
+    "category": "sales",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 160,
+    "icon": "📊",
+    "color": "#22c55e",
+    "sources": [
+      "https://www.salesforce.com/resources/articles/",
+      "https://blog.hubspot.com/sales"
+    ]
+  },
+  {
+    "title": "Operations Lab: Execution",
+    "description": "Build practical operations skills with guided exercises and real-world scenarios.",
+    "category": "operations",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 170,
+    "icon": "🎨",
+    "color": "#14b8a6",
+    "sources": [
+      "https://www.investopedia.com/terms/o/operations.asp",
+      "https://hbr.org/topic/operations"
+    ]
+  },
+  {
+    "title": "Career Studio: Execution",
+    "description": "Build practical career skills with guided exercises and real-world scenarios.",
+    "category": "career",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 180,
+    "icon": "🎤",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.onetonline.org/",
+      "https://www.bls.gov/ooh/"
+    ]
+  },
+  {
+    "title": "Creative Workshop: Execution",
+    "description": "Build practical creative skills with guided exercises and real-world scenarios.",
+    "category": "creative",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 190,
+    "icon": "💡",
+    "color": "#eab308",
+    "sources": [
+      "https://www.ideou.com/blogs/inspiration",
+      "https://www.interaction-design.org/literature/topics/design-thinking"
+    ]
+  },
+  {
+    "title": "Finance Foundations: Problem Solving",
+    "description": "Build practical finance skills with guided exercises and real-world scenarios.",
+    "category": "finance",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 120,
+    "icon": "🚀",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://www.consumerfinance.gov/consumer-tools/budgeting/",
+      "https://www.investor.gov/introduction-investing"
+    ]
+  },
+  {
+    "title": "Design Essentials: Problem Solving",
+    "description": "Build practical design skills with guided exercises and real-world scenarios.",
+    "category": "design",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 130,
+    "icon": "📈",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.nngroup.com/articles/visual-design/",
+      "https://www.interaction-design.org/literature/topics/visual-design"
+    ]
+  },
+  {
+    "title": "Art Basics: Problem Solving",
+    "description": "Build practical art skills with guided exercises and real-world scenarios.",
+    "category": "art",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 140,
+    "icon": "🧪",
+    "color": "#f97316",
+    "sources": [
+      "https://www.tate.org.uk/art",
+      "https://www.khanacademy.org/humanities/art-history"
+    ]
+  },
+  {
+    "title": "Communication Toolkit: Problem Solving",
+    "description": "Build practical communication skills with guided exercises and real-world scenarios.",
+    "category": "communication",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 150,
+    "icon": "🧭",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.toastmasters.org/",
+      "https://www.skillsyouneed.com/ips/communication-skills.html"
+    ]
+  },
+  {
+    "title": "Marketing Playbook: Problem Solving",
+    "description": "Build practical marketing skills with guided exercises and real-world scenarios.",
+    "category": "marketing",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 160,
+    "icon": "🏗️",
+    "color": "#f59e0b",
+    "sources": [
+      "https://www.ama.org/topics/marketing/",
+      "https://hbr.org/topic/marketing"
+    ]
+  },
+  {
+    "title": "Writing Bootcamp: Problem Solving",
+    "description": "Build practical writing skills with guided exercises and real-world scenarios.",
+    "category": "writing",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 170,
+    "icon": "📘",
+    "color": "#a855f7",
+    "sources": [
+      "https://owl.purdue.edu/",
+      "https://www.grammarly.com/blog/"
+    ]
+  },
+  {
+    "title": "Productivity Sprint: Problem Solving",
+    "description": "Build practical productivity skills with guided exercises and real-world scenarios.",
+    "category": "productivity",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 180,
+    "icon": "🧠",
+    "color": "#22c55e",
+    "sources": [
+      "https://hbr.org/topic/time-management",
+      "https://www.mindtools.com/"
+    ]
+  },
+  {
+    "title": "Leadership Lab: Problem Solving",
+    "description": "Build practical leadership skills with guided exercises and real-world scenarios.",
+    "category": "leadership",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 190,
+    "icon": "🧩",
+    "color": "#14b8a6",
+    "sources": [
+      "https://hbr.org/topic/leadership",
+      "https://www.mckinsey.com/capabilities/people-and-organizational-performance/our-insights"
+    ]
+  },
+  {
+    "title": "Data Studio: Problem Solving",
+    "description": "Build practical data skills with guided exercises and real-world scenarios.",
+    "category": "data",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 120,
+    "icon": "🛠️",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.kaggle.com/learn",
+      "https://developers.google.com/machine-learning/crash-course"
+    ]
+  },
+  {
+    "title": "Ai Workshop: Problem Solving",
+    "description": "Build practical ai skills with guided exercises and real-world scenarios.",
+    "category": "ai",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 130,
+    "icon": "🎯",
+    "color": "#eab308",
+    "sources": [
+      "https://ai.google/education/",
+      "https://openai.com/research"
+    ]
+  },
+  {
+    "title": "Business Foundations: Decision Making",
+    "description": "Build practical business skills with guided exercises and real-world scenarios.",
+    "category": "business",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 140,
+    "icon": "📝",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://hbr.org/",
+      "https://www.sba.gov/"
+    ]
+  },
+  {
+    "title": "Psychology Essentials: Decision Making",
+    "description": "Build practical psychology skills with guided exercises and real-world scenarios.",
+    "category": "psychology",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 150,
+    "icon": "📊",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.apa.org/topics",
+      "https://www.simplypsychology.org/"
+    ]
+  },
+  {
+    "title": "Health Basics: Decision Making",
+    "description": "Build practical health skills with guided exercises and real-world scenarios.",
+    "category": "health",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 160,
+    "icon": "🎨",
+    "color": "#f97316",
+    "sources": [
+      "https://www.cdc.gov/",
+      "https://www.who.int/health-topics"
+    ]
+  },
+  {
+    "title": "Education Toolkit: Decision Making",
+    "description": "Build practical education skills with guided exercises and real-world scenarios.",
+    "category": "education",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 170,
+    "icon": "🎤",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.edutopia.org/",
+      "https://eric.ed.gov/"
+    ]
+  },
+  {
+    "title": "Research Playbook: Decision Making",
+    "description": "Build practical research skills with guided exercises and real-world scenarios.",
+    "category": "research",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 180,
+    "icon": "💡",
+    "color": "#f59e0b",
+    "sources": [
+      "https://scholar.google.com/",
+      "https://www.nature.com/"
+    ]
+  },
+  {
+    "title": "Strategy Bootcamp: Decision Making",
+    "description": "Build practical strategy skills with guided exercises and real-world scenarios.",
+    "category": "strategy",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 190,
+    "icon": "🚀",
+    "color": "#a855f7",
+    "sources": [
+      "https://hbr.org/topic/strategy",
+      "https://www.bcg.com/capabilities/strategy"
+    ]
+  },
+  {
+    "title": "Sales Sprint: Decision Making",
+    "description": "Build practical sales skills with guided exercises and real-world scenarios.",
+    "category": "sales",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 120,
+    "icon": "📈",
+    "color": "#22c55e",
+    "sources": [
+      "https://www.salesforce.com/resources/articles/",
+      "https://blog.hubspot.com/sales"
+    ]
+  },
+  {
+    "title": "Operations Lab: Decision Making",
+    "description": "Build practical operations skills with guided exercises and real-world scenarios.",
+    "category": "operations",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 130,
+    "icon": "🧪",
+    "color": "#14b8a6",
+    "sources": [
+      "https://www.investopedia.com/terms/o/operations.asp",
+      "https://hbr.org/topic/operations"
+    ]
+  },
+  {
+    "title": "Career Studio: Decision Making",
+    "description": "Build practical career skills with guided exercises and real-world scenarios.",
+    "category": "career",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 140,
+    "icon": "🧭",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.onetonline.org/",
+      "https://www.bls.gov/ooh/"
+    ]
+  },
+  {
+    "title": "Creative Workshop: Decision Making",
+    "description": "Build practical creative skills with guided exercises and real-world scenarios.",
+    "category": "creative",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 150,
+    "icon": "🏗️",
+    "color": "#eab308",
+    "sources": [
+      "https://www.ideou.com/blogs/inspiration",
+      "https://www.interaction-design.org/literature/topics/design-thinking"
+    ]
+  },
+  {
+    "title": "Finance Foundations: Storytelling",
+    "description": "Build practical finance skills with guided exercises and real-world scenarios.",
+    "category": "finance",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 160,
+    "icon": "📘",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://www.consumerfinance.gov/consumer-tools/budgeting/",
+      "https://www.investor.gov/introduction-investing"
+    ]
+  },
+  {
+    "title": "Design Essentials: Storytelling",
+    "description": "Build practical design skills with guided exercises and real-world scenarios.",
+    "category": "design",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 170,
+    "icon": "🧠",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.nngroup.com/articles/visual-design/",
+      "https://www.interaction-design.org/literature/topics/visual-design"
+    ]
+  },
+  {
+    "title": "Art Basics: Storytelling",
+    "description": "Build practical art skills with guided exercises and real-world scenarios.",
+    "category": "art",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 180,
+    "icon": "🧩",
+    "color": "#f97316",
+    "sources": [
+      "https://www.tate.org.uk/art",
+      "https://www.khanacademy.org/humanities/art-history"
+    ]
+  },
+  {
+    "title": "Communication Toolkit: Storytelling",
+    "description": "Build practical communication skills with guided exercises and real-world scenarios.",
+    "category": "communication",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 190,
+    "icon": "🛠️",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.toastmasters.org/",
+      "https://www.skillsyouneed.com/ips/communication-skills.html"
+    ]
+  },
+  {
+    "title": "Marketing Playbook: Storytelling",
+    "description": "Build practical marketing skills with guided exercises and real-world scenarios.",
+    "category": "marketing",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 120,
+    "icon": "🎯",
+    "color": "#f59e0b",
+    "sources": [
+      "https://www.ama.org/topics/marketing/",
+      "https://hbr.org/topic/marketing"
+    ]
+  },
+  {
+    "title": "Writing Bootcamp: Storytelling",
+    "description": "Build practical writing skills with guided exercises and real-world scenarios.",
+    "category": "writing",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 130,
+    "icon": "📝",
+    "color": "#a855f7",
+    "sources": [
+      "https://owl.purdue.edu/",
+      "https://www.grammarly.com/blog/"
+    ]
+  },
+  {
+    "title": "Productivity Sprint: Storytelling",
+    "description": "Build practical productivity skills with guided exercises and real-world scenarios.",
+    "category": "productivity",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 140,
+    "icon": "📊",
+    "color": "#22c55e",
+    "sources": [
+      "https://hbr.org/topic/time-management",
+      "https://www.mindtools.com/"
+    ]
+  },
+  {
+    "title": "Leadership Lab: Storytelling",
+    "description": "Build practical leadership skills with guided exercises and real-world scenarios.",
+    "category": "leadership",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 150,
+    "icon": "🎨",
+    "color": "#14b8a6",
+    "sources": [
+      "https://hbr.org/topic/leadership",
+      "https://www.mckinsey.com/capabilities/people-and-organizational-performance/our-insights"
+    ]
+  },
+  {
+    "title": "Data Studio: Storytelling",
+    "description": "Build practical data skills with guided exercises and real-world scenarios.",
+    "category": "data",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 160,
+    "icon": "🎤",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.kaggle.com/learn",
+      "https://developers.google.com/machine-learning/crash-course"
+    ]
+  },
+  {
+    "title": "Ai Workshop: Storytelling",
+    "description": "Build practical ai skills with guided exercises and real-world scenarios.",
+    "category": "ai",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 170,
+    "icon": "💡",
+    "color": "#eab308",
+    "sources": [
+      "https://ai.google/education/",
+      "https://openai.com/research"
+    ]
+  },
+  {
+    "title": "Business Foundations: Systems",
+    "description": "Build practical business skills with guided exercises and real-world scenarios.",
+    "category": "business",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 180,
+    "icon": "🚀",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://hbr.org/",
+      "https://www.sba.gov/"
+    ]
+  },
+  {
+    "title": "Psychology Essentials: Systems",
+    "description": "Build practical psychology skills with guided exercises and real-world scenarios.",
+    "category": "psychology",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 190,
+    "icon": "📈",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.apa.org/topics",
+      "https://www.simplypsychology.org/"
+    ]
+  },
+  {
+    "title": "Health Basics: Systems",
+    "description": "Build practical health skills with guided exercises and real-world scenarios.",
+    "category": "health",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 120,
+    "icon": "🧪",
+    "color": "#f97316",
+    "sources": [
+      "https://www.cdc.gov/",
+      "https://www.who.int/health-topics"
+    ]
+  },
+  {
+    "title": "Education Toolkit: Systems",
+    "description": "Build practical education skills with guided exercises and real-world scenarios.",
+    "category": "education",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 130,
+    "icon": "🧭",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.edutopia.org/",
+      "https://eric.ed.gov/"
+    ]
+  },
+  {
+    "title": "Research Playbook: Systems",
+    "description": "Build practical research skills with guided exercises and real-world scenarios.",
+    "category": "research",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 140,
+    "icon": "🏗️",
+    "color": "#f59e0b",
+    "sources": [
+      "https://scholar.google.com/",
+      "https://www.nature.com/"
+    ]
+  },
+  {
+    "title": "Strategy Bootcamp: Systems",
+    "description": "Build practical strategy skills with guided exercises and real-world scenarios.",
+    "category": "strategy",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 150,
+    "icon": "📘",
+    "color": "#a855f7",
+    "sources": [
+      "https://hbr.org/topic/strategy",
+      "https://www.bcg.com/capabilities/strategy"
+    ]
+  },
+  {
+    "title": "Sales Sprint: Systems",
+    "description": "Build practical sales skills with guided exercises and real-world scenarios.",
+    "category": "sales",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 160,
+    "icon": "🧠",
+    "color": "#22c55e",
+    "sources": [
+      "https://www.salesforce.com/resources/articles/",
+      "https://blog.hubspot.com/sales"
+    ]
+  },
+  {
+    "title": "Operations Lab: Systems",
+    "description": "Build practical operations skills with guided exercises and real-world scenarios.",
+    "category": "operations",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 170,
+    "icon": "🧩",
+    "color": "#14b8a6",
+    "sources": [
+      "https://www.investopedia.com/terms/o/operations.asp",
+      "https://hbr.org/topic/operations"
+    ]
+  },
+  {
+    "title": "Career Studio: Systems",
+    "description": "Build practical career skills with guided exercises and real-world scenarios.",
+    "category": "career",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 180,
+    "icon": "🛠️",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.onetonline.org/",
+      "https://www.bls.gov/ooh/"
+    ]
+  },
+  {
+    "title": "Creative Workshop: Systems",
+    "description": "Build practical creative skills with guided exercises and real-world scenarios.",
+    "category": "creative",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 190,
+    "icon": "🎯",
+    "color": "#eab308",
+    "sources": [
+      "https://www.ideou.com/blogs/inspiration",
+      "https://www.interaction-design.org/literature/topics/design-thinking"
+    ]
+  },
+  {
+    "title": "Finance Foundations: Strategy",
+    "description": "Build practical finance skills with guided exercises and real-world scenarios.",
+    "category": "finance",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 120,
+    "icon": "📝",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://www.consumerfinance.gov/consumer-tools/budgeting/",
+      "https://www.investor.gov/introduction-investing"
+    ]
+  },
+  {
+    "title": "Design Essentials: Strategy",
+    "description": "Build practical design skills with guided exercises and real-world scenarios.",
+    "category": "design",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 130,
+    "icon": "📊",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.nngroup.com/articles/visual-design/",
+      "https://www.interaction-design.org/literature/topics/visual-design"
+    ]
+  },
+  {
+    "title": "Art Basics: Strategy",
+    "description": "Build practical art skills with guided exercises and real-world scenarios.",
+    "category": "art",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 140,
+    "icon": "🎨",
+    "color": "#f97316",
+    "sources": [
+      "https://www.tate.org.uk/art",
+      "https://www.khanacademy.org/humanities/art-history"
+    ]
+  },
+  {
+    "title": "Communication Toolkit: Strategy",
+    "description": "Build practical communication skills with guided exercises and real-world scenarios.",
+    "category": "communication",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 150,
+    "icon": "🎤",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.toastmasters.org/",
+      "https://www.skillsyouneed.com/ips/communication-skills.html"
+    ]
+  },
+  {
+    "title": "Marketing Playbook: Strategy",
+    "description": "Build practical marketing skills with guided exercises and real-world scenarios.",
+    "category": "marketing",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 160,
+    "icon": "💡",
+    "color": "#f59e0b",
+    "sources": [
+      "https://www.ama.org/topics/marketing/",
+      "https://hbr.org/topic/marketing"
+    ]
+  },
+  {
+    "title": "Writing Bootcamp: Strategy",
+    "description": "Build practical writing skills with guided exercises and real-world scenarios.",
+    "category": "writing",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 170,
+    "icon": "🚀",
+    "color": "#a855f7",
+    "sources": [
+      "https://owl.purdue.edu/",
+      "https://www.grammarly.com/blog/"
+    ]
+  },
+  {
+    "title": "Productivity Sprint: Strategy",
+    "description": "Build practical productivity skills with guided exercises and real-world scenarios.",
+    "category": "productivity",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 180,
+    "icon": "📈",
+    "color": "#22c55e",
+    "sources": [
+      "https://hbr.org/topic/time-management",
+      "https://www.mindtools.com/"
+    ]
+  },
+  {
+    "title": "Leadership Lab: Strategy",
+    "description": "Build practical leadership skills with guided exercises and real-world scenarios.",
+    "category": "leadership",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 190,
+    "icon": "🧪",
+    "color": "#14b8a6",
+    "sources": [
+      "https://hbr.org/topic/leadership",
+      "https://www.mckinsey.com/capabilities/people-and-organizational-performance/our-insights"
+    ]
+  },
+  {
+    "title": "Data Studio: Strategy",
+    "description": "Build practical data skills with guided exercises and real-world scenarios.",
+    "category": "data",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 120,
+    "icon": "🧭",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.kaggle.com/learn",
+      "https://developers.google.com/machine-learning/crash-course"
+    ]
+  },
+  {
+    "title": "Ai Workshop: Strategy",
+    "description": "Build practical ai skills with guided exercises and real-world scenarios.",
+    "category": "ai",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 130,
+    "icon": "🏗️",
+    "color": "#eab308",
+    "sources": [
+      "https://ai.google/education/",
+      "https://openai.com/research"
+    ]
+  },
+  {
+    "title": "Business Foundations: Practice",
+    "description": "Build practical business skills with guided exercises and real-world scenarios.",
+    "category": "business",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 140,
+    "icon": "📘",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://hbr.org/",
+      "https://www.sba.gov/"
+    ]
+  },
+  {
+    "title": "Psychology Essentials: Practice",
+    "description": "Build practical psychology skills with guided exercises and real-world scenarios.",
+    "category": "psychology",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 150,
+    "icon": "🧠",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.apa.org/topics",
+      "https://www.simplypsychology.org/"
+    ]
+  },
+  {
+    "title": "Health Basics: Practice",
+    "description": "Build practical health skills with guided exercises and real-world scenarios.",
+    "category": "health",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 160,
+    "icon": "🧩",
+    "color": "#f97316",
+    "sources": [
+      "https://www.cdc.gov/",
+      "https://www.who.int/health-topics"
+    ]
+  },
+  {
+    "title": "Education Toolkit: Practice",
+    "description": "Build practical education skills with guided exercises and real-world scenarios.",
+    "category": "education",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 170,
+    "icon": "🛠️",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.edutopia.org/",
+      "https://eric.ed.gov/"
+    ]
+  },
+  {
+    "title": "Research Playbook: Practice",
+    "description": "Build practical research skills with guided exercises and real-world scenarios.",
+    "category": "research",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 180,
+    "icon": "🎯",
+    "color": "#f59e0b",
+    "sources": [
+      "https://scholar.google.com/",
+      "https://www.nature.com/"
+    ]
+  },
+  {
+    "title": "Strategy Bootcamp: Practice",
+    "description": "Build practical strategy skills with guided exercises and real-world scenarios.",
+    "category": "strategy",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 190,
+    "icon": "📝",
+    "color": "#a855f7",
+    "sources": [
+      "https://hbr.org/topic/strategy",
+      "https://www.bcg.com/capabilities/strategy"
+    ]
+  },
+  {
+    "title": "Sales Sprint: Practice",
+    "description": "Build practical sales skills with guided exercises and real-world scenarios.",
+    "category": "sales",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 120,
+    "icon": "📊",
+    "color": "#22c55e",
+    "sources": [
+      "https://www.salesforce.com/resources/articles/",
+      "https://blog.hubspot.com/sales"
+    ]
+  },
+  {
+    "title": "Operations Lab: Practice",
+    "description": "Build practical operations skills with guided exercises and real-world scenarios.",
+    "category": "operations",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 130,
+    "icon": "🎨",
+    "color": "#14b8a6",
+    "sources": [
+      "https://www.investopedia.com/terms/o/operations.asp",
+      "https://hbr.org/topic/operations"
+    ]
+  },
+  {
+    "title": "Career Studio: Practice",
+    "description": "Build practical career skills with guided exercises and real-world scenarios.",
+    "category": "career",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 140,
+    "icon": "🎤",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.onetonline.org/",
+      "https://www.bls.gov/ooh/"
+    ]
+  },
+  {
+    "title": "Creative Workshop: Practice",
+    "description": "Build practical creative skills with guided exercises and real-world scenarios.",
+    "category": "creative",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 150,
+    "icon": "💡",
+    "color": "#eab308",
+    "sources": [
+      "https://www.ideou.com/blogs/inspiration",
+      "https://www.interaction-design.org/literature/topics/design-thinking"
+    ]
+  },
+  {
+    "title": "Data Structures Mastery",
+    "description": "Data Structures Mastery builds strong data structures intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "data structures",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 160,
+    "icon": "💻",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://ocw.mit.edu/",
+      "https://www.geeksforgeeks.org/data-structures/"
+    ]
+  },
+  {
+    "title": "Algorithms for Problem Solving",
+    "description": "Algorithms for Problem Solving builds strong algorithms intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "algorithms",
+    "difficulty": "intermediate",
+    "duration": 150,
+    "xpReward": 170,
+    "icon": "🧠",
+    "color": "#16a34a",
+    "sources": [
+      "https://ocw.mit.edu/",
+      "https://cp-algorithms.com/"
+    ]
+  },
+  {
+    "title": "Machine Learning Foundations",
+    "description": "Machine Learning Foundations builds strong machine learning intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "machine learning",
+    "difficulty": "advanced",
+    "duration": 180,
+    "xpReward": 180,
+    "icon": "🛡️",
+    "color": "#f97316",
+    "sources": [
+      "https://developers.google.com/machine-learning/crash-course",
+      "https://www.coursera.org/learn/machine-learning"
+    ]
+  },
+  {
+    "title": "Applied Machine Learning Projects",
+    "description": "Applied Machine Learning Projects builds strong machine learning intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "machine learning",
+    "difficulty": "beginner",
+    "duration": 210,
+    "xpReward": 190,
+    "icon": "🧪",
+    "color": "#ef4444",
+    "sources": [
+      "https://developers.google.com/machine-learning/crash-course",
+      "https://www.coursera.org/learn/machine-learning"
+    ]
+  },
+  {
+    "title": "Deep Learning with Neural Networks",
+    "description": "Deep Learning with Neural Networks builds strong deep learning intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "deep learning",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 200,
+    "icon": "🧩",
+    "color": "#f59e0b",
+    "sources": [
+      "https://www.deeplearning.ai/",
+      "https://pytorch.org/"
+    ]
+  },
+  {
+    "title": "Computer Vision Fundamentals",
+    "description": "Computer Vision Fundamentals builds strong computer vision intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "computer vision",
+    "difficulty": "advanced",
+    "duration": 120,
+    "xpReward": 210,
+    "icon": "⚙️",
+    "color": "#3b82f6",
+    "sources": [
+      "https://opencv.org/",
+      "https://www.coursera.org/specializations/computer-vision"
+    ]
+  },
+  {
+    "title": "Natural Language Processing Basics",
+    "description": "Natural Language Processing Basics builds strong nlp intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "nlp",
+    "difficulty": "beginner",
+    "duration": 150,
+    "xpReward": 220,
+    "icon": "☁️",
+    "color": "#22c55e",
+    "sources": [
+      "https://huggingface.co/learn",
+      "https://web.stanford.edu/~jurafsky/slp3/"
+    ]
+  },
+  {
+    "title": "MLOps and Model Deployment",
+    "description": "MLOps and Model Deployment builds strong mlops intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "mlops",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 160,
+    "icon": "📡",
+    "color": "#14b8a6",
+    "sources": [
+      "https://ml-ops.org/",
+      "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+    ]
+  },
+  {
+    "title": "Python Programming Essentials",
+    "description": "Python Programming Essentials builds strong programming intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "programming",
+    "difficulty": "advanced",
+    "duration": 210,
+    "xpReward": 170,
+    "icon": "🔐",
+    "color": "#eab308",
+    "sources": [
+      "https://developer.mozilla.org/",
+      "https://www.freecodecamp.org/"
+    ]
+  },
+  {
+    "title": "Advanced Python Patterns",
+    "description": "Advanced Python Patterns builds strong programming intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "programming",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 180,
+    "icon": "🚀",
+    "color": "#06b6d4",
+    "sources": [
+      "https://developer.mozilla.org/",
+      "https://www.freecodecamp.org/"
+    ]
+  },
+  {
+    "title": "JavaScript Programming Essentials",
+    "description": "JavaScript Programming Essentials builds strong programming intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "programming",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 190,
+    "icon": "📊",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://developer.mozilla.org/",
+      "https://www.freecodecamp.org/"
+    ]
+  },
+  {
+    "title": "TypeScript for Scalable Apps",
+    "description": "TypeScript for Scalable Apps builds strong programming intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "programming",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 200,
+    "icon": "🗄️",
+    "color": "#16a34a",
+    "sources": [
+      "https://developer.mozilla.org/",
+      "https://www.freecodecamp.org/"
+    ]
+  },
+  {
+    "title": "Java Programming Fundamentals",
+    "description": "Java Programming Fundamentals builds strong programming intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "programming",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 210,
+    "icon": "🧰",
+    "color": "#f97316",
+    "sources": [
+      "https://developer.mozilla.org/",
+      "https://www.freecodecamp.org/"
+    ]
+  },
+  {
+    "title": "C++ for Performance Systems",
+    "description": "C++ for Performance Systems builds strong programming intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "programming",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 220,
+    "icon": "🧭",
+    "color": "#ef4444",
+    "sources": [
+      "https://developer.mozilla.org/",
+      "https://www.freecodecamp.org/"
+    ]
+  },
+  {
+    "title": "Go Programming for Backend",
+    "description": "Go Programming for Backend builds strong programming intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "programming",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 160,
+    "icon": "🔎",
+    "color": "#f59e0b",
+    "sources": [
+      "https://developer.mozilla.org/",
+      "https://www.freecodecamp.org/"
+    ]
+  },
+  {
+    "title": "Rust Programming Safety and Speed",
+    "description": "Rust Programming Safety and Speed builds strong programming intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "programming",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 170,
+    "icon": "💻",
+    "color": "#3b82f6",
+    "sources": [
+      "https://developer.mozilla.org/",
+      "https://www.freecodecamp.org/"
+    ]
+  },
+  {
+    "title": "SQL and Relational Databases",
+    "description": "SQL and Relational Databases builds strong databases intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "databases",
+    "difficulty": "intermediate",
+    "duration": 150,
+    "xpReward": 180,
+    "icon": "🧠",
+    "color": "#22c55e",
+    "sources": [
+      "https://www.postgresql.org/docs/",
+      "https://www.mongodb.com/docs/"
+    ]
+  },
+  {
+    "title": "NoSQL Databases in Practice",
+    "description": "NoSQL Databases in Practice builds strong databases intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "databases",
+    "difficulty": "advanced",
+    "duration": 180,
+    "xpReward": 190,
+    "icon": "🛡️",
+    "color": "#14b8a6",
+    "sources": [
+      "https://www.postgresql.org/docs/",
+      "https://www.mongodb.com/docs/"
+    ]
+  },
+  {
+    "title": "System Design Fundamentals",
+    "description": "System Design Fundamentals builds strong system design intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "system design",
+    "difficulty": "beginner",
+    "duration": 210,
+    "xpReward": 200,
+    "icon": "🧪",
+    "color": "#eab308",
+    "sources": [
+      "https://martinfowler.com/",
+      "https://github.com/donnemartin/system-design-primer"
+    ]
+  },
+  {
+    "title": "Distributed Systems Essentials",
+    "description": "Distributed Systems Essentials builds strong distributed systems intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "distributed systems",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 210,
+    "icon": "🧩",
+    "color": "#06b6d4",
+    "sources": [
+      "https://pdos.csail.mit.edu/6.824/",
+      "https://www.cloudflare.com/learning/"
+    ]
+  },
+  {
+    "title": "Cloud Computing Foundations",
+    "description": "Cloud Computing Foundations builds strong cloud intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "cloud",
+    "difficulty": "advanced",
+    "duration": 120,
+    "xpReward": 220,
+    "icon": "⚙️",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://aws.amazon.com/training/",
+      "https://cloud.google.com/learn/training"
+    ]
+  },
+  {
+    "title": "AWS Cloud Practitioner Skills",
+    "description": "AWS Cloud Practitioner Skills builds strong cloud intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "cloud",
+    "difficulty": "beginner",
+    "duration": 150,
+    "xpReward": 160,
+    "icon": "☁️",
+    "color": "#16a34a",
+    "sources": [
+      "https://aws.amazon.com/training/",
+      "https://cloud.google.com/learn/training"
+    ]
+  },
+  {
+    "title": "Docker and Containerization",
+    "description": "Docker and Containerization builds strong devops intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "devops",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 170,
+    "icon": "📡",
+    "color": "#f97316",
+    "sources": [
+      "https://docs.docker.com/",
+      "https://kubernetes.io/docs/"
+    ]
+  },
+  {
+    "title": "Kubernetes Orchestration Basics",
+    "description": "Kubernetes Orchestration Basics builds strong devops intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "devops",
+    "difficulty": "advanced",
+    "duration": 210,
+    "xpReward": 180,
+    "icon": "🔐",
+    "color": "#ef4444",
+    "sources": [
+      "https://docs.docker.com/",
+      "https://kubernetes.io/docs/"
+    ]
+  },
+  {
+    "title": "CI/CD Pipelines that Scale",
+    "description": "CI/CD Pipelines that Scale builds strong devops intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "devops",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 190,
+    "icon": "🚀",
+    "color": "#f59e0b",
+    "sources": [
+      "https://docs.docker.com/",
+      "https://kubernetes.io/docs/"
+    ]
+  },
+  {
+    "title": "Linux Command Line Mastery",
+    "description": "Linux Command Line Mastery builds strong it intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "it",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 200,
+    "icon": "📊",
+    "color": "#3b82f6",
+    "sources": [
+      "https://linuxjourney.com/",
+      "https://www.redhat.com/en/topics/linux"
+    ]
+  },
+  {
+    "title": "Networking Fundamentals for IT",
+    "description": "Networking Fundamentals for IT builds strong networking intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "networking",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 210,
+    "icon": "🗄️",
+    "color": "#22c55e",
+    "sources": [
+      "https://www.cloudflare.com/learning/network-layer/",
+      "https://www.cisco.com/c/en/us/training-events/training-certifications/certifications.html"
+    ]
+  },
+  {
+    "title": "Operating Systems Concepts",
+    "description": "Operating Systems Concepts builds strong it intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "it",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 220,
+    "icon": "🧰",
+    "color": "#14b8a6",
+    "sources": [
+      "https://linuxjourney.com/",
+      "https://www.redhat.com/en/topics/linux"
+    ]
+  },
+  {
+    "title": "Cybersecurity Foundations",
+    "description": "Cybersecurity Foundations builds strong cybersecurity intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "cybersecurity",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 160,
+    "icon": "🧭",
+    "color": "#eab308",
+    "sources": [
+      "https://www.cisa.gov/",
+      "https://owasp.org/"
+    ]
+  },
+  {
+    "title": "Network Security and Hardening",
+    "description": "Network Security and Hardening builds strong cybersecurity intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "cybersecurity",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 170,
+    "icon": "🔎",
+    "color": "#06b6d4",
+    "sources": [
+      "https://www.cisa.gov/",
+      "https://owasp.org/"
+    ]
+  },
+  {
+    "title": "Web Security Essentials",
+    "description": "Web Security Essentials builds strong cybersecurity intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "cybersecurity",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 180,
+    "icon": "💻",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://www.cisa.gov/",
+      "https://owasp.org/"
+    ]
+  },
+  {
+    "title": "Ethical Hacking Fundamentals",
+    "description": "Ethical Hacking Fundamentals builds strong cybersecurity intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "cybersecurity",
+    "difficulty": "intermediate",
+    "duration": 150,
+    "xpReward": 190,
+    "icon": "🧠",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.cisa.gov/",
+      "https://owasp.org/"
+    ]
+  },
+  {
+    "title": "Security Operations and Monitoring",
+    "description": "Security Operations and Monitoring builds strong cybersecurity intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "cybersecurity",
+    "difficulty": "advanced",
+    "duration": 180,
+    "xpReward": 200,
+    "icon": "🛡️",
+    "color": "#f97316",
+    "sources": [
+      "https://www.cisa.gov/",
+      "https://owasp.org/"
+    ]
+  },
+  {
+    "title": "Cryptography Basics for Engineers",
+    "description": "Cryptography Basics for Engineers builds strong cybersecurity intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "cybersecurity",
+    "difficulty": "beginner",
+    "duration": 210,
+    "xpReward": 210,
+    "icon": "🧪",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.cisa.gov/",
+      "https://owasp.org/"
+    ]
+  },
+  {
+    "title": "Identity and Access Management",
+    "description": "Identity and Access Management builds strong cybersecurity intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "cybersecurity",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 220,
+    "icon": "🧩",
+    "color": "#f59e0b",
+    "sources": [
+      "https://www.cisa.gov/",
+      "https://owasp.org/"
+    ]
+  },
+  {
+    "title": "Secure Coding Practices",
+    "description": "Secure Coding Practices builds strong cybersecurity intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "cybersecurity",
+    "difficulty": "advanced",
+    "duration": 120,
+    "xpReward": 160,
+    "icon": "⚙️",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.cisa.gov/",
+      "https://owasp.org/"
+    ]
+  },
+  {
+    "title": "Backend API Development",
+    "description": "Backend API Development builds strong backend intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "backend",
+    "difficulty": "beginner",
+    "duration": 150,
+    "xpReward": 170,
+    "icon": "☁️",
+    "color": "#22c55e",
+    "sources": [
+      "https://expressjs.com/",
+      "https://nodejs.org/en/learn"
+    ]
+  },
+  {
+    "title": "Frontend Engineering Fundamentals",
+    "description": "Frontend Engineering Fundamentals builds strong frontend intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "frontend",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 180,
+    "icon": "📡",
+    "color": "#14b8a6",
+    "sources": [
+      "https://developer.mozilla.org/",
+      "https://react.dev/learn"
+    ]
+  },
+  {
+    "title": "Full Stack Web Development",
+    "description": "Full Stack Web Development builds strong full stack intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "full stack",
+    "difficulty": "advanced",
+    "duration": 210,
+    "xpReward": 190,
+    "icon": "🔐",
+    "color": "#eab308",
+    "sources": [
+      "https://www.theodinproject.com/",
+      "https://fullstackopen.com/en/"
+    ]
+  },
+  {
+    "title": "Mobile App Development Basics",
+    "description": "Mobile App Development Basics builds strong mobile intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "mobile",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 200,
+    "icon": "🚀",
+    "color": "#06b6d4",
+    "sources": [
+      "https://developer.android.com/courses",
+      "https://developer.apple.com/tutorials/"
+    ]
+  },
+  {
+    "title": "Software Testing and QA",
+    "description": "Software Testing and QA builds strong testing intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "testing",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 210,
+    "icon": "📊",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://testingjavascript.com/",
+      "https://playwright.dev/docs/intro"
+    ]
+  },
+  {
+    "title": "Test Automation with Modern Tools",
+    "description": "Test Automation with Modern Tools builds strong testing intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "testing",
+    "difficulty": "advanced",
+    "duration": 150,
+    "xpReward": 220,
+    "icon": "🗄️",
+    "color": "#16a34a",
+    "sources": [
+      "https://testingjavascript.com/",
+      "https://playwright.dev/docs/intro"
+    ]
+  },
+  {
+    "title": "Data Engineering Pipelines",
+    "description": "Data Engineering Pipelines builds strong data engineering intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "data engineering",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 160,
+    "icon": "🧰",
+    "color": "#f97316",
+    "sources": [
+      "https://www.databricks.com/learn",
+      "https://beam.apache.org/documentation/"
+    ]
+  },
+  {
+    "title": "Big Data Processing Concepts",
+    "description": "Big Data Processing Concepts builds strong data engineering intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "data engineering",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 170,
+    "icon": "🧭",
+    "color": "#ef4444",
+    "sources": [
+      "https://www.databricks.com/learn",
+      "https://beam.apache.org/documentation/"
+    ]
+  },
+  {
+    "title": "Data Visualization with Dashboards",
+    "description": "Data Visualization with Dashboards builds strong data science intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "data science",
+    "difficulty": "advanced",
+    "duration": 240,
+    "xpReward": 180,
+    "icon": "🔎",
+    "color": "#f59e0b",
+    "sources": [
+      "https://www.kaggle.com/learn",
+      "https://scikit-learn.org/stable/tutorial/index.html"
+    ]
+  },
+  {
+    "title": "Statistics for Data Science",
+    "description": "Statistics for Data Science builds strong data science intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "data science",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 190,
+    "icon": "💻",
+    "color": "#3b82f6",
+    "sources": [
+      "https://www.kaggle.com/learn",
+      "https://scikit-learn.org/stable/tutorial/index.html"
+    ]
+  },
+  {
+    "title": "Recommender Systems Fundamentals",
+    "description": "Recommender Systems Fundamentals builds strong ai intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "ai",
+    "difficulty": "intermediate",
+    "duration": 150,
+    "xpReward": 200,
+    "icon": "🧠",
+    "color": "#22c55e",
+    "sources": [
+      "https://openai.com/research",
+      "https://ai.google/education/"
+    ]
+  },
+  {
+    "title": "Prompt Engineering and LLM Apps",
+    "description": "Prompt Engineering and LLM Apps builds strong ai intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "ai",
+    "difficulty": "advanced",
+    "duration": 180,
+    "xpReward": 210,
+    "icon": "🛡️",
+    "color": "#14b8a6",
+    "sources": [
+      "https://openai.com/research",
+      "https://ai.google/education/"
+    ]
+  },
+  {
+    "title": "AI Product Development Workflow",
+    "description": "AI Product Development Workflow builds strong ai intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "ai",
+    "difficulty": "beginner",
+    "duration": 210,
+    "xpReward": 220,
+    "icon": "🧪",
+    "color": "#eab308",
+    "sources": [
+      "https://openai.com/research",
+      "https://ai.google/education/"
+    ]
+  },
+  {
+    "title": "IT Support and Troubleshooting",
+    "description": "IT Support and Troubleshooting builds strong it support intuition by combining clear explanations, guided practice, and practical challenges. You will learn how to choose the right approach, avoid common mistakes, and apply the concepts to realistic scenarios so your skills transfer directly into projects, interviews, and day to day engineering decisions.",
+    "category": "it support",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 160,
+    "icon": "🧩",
+    "color": "#06b6d4",
+    "sources": [
+      "https://www.comptia.org/certifications/a",
+      "https://www.coursera.org/professional-certificates/google-it-support"
+    ]
+  }
+]

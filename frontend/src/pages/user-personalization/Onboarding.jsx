@@ -40,8 +40,6 @@ const Onboarding = () => {
 
   // Step 2: Skills
   const [skillAnswers, setSkillAnswers] = useState({});
-  const [personalizationAnswers, setPersonalizationAnswers] = useState({});
-  const [interests, setInterests] = useState([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
   const isStepValid = () => {
@@ -51,14 +49,16 @@ const Onboarding = () => {
       case 2:
         // Check if current question is answered
         const currentQuestion = SKILL_QUESTIONS[currentQuestionIndex];
-        return skillAnswers[currentQuestion?.id] !== undefined;
+        return (skillAnswers[currentQuestion?.id] || []).length > 0;
       default:
         return false;
     }
   };
 
   const isAllQuestionsAnswered = () => {
-    return Object.keys(skillAnswers).length === SKILL_QUESTIONS.length;
+    return SKILL_QUESTIONS.every(
+      (question) => (skillAnswers[question.id] || []).length > 0
+    );
   };
 
   const handleNext = () => {
@@ -85,35 +85,14 @@ const Onboarding = () => {
   };
 
   const handleSkillAnswer = (questionId, answer) => {
-    setSkillAnswers((prev) => ({
-      ...prev,
-      [questionId]: answer,
-    }));
-
-    // Process skills from answers
-    const question = SKILL_QUESTIONS.find((q) => q.id === questionId);
-    const selectedOption = question.options.find((opt) => opt.value === answer);
-
-    if (selectedOption?.profile) {
-      setPersonalizationAnswers((prev) => ({
-        ...prev,
-        ...selectedOption.profile,
-      }));
-    }
-
-    if (selectedOption?.skills && selectedOption.skills.length > 0) {
-      const newInterests = selectedOption.skills.map((skill) => ({
-        skill,
-        rating: selectedOption.rating || 3,
-      }));
-
-      setInterests((prev) => {
-        const filtered = prev.filter(
-          (interest) => !newInterests.find((ni) => ni.skill === interest.skill)
-        );
-        return [...filtered, ...newInterests];
-      });
-    }
+    setSkillAnswers((prev) => {
+      const current = prev[questionId] || [];
+      const isSelected = current.includes(answer);
+      const next = isSelected
+        ? current.filter((item) => item !== answer)
+        : [...current, answer];
+      return { ...prev, [questionId]: next };
+    });
   };
 
   const handleComplete = async () => {
@@ -121,20 +100,44 @@ const Onboarding = () => {
       setLoading(true);
 
       // Combine all onboarding data
-      const finalInterests =
-        interests.length > 0
-          ? interests
-          : [
-              { skill: "JavaScript", rating: 3 },
-              { skill: "HTML", rating: 3 },
-              { skill: "CSS", rating: 3 },
-            ];
+      const interestMap = new Map();
+      const personalizationPayload = {};
+
+      SKILL_QUESTIONS.forEach((question) => {
+        const selected = skillAnswers[question.id] || [];
+        selected.forEach((value) => {
+          const option = question.options.find((opt) => opt.value === value);
+          if (!option) return;
+
+          if (option.profile) {
+            Object.assign(personalizationPayload, option.profile);
+          }
+
+          if (Array.isArray(option.skills)) {
+            option.skills.forEach((skill) => {
+              const rating = option.rating || 3;
+              const prev = interestMap.get(skill);
+              if (!prev || rating > prev.rating) {
+                interestMap.set(skill, { skill, rating });
+              }
+            });
+          }
+        });
+      });
+
+      const finalInterests = interestMap.size
+        ? Array.from(interestMap.values())
+        : [
+            { skill: "JavaScript", rating: 3 },
+            { skill: "HTML", rating: 3 },
+            { skill: "CSS", rating: 3 },
+          ];
 
       const onboardingData = {
         username,
         interests: finalInterests,
         personalizationAnswers: {
-          ...personalizationAnswers,
+          ...personalizationPayload,
           interests: finalInterests,
           answers: skillAnswers,
         },
@@ -310,7 +313,8 @@ const Onboarding = () => {
                         className={`h-2 rounded-full transition-all ${
                           index === currentQuestionIndex
                             ? "w-8 bg-teal-500"
-                            : skillAnswers[SKILL_QUESTIONS[index].id]
+                            : (skillAnswers[SKILL_QUESTIONS[index].id] || [])
+                                .length > 0
                             ? "w-2 bg-emerald-400"
                             : "w-2 bg-slate-300"
                         }`}
@@ -323,33 +327,38 @@ const Onboarding = () => {
                 </div>
 
                 {SKILL_QUESTIONS[currentQuestionIndex] && (
-                  <div className="bg-white rounded-xl p-6 border border-slate-200 min-h-[400px] flex flex-col">
+                  <div className="bg-white rounded-xl p-6 border border-slate-200 flex flex-col">
                     <h3 className="text-xl font-semibold text-slate-900 mb-6">
                       {SKILL_QUESTIONS[currentQuestionIndex].question}
                     </h3>
-                    <div className="space-y-3 flex-1">
-                      {SKILL_QUESTIONS[currentQuestionIndex].options.map((option) => (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 flex-1 max-h-[340px] overflow-auto pr-1">
+                      {SKILL_QUESTIONS[currentQuestionIndex].options.map((option) => {
+                        const selected =
+                          (skillAnswers[SKILL_QUESTIONS[currentQuestionIndex].id] || [])
+                            .includes(option.value);
+                        return (
                         <button
                           key={option.value}
                           onClick={() =>
                             handleSkillAnswer(SKILL_QUESTIONS[currentQuestionIndex].id, option.value)
                           }
-                          className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
-                            skillAnswers[SKILL_QUESTIONS[currentQuestionIndex].id] === option.value
+                          className={`w-full text-left p-3 rounded-lg border-2 transition-all ${
+                            selected
                               ? "border-teal-400 bg-teal-50"
                               : "border-slate-200 bg-white hover:border-slate-300"
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-slate-700">
+                            <span className="text-slate-700 text-sm">
                               {option.label}
                             </span>
-                            {skillAnswers[SKILL_QUESTIONS[currentQuestionIndex].id] === option.value && (
+                            {selected && (
                               <Check className="w-5 h-5 text-teal-500" />
                             )}
                           </div>
                         </button>
-                      ))}
+                      );
+                      })}
                     </div>
                   </div>
                 )}
@@ -370,11 +379,11 @@ const Onboarding = () => {
           </AnimatePresence>
 
           {/* Navigation Buttons */}
-          <div className="flex justify-between items-center mt-8 pt-6 border-t border-slate-200">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mt-8 pt-6 border-t border-slate-200">
             <button
               onClick={handleBack}
               disabled={currentStep === 1 && currentQuestionIndex === 0}
-              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all ${
+              className={`flex items-center gap-2 px-5 py-3 rounded-lg font-medium transition-all w-full sm:w-auto justify-center sm:justify-start ${
                 currentStep === 1 && currentQuestionIndex === 0
                   ? "opacity-50 cursor-not-allowed text-slate-400"
                   : "text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200"
@@ -384,7 +393,7 @@ const Onboarding = () => {
               Back
             </button>
 
-            <div className="flex items-center gap-2 text-sm text-slate-500">
+            <div className="flex items-center justify-center gap-2 text-sm text-slate-500 order-first sm:order-none">
               {currentStep === 1 ? (
                 `Step ${currentStep} of ${STEPS.length}`
               ) : (
@@ -395,7 +404,7 @@ const Onboarding = () => {
             <button
               onClick={handleNext}
               disabled={!isStepValid() || loading}
-              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all ${
+              className={`flex items-center gap-2 px-5 py-3 rounded-lg font-medium transition-all w-full sm:w-auto justify-center sm:justify-end ${
                 !isStepValid() || loading
                   ? "opacity-50 cursor-not-allowed bg-slate-200 text-slate-400"
                   : "bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-400 hover:to-sky-400 text-white"

@@ -51,40 +51,19 @@ const skillSchema = new mongoose.Schema({
   // Aliases/keywords for better job matching
   aliases: {
     type: [String],
-    default: function() {
-      // Auto-extract keywords from title
-      const title = this.title || '';
-      const stopWords = ['fundamentals', 'essentials', 'basics', 'advanced', 'intermediate', 'beginner', 'programming', 'development', 'the', 'a', 'an', 'and', 'or'];
-      
-      const words = title.toLowerCase().split(/[\s&-]+/);
-      const keywords = words.filter(word => 
-        word.length > 2 && !stopWords.includes(word)
-      );
-      
-      // Return unique keywords
-      return Array.from(new Set(keywords));
-    }
+    default: [],
   },
   searchTerms: {
     type: [String],
-    default: function() {
-      // Auto-generate search terms from title
-      const title = this.title || '';
-      const terms = new Set();
-      
-      // Add full title
-      terms.add(title.toLowerCase());
-      
-      // Extract core keywords (remove common words)
-      const words = title.toLowerCase().split(/\s+/);
-      words.forEach(word => {
-        if (!['the', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'for', 'with', 'on', 'at', 'from', 'by', 'about', 'as', 'into', 'like', 'through', 'after', 'over', 'between', 'out', 'against', 'during', 'without', 'before', 'under', 'around', 'among', 'fundamentals', 'essentials', 'basics', 'advanced', 'intermediate', 'beginner'].includes(word)) {
-          terms.add(word);
-        }
-      });
-      
-      return Array.from(terms);
-    }
+    default: [],
+  },
+  sources: {
+    type: [String],
+    default: [],
+  },
+  seedKey: {
+    type: String,
+    index: true,
   },
   icon: {
     type: String,
@@ -103,10 +82,6 @@ const skillSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Skill'
   }],
-  aliases: {
-    type: [String],
-    default: [],
-  },
   isActive: {
     type: Boolean,
     default: true
@@ -131,6 +106,36 @@ const skillSchema = new mongoose.Schema({
 skillSchema.index({ category: 1, difficulty: 1 });
 skillSchema.index({ isActive: 1 });
 skillSchema.index({ title: 'text', description: 'text' });
+
+// Derive keyword fields on documents to avoid default functions in upserts.
+skillSchema.pre('validate', function deriveKeywords(next) {
+  const title = (this.title || '').toLowerCase();
+  if (!title) return next();
+
+  const stopWords = new Set([
+    'the', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'for', 'with', 'on', 'at',
+    'from', 'by', 'about', 'as', 'into', 'like', 'through', 'after', 'over',
+    'between', 'out', 'against', 'during', 'without', 'before', 'under',
+    'around', 'among', 'fundamentals', 'essentials', 'basics', 'advanced',
+    'intermediate', 'beginner', 'programming', 'development',
+  ]);
+
+  if (!Array.isArray(this.aliases) || this.aliases.length === 0) {
+    const words = title.split(/[\s&-]+/);
+    const aliases = words.filter((word) => word.length > 2 && !stopWords.has(word));
+    this.aliases = Array.from(new Set(aliases));
+  }
+
+  if (!Array.isArray(this.searchTerms) || this.searchTerms.length === 0) {
+    const terms = new Set([title]);
+    title.split(/\s+/).forEach((word) => {
+      if (!stopWords.has(word)) terms.add(word);
+    });
+    this.searchTerms = Array.from(terms);
+  }
+
+  next();
+});
 
 // Virtual for mission count
 skillSchema.virtual('missionCount').get(function() {

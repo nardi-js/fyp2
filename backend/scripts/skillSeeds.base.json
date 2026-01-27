@@ -1,0 +1,142 @@
+[
+  {
+    "title": "Personal Finance Fundamentals",
+    "description": "Build healthy money habits: budgeting, saving, and understanding interest.",
+    "category": "finance",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 150,
+    "icon": "💰",
+    "color": "#16a34a",
+    "sources": [
+      "https://www.investor.gov/introduction-investing",
+      "https://www.consumerfinance.gov/consumer-tools/budgeting/"
+    ]
+  },
+  {
+    "title": "Public Speaking Basics",
+    "description": "Plan, structure, and deliver clear presentations with confidence.",
+    "category": "communication",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 140,
+    "icon": "🎤",
+    "color": "#0ea5e9",
+    "sources": [
+      "https://www.toastmasters.org/resources/public-speaking-tips",
+      "https://hbr.org/2012/07/presentations-101"
+    ]
+  },
+  {
+    "title": "Branding Essentials",
+    "description": "Define brand identity, messaging, and visual consistency across channels.",
+    "category": "marketing",
+    "difficulty": "beginner",
+    "duration": 150,
+    "xpReward": 160,
+    "icon": "🏷️",
+    "color": "#f59e0b",
+    "sources": [
+      "https://www.ama.org/topics/branding/",
+      "https://www.interbrand.com/best-brands/"
+    ]
+  },
+  {
+    "title": "Design Principles",
+    "description": "Learn balance, contrast, hierarchy, and spacing for clean visuals.",
+    "category": "design",
+    "difficulty": "beginner",
+    "duration": 140,
+    "xpReward": 150,
+    "icon": "🎨",
+    "color": "#ec4899",
+    "sources": [
+      "https://www.interaction-design.org/literature/topics/visual-design",
+      "https://www.nngroup.com/articles/visual-design/"
+    ]
+  },
+  {
+    "title": "Negotiation Fundamentals",
+    "description": "Prepare, set goals, and negotiate for win-win outcomes.",
+    "category": "business",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 140,
+    "icon": "🤝",
+    "color": "#22c55e",
+    "sources": [
+      "https://www.pon.harvard.edu/",
+      "https://hbr.org/topic/negotiation"
+    ]
+  },
+  {
+    "title": "Creative Writing Starter",
+    "description": "Develop characters, plot, and style through short exercises.",
+    "category": "writing",
+    "difficulty": "beginner",
+    "duration": 150,
+    "xpReward": 150,
+    "icon": "✍️",
+    "color": "#a855f7",
+    "sources": [
+      "https://owl.purdue.edu/owl/subject_specific_writing/creative_writing/index.html",
+      "https://www.britannica.com/art/creative-writing"
+    ]
+  },
+  {
+    "title": "Mindfulness & Stress Relief",
+    "description": "Practice breathing, focus, and daily habits to manage stress.",
+    "category": "health",
+    "difficulty": "beginner",
+    "duration": 90,
+    "xpReward": 120,
+    "icon": "🧘",
+    "color": "#14b8a6",
+    "sources": [
+      "https://www.apa.org/topics/mindfulness",
+      "https://www.nccih.nih.gov/health/meditation-in-depth"
+    ]
+  },
+  {
+    "title": "Project Planning Basics",
+    "description": "Scope work, define milestones, and manage risks effectively.",
+    "category": "productivity",
+    "difficulty": "beginner",
+    "duration": 150,
+    "xpReward": 160,
+    "icon": "🗂️",
+    "color": "#0284c7",
+    "sources": [
+      "https://www.pmi.org/learning/library",
+      "https://www.atlassian.com/project-management"
+    ]
+  },
+  {
+    "title": "Digital Literacy",
+    "description": "Use modern tools effectively: documents, spreadsheets, and email.",
+    "category": "technology",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 130,
+    "icon": "💻",
+    "color": "#3b82f6",
+    "sources": [
+      "https://edu.gcfglobal.org/en/topics/digital-literacy/",
+      "https://www.unesco.org/en/digital-literacy"
+    ]
+  },
+  {
+    "title": "Customer Service Essentials",
+    "description": "Deliver great service, handle complaints, and build loyalty.",
+    "category": "customer",
+    "difficulty": "beginner",
+    "duration": 100,
+    "xpReward": 120,
+    "icon": "🫶",
+    "color": "#f97316",
+    "sources": [
+      "https://www.helpscout.com/helpu/customer-service/",
+      "https://www.salesforce.com/resources/customer-service/"
+    ]
+  }
+]

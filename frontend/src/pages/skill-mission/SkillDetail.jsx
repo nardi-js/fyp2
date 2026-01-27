@@ -328,6 +328,40 @@ const SkillDetail = () => {
         </motion.div>
       )}
 
+      {Array.isArray(skill.sources) && skill.sources.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.12 }}
+          className="game-card p-6 rounded-2xl mb-6 border border-slate-200/70 bg-white/80 backdrop-blur-sm shadow-[0_12px_30px_-20px_rgba(15,23,42,0.35)]"
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+              📚
+            </div>
+            <div>
+              <h2 className="text-lg md:text-xl font-bold">Sources</h2>
+              <p className="text-xs md:text-sm text-slate-500">
+                References used to build this skill.
+              </p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            {skill.sources.map((source, index) => (
+              <a
+                key={`${source}-${index}`}
+                href={source}
+                target="_blank"
+                rel="noreferrer"
+                className="block text-sm text-sky-700 hover:text-sky-900 underline break-words"
+              >
+                {source}
+              </a>
+            ))}
+          </div>
+        </motion.div>
+      )}
+
       {skill.prerequisites?.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}

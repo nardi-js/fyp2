@@ -101,9 +101,33 @@ const MissionPlay = () => {
       // Invalidate cache after mission complete to refresh data
       cacheManager.remove("dashboard");
       cacheManager.remove("skills");
-      cacheManager.remove(`missions_${mission.skillId}`);
+
+      const optimisticallyUnlockNextMission = () => {
+        if (!success || !mission?.skillId) return;
+        const cacheKey = `missions_${mission.skillId}`;
+        const cached = cacheManager.get(cacheKey);
+        if (!Array.isArray(cached) || cached.length === 0) return;
+
+        const updated = cached.map((item) => {
+          if (item._id === mission._id) {
+            return { ...item, status: "completed" };
+          }
+          return item;
+        });
+
+        const currentIndex = updated.findIndex((item) => item._id === mission._id);
+        if (currentIndex >= 0) {
+          const next = updated[currentIndex + 1];
+          if (next && next.status === "locked") {
+            updated[currentIndex + 1] = { ...next, status: "available" };
+          }
+        }
+
+        cacheManager.set(cacheKey, updated);
+      };
 
       if (success) {
+        optimisticallyUnlockNextMission();
         updateUser({ xp: user.xp + (data.xpEarned || mission.xpReward) });
 
         // Check if skill is completed

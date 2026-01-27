@@ -21,6 +21,7 @@ const AdminSkills = () => {
     color: "#3b82f6",
     prerequisites: [],
     relatedSkills: [],
+    sourcesText: "",
     isActive: true,
   });
 
@@ -54,16 +55,25 @@ const AdminSkills = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem("adminToken");
+    const sources = formData.sourcesText
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
 
     try {
+      const payload = {
+        ...formData,
+        sources,
+      };
+      delete payload.sourcesText;
       if (editingSkill) {
         await axios.put(
           `${API_BASE_URL}/admin/skills/${editingSkill._id}`,
-          formData,
+          payload,
           { headers: { Authorization: `Bearer ${token}` } }
         );
       } else {
-        await axios.post(`${API_BASE_URL}/admin/skills`, formData, {
+        await axios.post(`${API_BASE_URL}/admin/skills`, payload, {
           headers: { Authorization: `Bearer ${token}` },
         });
       }
@@ -91,6 +101,7 @@ const AdminSkills = () => {
       color: skill.color,
       prerequisites: skill.prerequisites?.map((p) => p._id || p) || [],
       relatedSkills: skill.relatedSkills?.map((r) => r._id || r) || [],
+      sourcesText: Array.isArray(skill.sources) ? skill.sources.join("\n") : "",
       isActive: skill.isActive !== undefined ? skill.isActive : true,
     });
     setShowForm(true);
@@ -129,6 +140,7 @@ const AdminSkills = () => {
       color: "#3b82f6",
       prerequisites: [],
       relatedSkills: [],
+      sourcesText: "",
       isActive: true,
     });
   };
@@ -217,6 +229,21 @@ const AdminSkills = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, description: e.target.value })
                     }
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">
+                    Sources (one URL per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={formData.sourcesText}
+                    onChange={(e) =>
+                      setFormData({ ...formData, sourcesText: e.target.value })
+                    }
+                    placeholder="https://example.com/resource"
                     className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                   />
                 </div>
@@ -508,6 +535,11 @@ const AdminSkills = () => {
                   {skill.isActive === false && (
                     <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-medium">
                       ⏸️ Inactive
+                    </span>
+                  )}
+                  {Array.isArray(skill.sources) && skill.sources.length > 0 && (
+                    <span className="px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
+                      📚 {skill.sources.length} sources
                     </span>
                   )}
                 </div>

@@ -123,6 +123,13 @@ const ensureSkillEmbeddings = async (skills) => {
   const texts = toEmbed.map(buildSkillText);
   const embeddings = await embedBatch(texts, { requestId: 'skill-embeddings' });
 
+  // Update the in-memory skills so scoring uses fresh embeddings immediately.
+  toEmbed.forEach((skill, index) => {
+    skill.embedding = embeddings[index] || [];
+    skill.embedding_model = EMBEDDING_MODEL;
+    skill.embedding_updatedAt = new Date();
+  });
+
   const updates = toEmbed.map((skill, index) => ({
     updateOne: {
       filter: { _id: skill._id },
@@ -244,6 +251,15 @@ export const generateSkillRecommendations = async (userId, answers = {}, options
     : scoreSkillsWithEmbeddings(skills, userEmbedding);
 
   scored.sort((a, b) => b.score - a.score);
+
+  const topDebug = scored.slice(0, 5).map((s) => ({
+    title: s.title,
+    category: s.category,
+    score: Number.isFinite(s.score) ? Number(s.score.toFixed(4)) : 0,
+  }));
+  logger.info(
+    `[reco] mode=${demoMode ? 'keywords' : 'embeddings'} top5=${JSON.stringify(topDebug)}`
+  );
 
   const topSkills = scored.slice(0, MAX_SKILLS).map((skill) => ({
     skillId: skill._id,

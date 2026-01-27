@@ -54,7 +54,7 @@ export async function getProfile(adminId) {
 export async function getAllSkills() {
   const skills = await Skill.find()
     .select(
-      'title description category difficulty duration xpReward icon color prerequisites relatedSkills isActive createdAt'
+      'title description category difficulty duration xpReward icon color prerequisites relatedSkills sources isActive createdAt'
     )
     .sort('-createdAt')
     .lean();
@@ -85,7 +85,8 @@ export async function createSkill(skillData) {
     xpReward,
     icon,
     color,
-    relatedSkills
+    relatedSkills,
+    sources
   } = skillData;
 
   const skill = await Skill.create({
@@ -98,7 +99,8 @@ export async function createSkill(skillData) {
     xpReward,
     icon: icon || '⚔️',
     color: color || '#3b82f6',
-    relatedSkills: relatedSkills || []
+    relatedSkills: relatedSkills || [],
+    sources: Array.isArray(sources) ? sources : []
   });
 
   return skill;

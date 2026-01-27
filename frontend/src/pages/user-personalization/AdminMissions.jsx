@@ -558,9 +558,9 @@ const AdminMissions = () => {
               />
             </div>
             <div>
-              <label className="block text-gray-700 text-sm font-medium mb-2">
-                Test Cases (one per line, format: input => output)
-              </label>
+                <label className="block text-gray-700 text-sm font-medium mb-2">
+                  Test Cases (one per line, format: input =&gt; output)
+                </label>
               <textarea
                 rows={4}
                 value={stage.content.testCasesText || (stage.content.testCases || []).join("\n")}
@@ -888,7 +888,7 @@ const AdminMissions = () => {
             </div>
             <div>
               <label className="block text-gray-700 text-sm font-medium mb-2">
-                Test Cases (one per line, format: input => output)
+                Test Cases (one per line, format: input =&gt; output)
               </label>
               <textarea
                 rows={4}

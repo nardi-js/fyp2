@@ -1,0 +1,828 @@
+[
+  {
+    "title": "Public Speaking",
+    "description": "Learn how to effectively communicate ideas to an audience.",
+    "category": "communication",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 150,
+    "icon": "🎤",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.toastmasters.org",
+      "https://www.coursera.org/learn/public-speaking"
+    ]
+  },
+  {
+    "title": "Basic Accounting",
+    "description": "Understand the fundamentals of accounting principles.",
+    "category": "finance",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 120,
+    "icon": "💰",
+    "color": "#C70039",
+    "sources": [
+      "https://www.khanacademy.org/economics-finance-domain/core-finance/accounting",
+      "https://www.edx.org/course/introduction-to-accounting"
+    ]
+  },
+  {
+    "title": "Digital Marketing",
+    "description": "Explore strategies for online marketing and social media.",
+    "category": "marketing",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 200,
+    "icon": "📈",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.hubspot.com/marketing-statistics",
+      "https://www.coursera.org/specializations/digital-marketing"
+    ]
+  },
+  {
+    "title": "Graphic Design Basics",
+    "description": "Learn the principles of graphic design and visual communication.",
+    "category": "design",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 160,
+    "icon": "🎨",
+    "color": "#581845",
+    "sources": [
+      "https://www.canva.com/designschool/basics/",
+      "https://www.udemy.com/course/graphic-design-for-beginners/"
+    ]
+  },
+  {
+    "title": "Creative Writing",
+    "description": "Develop your storytelling and writing skills.",
+    "category": "writing",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 220,
+    "icon": "✍️",
+    "color": "#900C3F",
+    "sources": [
+      "https://www.writingclasses.com",
+      "https://www.coursera.org/learn/creative-writing"
+    ]
+  },
+  {
+    "title": "Yoga for Beginners",
+    "description": "Introduction to the practice of yoga for physical and mental wellness.",
+    "category": "health",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "🧘",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.yogajournal.com",
+      "https://www.udemy.com/course/yoga-for-beginners/"
+    ]
+  },
+  {
+    "title": "Time Management",
+    "description": "Learn techniques to manage your time effectively.",
+    "category": "productivity",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 180,
+    "icon": "⏰",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.mindtools.com/pages/article/newHTE_00.htm",
+      "https://www.coursera.org/learn/work-smarter-not-harder"
+    ]
+  },
+  {
+    "title": "Basic Photography",
+    "description": "Understand the fundamentals of photography and composition.",
+    "category": "photography",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 140,
+    "icon": "📷",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.digital-photography-school.com",
+      "https://www.udemy.com/course/photography-masterclass-beginner-to-advanced/"
+    ]
+  },
+  {
+    "title": "Introduction to Data Analysis",
+    "description": "Learn the basics of data analysis and interpretation.",
+    "category": "data",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 230,
+    "icon": "📊",
+    "color": "#C70039",
+    "sources": [
+      "https://www.coursera.org/learn/data-analysis",
+      "https://www.edx.org/course/data-analysis"
+    ]
+  },
+  {
+    "title": "Basic Cooking Skills",
+    "description": "Learn essential cooking techniques and recipes.",
+    "category": "lifestyle",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 120,
+    "icon": "🍳",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.foodnetwork.com",
+      "https://www.udemy.com/course/cooking-basics/"
+    ]
+  },
+  {
+    "title": "Fundamentals of Music Theory",
+    "description": "Understand the basics of music theory and composition.",
+    "category": "music",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 150,
+    "icon": "🎶",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.musictheory.net",
+      "https://www.udemy.com/course/music-theory-for-beginners/"
+    ]
+  },
+  {
+    "title": "Basic First Aid",
+    "description": "Learn essential first aid skills for emergencies.",
+    "category": "health",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 130,
+    "icon": "🚑",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.redcross.org",
+      "https://www.coursera.org/learn/first-aid"
+    ]
+  },
+  {
+    "title": "Introduction to SEO",
+    "description": "Learn the basics of search engine optimization.",
+    "category": "marketing",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 200,
+    "icon": "🔍",
+    "color": "#C70039",
+    "sources": [
+      "https://moz.com/beginners-guide-to-seo",
+      "https://www.coursera.org/learn/seo-fundamentals"
+    ]
+  },
+  {
+    "title": "Basic HTML & CSS",
+    "description": "Learn the fundamentals of web development.",
+    "category": "technology",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 250,
+    "icon": "🌐",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.w3schools.com",
+      "https://www.codecademy.com/learn/learn-html"
+    ]
+  },
+  {
+    "title": "Social Media Management",
+    "description": "Learn how to manage and grow social media accounts.",
+    "category": "marketing",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 180,
+    "icon": "📱",
+    "color": "#FFC300",
+    "sources": [
+      "https://buffer.com/library/social-media-management",
+      "https://www.udemy.com/course/social-media-management/"
+    ]
+  },
+  {
+    "title": "Introduction to Psychology",
+    "description": "Explore the basics of human behavior and mental processes.",
+    "category": "education",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 200,
+    "icon": "🧠",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.coursera.org/learn/psychology",
+      "https://www.edx.org/course/introduction-to-psychology"
+    ]
+  },
+  {
+    "title": "Basic Video Editing",
+    "description": "Learn the fundamentals of video editing techniques.",
+    "category": "creativity",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 140,
+    "icon": "🎬",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.adobe.com/creativecloud/video/discover/video-editing.html",
+      "https://www.udemy.com/course/video-editing-for-beginners/"
+    ]
+  },
+  {
+    "title": "Stress Management",
+    "description": "Learn techniques to manage and reduce stress.",
+    "category": "health",
+    "difficulty": "intermediate",
+    "duration": 120,
+    "xpReward": 150,
+    "icon": "😌",
+    "color": "#C70039",
+    "sources": [
+      "https://www.apa.org/topics/stress",
+      "https://www.coursera.org/learn/stress-management"
+    ]
+  },
+  {
+    "title": "Basic Graphic Illustration",
+    "description": "Learn the basics of digital illustration techniques.",
+    "category": "design",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 160,
+    "icon": "🖌️",
+    "color": "#581845",
+    "sources": [
+      "https://www.skillshare.com/browse/illustration",
+      "https://www.udemy.com/course/illustration-for-beginners/"
+    ]
+  },
+  {
+    "title": "Negotiation Skills",
+    "description": "Learn effective negotiation techniques for various situations.",
+    "category": "business",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 220,
+    "icon": "🤝",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.coursera.org/learn/negotiation-skills",
+      "https://www.mindtools.com/pages/article/newTMC_81.htm"
+    ]
+  },
+  {
+    "title": "Basic Gardening",
+    "description": "Learn the fundamentals of gardening and plant care.",
+    "category": "lifestyle",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "🌱",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.gardeners.com/how-to",
+      "https://www.udemy.com/course/gardening-for-beginners/"
+    ]
+  },
+  {
+    "title": "Effective Teamwork",
+    "description": "Learn how to work effectively in a team environment.",
+    "category": "communication",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 180,
+    "icon": "👥",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.mindtools.com/pages/article/newTMM_99.htm",
+      "https://www.coursera.org/learn/teamwork-skills"
+    ]
+  },
+  {
+    "title": "Introduction to Philosophy",
+    "description": "Explore fundamental philosophical concepts and theories.",
+    "category": "education",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 200,
+    "icon": "📚",
+    "color": "#581845",
+    "sources": [
+      "https://www.coursera.org/learn/philosophy",
+      "https://www.edx.org/course/introduction-to-philosophy"
+    ]
+  },
+  {
+    "title": "Basic Coding with Python",
+    "description": "Learn the basics of programming using Python.",
+    "category": "technology",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 250,
+    "icon": "🐍",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.codecademy.com/learn/learn-python-3",
+      "https://www.coursera.org/learn/python"
+    ]
+  },
+  {
+    "title": "Introduction to Graphic Design",
+    "description": "Learn the principles and elements of graphic design.",
+    "category": "design",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 150,
+    "icon": "🎨",
+    "color": "#C70039",
+    "sources": [
+      "https://www.canva.com/designschool/basics/",
+      "https://www.udemy.com/course/graphic-design-bootcamp/"
+    ]
+  },
+  {
+    "title": "Basic Project Management",
+    "description": "Understand the fundamentals of managing projects effectively.",
+    "category": "business",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 120,
+    "icon": "📊",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.coursera.org/learn/project-management",
+      "https://www.mindtools.com/pages/article/newPPM_00.htm"
+    ]
+  },
+  {
+    "title": "Creative Problem Solving",
+    "description": "Learn techniques to approach and solve problems creatively.",
+    "category": "creativity",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 200,
+    "icon": "💡",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.mindtools.com/pages/article/newTMC_00.htm",
+      "https://www.coursera.org/learn/creative-problem-solving"
+    ]
+  },
+  {
+    "title": "Basic Music Production",
+    "description": "Learn the fundamentals of producing music digitally.",
+    "category": "music",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 250,
+    "icon": "🎧",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.edx.org/course/music-production",
+      "https://www.udemy.com/course/music-production/"
+    ]
+  },
+  {
+    "title": "Introduction to Law",
+    "description": "Explore the basics of legal principles and systems.",
+    "category": "law",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 200,
+    "icon": "⚖️",
+    "color": "#C70039",
+    "sources": [
+      "https://www.coursera.org/learn/law",
+      "https://www.edx.org/course/introduction-to-law"
+    ]
+  },
+  {
+    "title": "Basic HTML for Beginners",
+    "description": "Learn the basics of HTML for web development.",
+    "category": "technology",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 140,
+    "icon": "🌐",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.w3schools.com/html/",
+      "https://www.codecademy.com/learn/learn-html"
+    ]
+  },
+  {
+    "title": "Basic Fitness Training",
+    "description": "Learn the fundamentals of fitness and exercise routines.",
+    "category": "health",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "🏋️",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.acefitness.org",
+      "https://www.udemy.com/course/fitness-training-beginners/"
+    ]
+  },
+  {
+    "title": "Introduction to Graphic Illustration",
+    "description": "Learn the basics of graphic illustration techniques.",
+    "category": "design",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 160,
+    "icon": "🖌️",
+    "color": "#581845",
+    "sources": [
+      "https://www.skillshare.com/browse/illustration",
+      "https://www.udemy.com/course/graphic-illustration/"
+    ]
+  },
+  {
+    "title": "Basic Web Development",
+    "description": "Learn the fundamentals of building websites.",
+    "category": "technology",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 250,
+    "icon": "💻",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.freecodecamp.org",
+      "https://www.codecademy.com/learn/paths/web-development"
+    ]
+  },
+  {
+    "title": "Basic Meditation Techniques",
+    "description": "Learn meditation techniques for relaxation and focus.",
+    "category": "health",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "🧘",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.headspace.com/meditation-101",
+      "https://www.udemy.com/course/meditation-for-beginners/"
+    ]
+  },
+  {
+    "title": "Basic Podcasting",
+    "description": "Learn how to create and produce your own podcast.",
+    "category": "creativity",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 140,
+    "icon": "🎙️",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.podcastinsights.com",
+      "https://www.udemy.com/course/podcasting/"
+    ]
+  },
+  {
+    "title": "Basic Negotiation Techniques",
+    "description": "Learn essential negotiation skills for various scenarios.",
+    "category": "business",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 180,
+    "icon": "🤝",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.mindtools.com/pages/article/newTMC_81.htm",
+      "https://www.coursera.org/learn/negotiation-skills"
+    ]
+  },
+  {
+    "title": "Basic Travel Planning",
+    "description": "Learn how to effectively plan your travels.",
+    "category": "travel",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "✈️",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.lonelyplanet.com",
+      "https://www.udemy.com/course/travel-planning/"
+    ]
+  },
+  {
+    "title": "Basic Social Skills",
+    "description": "Learn essential social skills for everyday interactions.",
+    "category": "communication",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "🗣️",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.mindtools.com/pages/article/newTMC_88.htm",
+      "https://www.udemy.com/course/social-skills/"
+    ]
+  },
+  {
+    "title": "Basic Financial Literacy",
+    "description": "Understand the basics of personal finance management.",
+    "category": "finance",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 120,
+    "icon": "💵",
+    "color": "#C70039",
+    "sources": [
+      "https://www.khanacademy.org/college-careers-more/personal-finance",
+      "https://www.edx.org/course/personal-finance"
+    ]
+  },
+  {
+    "title": "Basic Creative Arts",
+    "description": "Explore various forms of creative expression.",
+    "category": "art",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 140,
+    "icon": "🎨",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.skillshare.com/browse/arts",
+      "https://www.udemy.com/course/creative-arts/"
+    ]
+  },
+  {
+    "title": "Basic Leadership Skills",
+    "description": "Learn the fundamentals of effective leadership.",
+    "category": "business",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 220,
+    "icon": "👔",
+    "color": "#C70039",
+    "sources": [
+      "https://www.coursera.org/learn/leadership-skills",
+      "https://www.mindtools.com/pages/article/newLDR_00.htm"
+    ]
+  },
+  {
+    "title": "Basic Home Repair Skills",
+    "description": "Learn essential home repair techniques.",
+    "category": "lifestyle",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "🔧",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.familyhandyman.com",
+      "https://www.udemy.com/course/home-repair/"
+    ]
+  },
+  {
+    "title": "Basic Fashion Design",
+    "description": "Learn the fundamentals of fashion design.",
+    "category": "design",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 140,
+    "icon": "👗",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.coursera.org/learn/fashion-design",
+      "https://www.udemy.com/course/fashion-design/"
+    ]
+  },
+  {
+    "title": "Basic Public Relations",
+    "description": "Understand the fundamentals of public relations.",
+    "category": "communication",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 180,
+    "icon": "📢",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.prsa.org",
+      "https://www.coursera.org/learn/public-relations"
+    ]
+  },
+  {
+    "title": "Basic Entrepreneurship",
+    "description": "Learn the basics of starting and managing a business.",
+    "category": "business",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 200,
+    "icon": "🚀",
+    "color": "#C70039",
+    "sources": [
+      "https://www.coursera.org/learn/entrepreneurship",
+      "https://www.edx.org/course/entrepreneurship"
+    ]
+  },
+  {
+    "title": "Basic Self-Defense",
+    "description": "Learn essential self-defense techniques.",
+    "category": "health",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "🥋",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.verywellfit.com/self-defense-5117080",
+      "https://www.udemy.com/course/self-defense/"
+    ]
+  },
+  {
+    "title": "Basic Event Planning",
+    "description": "Learn the fundamentals of planning events.",
+    "category": "business",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 180,
+    "icon": "🎉",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.eventbrite.com/blog/learn/event-planning-101-ds00-d46-d46-ds00-ds00/",
+      "https://www.udemy.com/course/event-planning/"
+    ]
+  },
+  {
+    "title": "Basic Mindfulness Techniques",
+    "description": "Learn mindfulness practices for mental clarity.",
+    "category": "health",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "🧘",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.mindful.org",
+      "https://www.udemy.com/course/mindfulness/"
+    ]
+  },
+  {
+    "title": "Basic Writing Skills",
+    "description": "Learn essential writing skills for various purposes.",
+    "category": "writing",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 120,
+    "icon": "📝",
+    "color": "#C70039",
+    "sources": [
+      "https://www.writingcenter.unc.edu",
+      "https://www.udemy.com/course/writing-skills/"
+    ]
+  },
+  {
+    "title": "Basic Coding Concepts",
+    "description": "Understand the fundamentals of coding and programming.",
+    "category": "technology",
+    "difficulty": "beginner",
+    "duration": 240,
+    "xpReward": 250,
+    "icon": "💻",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.codecademy.com",
+      "https://www.khanacademy.org/computing/computer-programming"
+    ]
+  },
+  {
+    "title": "Basic Art Techniques",
+    "description": "Learn various art techniques for creative expression.",
+    "category": "art",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 140,
+    "icon": "🎨",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.skillshare.com/browse/art",
+      "https://www.udemy.com/course/art-techniques/"
+    ]
+  },
+  {
+    "title": "Basic Digital Marketing Strategies",
+    "description": "Learn essential digital marketing strategies.",
+    "category": "marketing",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 200,
+    "icon": "📈",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.hubspot.com/marketing-statistics",
+      "https://www.coursera.org/specializations/digital-marketing"
+    ]
+  },
+  {
+    "title": "Basic Customer Service Skills",
+    "description": "Learn essential skills for effective customer service.",
+    "category": "customer",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "👩‍💼",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.mindtools.com/pages/article/newTMC_00.htm",
+      "https://www.udemy.com/course/customer-service/"
+    ]
+  },
+  {
+    "title": "Basic Research Skills",
+    "description": "Learn how to conduct effective research.",
+    "category": "research",
+    "difficulty": "beginner",
+    "duration": 180,
+    "xpReward": 120,
+    "icon": "🔍",
+    "color": "#C70039",
+    "sources": [
+      "https://www.lib.umn.edu/research",
+      "https://www.udemy.com/course/research-skills/"
+    ]
+  },
+  {
+    "title": "Basic Community Engagement",
+    "description": "Learn how to engage with and support your community.",
+    "category": "community",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "🤝",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.coursera.org/learn/community-engagement",
+      "https://www.udemy.com/course/community-engagement/"
+    ]
+  },
+  {
+    "title": "Basic Conflict Resolution",
+    "description": "Learn techniques to resolve conflicts peacefully.",
+    "category": "communication",
+    "difficulty": "intermediate",
+    "duration": 180,
+    "xpReward": 180,
+    "icon": "⚖️",
+    "color": "#FFC300",
+    "sources": [
+      "https://www.mindtools.com/pages/article/newTMC_81.htm",
+      "https://www.udemy.com/course/conflict-resolution/"
+    ]
+  },
+  {
+    "title": "Basic Emotional Intelligence",
+    "description": "Understand and improve your emotional intelligence.",
+    "category": "communication",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 200,
+    "icon": "🧠",
+    "color": "#C70039",
+    "sources": [
+      "https://www.coursera.org/learn/emotional-intelligence",
+      "https://www.mindtools.com/pages/article/newTMC_00.htm"
+    ]
+  },
+  {
+    "title": "Basic Negotiation Strategies",
+    "description": "Learn strategies for successful negotiations.",
+    "category": "business",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 220,
+    "icon": "🤝",
+    "color": "#FF5733",
+    "sources": [
+      "https://www.coursera.org/learn/negotiation-skills",
+      "https://www.mindtools.com/pages/article/newTMC_81.htm"
+    ]
+  },
+  {
+    "title": "Basic Self-Care Techniques",
+    "description": "Learn techniques for self-care and wellness.",
+    "category": "health",
+    "difficulty": "beginner",
+    "duration": 120,
+    "xpReward": 100,
+    "icon": "💆",
+    "color": "#DAF7A6",
+    "sources": [
+      "https://www.psychologytoday.com/us/basics/self-care",
+      "https://www.udemy.com/course/self-care/"
+    ]
+  }
+]

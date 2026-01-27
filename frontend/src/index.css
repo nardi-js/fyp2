@@ -47,6 +47,13 @@ code {
   .text-shadow {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
   }
+
+  .text-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
   
   .glass {
     background: rgba(255, 255, 255, 0.7);

@@ -55,16 +55,16 @@ const BattleVisualization = ({
       {/* Battle Arena Floor */}
       <div className="absolute bottom-0 w-full h-8 sm:h-10 bg-gradient-to-t from-[#1a0a4a]/70 via-[#1a0a4a]/35 to-transparent" />
 
-      <div className="relative h-full flex flex-row items-center justify-between gap-3 sm:gap-0 px-3 sm:px-6 md:px-8 py-3 sm:py-3">
+      <div className="relative h-full flex flex-row items-center justify-between gap-2 sm:gap-0 px-2 sm:px-6 md:px-8 py-3 sm:py-3">
         {/* Player Side - Left */}
-        <div className="flex flex-col items-center gap-2 sm:gap-3 z-10 w-[46%] sm:w-auto">
+        <div className="flex flex-col items-center gap-2 sm:gap-3 z-10 w-1/2 sm:w-auto max-w-none">
           {/* Player Health Bar */}
-          <div className="bg-gradient-to-b from-slate-950/85 to-slate-900/60 backdrop-blur-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-emerald-400/40 shadow-lg shadow-emerald-500/10 w-full sm:w-auto max-w-[180px] sm:max-w-[190px]">
+          <div className="bg-gradient-to-b from-slate-950/85 to-slate-900/60 backdrop-blur-sm px-2 sm:px-4 py-1 sm:py-2 rounded-lg border border-emerald-400/40 shadow-lg shadow-emerald-500/10 w-[124px] sm:w-[190px]">
             <div className="flex items-center gap-2 mb-1.5 sm:mb-2">
               <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400" />
               <span className="text-slate-100 text-xs sm:text-sm font-bold">Hero</span>
             </div>
-            <div className="w-24 sm:w-28 md:w-32 bg-emerald-950/70 rounded-full h-2 sm:h-2.5 overflow-hidden">
+            <div className="w-full bg-emerald-950/70 rounded-full h-2 sm:h-2.5 overflow-hidden">
               <motion.div
                 className="h-full bg-gradient-to-r from-emerald-400 to-teal-300"
                 initial={{ width: "100%" }}
@@ -94,25 +94,25 @@ const BattleVisualization = ({
             }
           >
             {playerIsImage ? (
-              <div className="transform scale-90 sm:scale-100 md:scale-110">
+              <div className="transform scale-[0.85] sm:scale-100 md:scale-110">
                 <div className="rounded-full ring-4 ring-slate-200/60 shadow-2xl shadow-emerald-500/40 overflow-hidden">
                   <img
                     src={playerVisual}
                     alt="Player"
-                    className="h-14 w-14 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover"
+                    className="h-12 w-12 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover"
                     loading="lazy"
                     decoding="async"
                   />
                 </div>
               </div>
             ) : userCharacter ? (
-              <div className="transform scale-90 sm:scale-100 md:scale-110">
+              <div className="transform scale-[0.85] sm:scale-100 md:scale-110">
                 <div className="rounded-full ring-4 ring-slate-200/60 shadow-2xl shadow-emerald-500/40">
                   <CharacterAvatar character={userCharacter} size="md" />
                 </div>
               </div>
             ) : (
-              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full flex items-center justify-center text-lg sm:text-2xl shadow-2xl shadow-emerald-500/50 ring-4 ring-slate-200/60">
+              <div className="w-11 h-11 sm:w-16 sm:h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full flex items-center justify-center text-base sm:text-2xl shadow-2xl shadow-emerald-500/50 ring-4 ring-slate-200/60">
                 🦸
               </div>
             )}
@@ -131,8 +131,8 @@ const BattleVisualization = ({
           </motion.div>
 
           {/* Player Badge */}
-          <div className="bg-emerald-400/15 backdrop-blur-sm px-2.5 sm:px-3 py-1 rounded-full border border-emerald-400/40">
-            <span className="text-emerald-100 text-[11px] sm:text-xs font-bold flex items-center gap-1">
+          <div className="bg-emerald-400/15 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-full border border-emerald-400/40">
+            <span className="text-emerald-100 text-[10px] sm:text-xs font-bold flex items-center gap-1">
               <Shield className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               PLAYER
             </span>
@@ -141,7 +141,7 @@ const BattleVisualization = ({
 
         {/* VS Text - Center */}
         <motion.div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 sm:left-[46%]"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
           animate={{
             scale: [1, 1.1, 1],
             opacity: [0.8, 1, 0.8],
@@ -152,22 +152,22 @@ const BattleVisualization = ({
             ease: "easeInOut",
           }}
         >
-          <div className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-200/70 drop-shadow-[0_6px_18px_rgba(15,23,42,0.7)]">
+          <div className="text-3xl sm:text-5xl md:text-6xl font-black text-slate-200/70 drop-shadow-[0_6px_18px_rgba(15,23,42,0.7)]">
             VS
           </div>
         </motion.div>
 
         {/* Monster Side - Right */}
-        <div className="flex flex-col items-center gap-2 sm:gap-3 z-10 w-[46%] sm:w-auto">
+        <div className="flex flex-col items-center gap-2 sm:gap-3 z-10 w-1/2 sm:w-auto max-w-none">
           {/* Monster Health Bar */}
-          <div className="bg-gradient-to-b from-slate-950/85 to-slate-900/60 backdrop-blur-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-rose-400/40 shadow-lg shadow-rose-500/10 w-full sm:w-auto max-w-[180px] sm:max-w-[190px]">
+          <div className="bg-gradient-to-b from-slate-950/85 to-slate-900/60 backdrop-blur-sm px-2 sm:px-4 py-1 sm:py-2 rounded-lg border border-rose-400/40 shadow-lg shadow-rose-500/10 w-[124px] sm:w-[190px]">
             <div className="flex items-center gap-2 mb-1.5 sm:mb-2">
               <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400" />
               <span className="text-slate-100 text-xs sm:text-sm font-bold">
                 {monster?.name || "Monster"}
               </span>
             </div>
-            <div className="w-24 sm:w-28 md:w-32 bg-rose-950/70 rounded-full h-2 sm:h-2.5 overflow-hidden">
+            <div className="w-full bg-rose-950/70 rounded-full h-2 sm:h-2.5 overflow-hidden">
               <motion.div
                 className="h-full bg-gradient-to-r from-rose-500 to-amber-400"
                 initial={{ width: "100%" }}
@@ -196,7 +196,7 @@ const BattleVisualization = ({
                 : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
             }
           >
-            <div className="w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-gradient-to-br from-rose-600 to-amber-500 rounded-full flex items-center justify-center text-3xl sm:text-5xl shadow-2xl shadow-rose-500/50 ring-4 ring-slate-200/60 overflow-hidden">
+            <div className="w-14 h-14 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-gradient-to-br from-rose-600 to-amber-500 rounded-full flex items-center justify-center text-2xl sm:text-5xl shadow-2xl shadow-rose-500/50 ring-4 ring-slate-200/60 overflow-hidden">
               {monsterIsImage ? (
                 <img
                   src={monsterVisual}
