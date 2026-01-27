@@ -22,6 +22,7 @@ const AdminSkills = () => {
     prerequisites: [],
     relatedSkills: [],
     sourcesText: "",
+    tagsText: "",
     isActive: true,
   });
 
@@ -59,13 +60,19 @@ const AdminSkills = () => {
       .split(/\r?\n/)
       .map((line) => line.trim())
       .filter(Boolean);
+    const tags = formData.tagsText
+      .split(/[,\r?\n]/)
+      .map((tag) => tag.trim())
+      .filter(Boolean);
 
     try {
       const payload = {
         ...formData,
         sources,
+        tags,
       };
       delete payload.sourcesText;
+      delete payload.tagsText;
       if (editingSkill) {
         await axios.put(
           `${API_BASE_URL}/admin/skills/${editingSkill._id}`,
@@ -102,6 +109,7 @@ const AdminSkills = () => {
       prerequisites: skill.prerequisites?.map((p) => p._id || p) || [],
       relatedSkills: skill.relatedSkills?.map((r) => r._id || r) || [],
       sourcesText: Array.isArray(skill.sources) ? skill.sources.join("\n") : "",
+      tagsText: Array.isArray(skill.tags) ? skill.tags.join(", ") : "",
       isActive: skill.isActive !== undefined ? skill.isActive : true,
     });
     setShowForm(true);
@@ -141,6 +149,7 @@ const AdminSkills = () => {
       prerequisites: [],
       relatedSkills: [],
       sourcesText: "",
+      tagsText: "",
       isActive: true,
     });
   };
@@ -246,6 +255,24 @@ const AdminSkills = () => {
                     placeholder="https://example.com/resource"
                     className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-2">
+                    Tags (comma or newline separated)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={formData.tagsText}
+                    onChange={(e) =>
+                      setFormData({ ...formData, tagsText: e.target.value })
+                    }
+                    placeholder="react, frontend, ui engineering"
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    These tags will be saved to the skill and used for matching.
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -543,6 +570,24 @@ const AdminSkills = () => {
                     </span>
                   )}
                 </div>
+
+                {Array.isArray(skill.tags) && skill.tags.length > 0 && (
+                  <div className="mb-4">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 mb-2">
+                      Tags
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {skill.tags.slice(0, 10).map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2 py-1 bg-gray-100 text-gray-700 rounded-full text-xs"
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex justify-between text-sm text-gray-500">
                   <span>⏱️ {skill.duration}m</span>

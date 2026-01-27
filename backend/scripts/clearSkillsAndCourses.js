@@ -25,6 +25,7 @@ const clearSkillsAndCourses = async () => {
           $set: {
             activeSkills: [],
             completedSkills: [],
+            profileKeywords: [],
             completedMissionsCount: 0,
             perfectMissionsCount: 0,
           },

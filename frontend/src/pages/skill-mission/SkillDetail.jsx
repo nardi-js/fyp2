@@ -102,6 +102,12 @@ const SkillDetail = () => {
     );
   }
 
+  const displayTags = Array.isArray(skill.tags) && skill.tags.length > 0
+    ? skill.tags
+    : Array.isArray(skill.keywords)
+    ? skill.keywords.slice(0, 10)
+    : [];
+
   return (
     <div className="p-4 md:p-6 lg:p-8 max-w-5xl mx-auto">
       <button
@@ -134,6 +140,18 @@ const SkillDetail = () => {
             <p className="text-sm md:text-base text-slate-600 mb-4">
               {skill.description}
             </p>
+            {displayTags.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-4">
+                {displayTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-xs md:text-sm bg-slate-100 text-slate-700 border border-slate-200 rounded-full px-3 py-1"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            )}
             <div className="flex flex-wrap gap-3 text-sm">
               <div className="flex items-center gap-2 bg-white/80 border border-slate-200 rounded-full px-3 py-1">
                 <Clock className="w-4 h-4 text-sky-500" />

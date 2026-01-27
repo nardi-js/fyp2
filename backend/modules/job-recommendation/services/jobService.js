@@ -4,6 +4,7 @@ import { JobRecommendationCache } from '../models/index.js';
 import { APIError, NotFoundError } from '../../../utils/asyncHandler.js';
 import logger from '../../../utils/logger.js';
 import crypto from 'crypto';
+import OpenAI from 'openai';
 import { fetchJobsFromJooble } from './joobleClient.js';
 import { extractJobSkills, loadSkillDictionary, normalizeForMatch } from './skillExtraction.js';
 import { computeKeywordBoost, computeLocationMatch, rankJobs, scoreJob } from './jobScoring.js';
@@ -164,7 +165,10 @@ export async function getUserSkills(userId) {
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const EMBEDDING_CACHE_TTL_MS = 30 * 60 * 1000;
+const AI_KEYWORD_MODEL = process.env.OPENAI_KEYWORD_MODEL || 'gpt-4o-mini';
+const AI_KEYWORD_MAX = 18;
 const embeddingCache = new Map();
+let openaiClient = null;
 
 const buildCacheKey = ({ location, level, keywords, skillIds, page }) => {
   const normalizedLocation = normalizeForMatch(location || '');
@@ -174,7 +178,7 @@ const buildCacheKey = ({ location, level, keywords, skillIds, page }) => {
     .sort();
   const normalizedSkills = (skillIds || []).map(String).sort();
   const base = [
-    "v10",
+    "v12",
     normalizedLocation,
     level || '',
     normalizedKeywords.join(','),
@@ -253,6 +257,156 @@ const embedBatchWithCache = async (texts, options = {}) => {
   return cachedResults.map((item) => item || []);
 };
 
+const getOpenAIClient = () => {
+  if (!process.env.OPENAI_API_KEY) {
+    return null;
+  }
+
+  if (!openaiClient) {
+    openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+
+  return openaiClient;
+};
+
+const safeJsonParse = (value) => {
+  if (!value || typeof value !== 'string') {
+    return null;
+  }
+
+  try {
+    return JSON.parse(value);
+  } catch (error) {
+    const match = value.match(/\{[\s\S]*\}/);
+    if (!match) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(match[0]);
+    } catch (innerError) {
+      return null;
+    }
+  }
+};
+
+const extractResponseText = (response) => {
+  if (typeof response?.output_text === 'string' && response.output_text.trim()) {
+    return response.output_text;
+  }
+
+  const outputItems = Array.isArray(response?.output) ? response.output : [];
+  const chunks = [];
+
+  outputItems.forEach((item) => {
+    const contentItems = Array.isArray(item?.content) ? item.content : [];
+    contentItems.forEach((content) => {
+      if (typeof content?.text === 'string') {
+        chunks.push(content.text);
+      }
+    });
+  });
+
+  return chunks.join('\n');
+};
+
+const normalizeKeywordList = (keywords, { max = AI_KEYWORD_MAX } = {}) => {
+  const items = Array.isArray(keywords) ? keywords : [];
+  const seen = new Set();
+  const result = [];
+
+  for (const raw of items) {
+    const value = typeof raw === 'string' ? raw.trim() : '';
+    if (!value) continue;
+
+    const normalized = normalizeForMatch(value);
+    if (!normalized || seen.has(normalized)) continue;
+
+    seen.add(normalized);
+    result.push(value);
+
+    if (result.length >= max) {
+      break;
+    }
+  }
+
+  return result;
+};
+
+const buildAiKeywordPrompt = ({
+  profileText,
+  explicitKeywords = [],
+  interests = [],
+  levelLabel,
+  location,
+}) => {
+  const explicit = explicitKeywords.slice(0, 10).join(', ') || 'none';
+  const interestList = interests.slice(0, 12).join(', ') || 'none';
+  const levelLine = levelLabel || 'unspecified';
+  const locationLine = location || 'remote';
+
+  return [
+    'You are helping generate job-search keywords.',
+    'Return STRICT JSON only with shape: {"keywords": string[]}.',
+    `Constraints:`,
+    `- Use English.`,
+    `- Focus on roles, specializations, and tools.`,
+    `- Prefer 2-4 word phrases.`,
+    `- Avoid generic words like "developer" alone.`,
+    `- Do not simply copy course titles; infer logical job keywords.`,
+    `Context:`,
+    `- Level: ${levelLine}.`,
+    `- Preferred location: ${locationLine}.`,
+    `- Explicit user keywords: ${explicit}.`,
+    `- User interests: ${interestList}.`,
+    `- User profile summary: ${profileText}.`,
+    `Output 10-18 keywords ordered by usefulness.`,
+  ].join('\n');
+};
+
+const generateAiKeywords = async ({
+  profileText,
+  explicitKeywords = [],
+  interests = [],
+  levelLabel,
+  location,
+}) => {
+  const client = getOpenAIClient();
+  if (!client) {
+    return [];
+  }
+
+  const prompt = buildAiKeywordPrompt({
+    profileText,
+    explicitKeywords,
+    interests,
+    levelLabel,
+    location,
+  });
+
+  try {
+    const response = await client.responses.create({
+      model: AI_KEYWORD_MODEL,
+      temperature: 0.2,
+      max_output_tokens: 300,
+      input: prompt,
+    });
+
+    const responseText = extractResponseText(response);
+    const parsed = safeJsonParse(responseText || '');
+    const keywords = normalizeKeywordList(parsed?.keywords || []);
+
+    if (keywords.length > 0) {
+      logger.info(`[jobs] AI keywords generated (${keywords.length})`);
+    }
+
+    return keywords;
+  } catch (error) {
+    logger.warn(`[jobs] AI keyword generation failed: ${error.message}`);
+    return [];
+  }
+};
+
 const buildUserJobProfileText = ({
   keywords = [],
   location,
@@ -276,8 +430,9 @@ const buildUserJobProfileText = ({
 
 const getUserRecommendationProfile = async (userId, options = {}) => {
   const user = await User.findById(userId)
-    .populate('completedSkills.skillId', 'title category aliases searchTerms')
-    .populate('activeSkills', 'title category aliases searchTerms')
+    .populate('completedSkills.skillId', 'title category aliases tags keywords searchTerms')
+    .populate('activeSkills', 'title category aliases tags keywords searchTerms')
+    .select('level location interests profileKeywords personalizationAnswers completedSkills activeSkills')
     .lean();
 
   if (!user) {
@@ -300,23 +455,64 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
     (Array.isArray(skill.aliases) ? skill.aliases : []).forEach((alias) => {
       if (alias) skillKeywordSet.add(alias);
     });
+    (Array.isArray(skill.tags) ? skill.tags : []).forEach((tag) => {
+      if (tag) skillKeywordSet.add(tag);
+    });
+    (Array.isArray(skill.keywords) ? skill.keywords : []).forEach((keyword) => {
+      if (keyword) skillKeywordSet.add(keyword);
+    });
     (Array.isArray(skill.searchTerms) ? skill.searchTerms : []).forEach((term) => {
       if (term) skillKeywordSet.add(term);
     });
   });
 
   const interestKeywords = (user.interests || []).map((interest) => interest.skill);
+  const profileKeywords = Array.isArray(user.profileKeywords) ? user.profileKeywords : [];
   const levelKeyword = getLevelKeyword(user.level);
   const explicitKeywords = Array.isArray(options.keywords) ? options.keywords : [];
+  const profileText = [
+    user.personalizationAnswers?.goal,
+    user.personalizationAnswers?.note,
+    ...(user.personalizationAnswers?.interests || []).map((item) =>
+      typeof item === 'string' ? item : item?.skill
+    ),
+    ...interestKeywords,
+    ...profileKeywords,
+    ...Array.from(skillTitleSet),
+  ]
+    .filter(Boolean)
+    .join('. ');
 
-  const keywords = Array.from(
-    new Set([
-      ...explicitKeywords,
-      ...interestKeywords,
-      ...Array.from(skillKeywordSet).slice(0, 12),
-      levelKeyword,
-    ])
-  ).filter(Boolean);
+  const aiKeywords = await generateAiKeywords({
+    profileText,
+    explicitKeywords,
+    interests: interestKeywords,
+    levelLabel: levelKeyword,
+    location: options.location || user.location || 'remote',
+  });
+
+  const baseKeywords = normalizeKeywordList([
+    ...explicitKeywords,
+    ...interestKeywords,
+    ...profileKeywords,
+    ...Array.from(skillKeywordSet).slice(0, 12),
+    levelKeyword,
+  ]);
+
+  const keywords = aiKeywords.length > 0
+    ? normalizeKeywordList([
+        ...explicitKeywords,
+        ...aiKeywords,
+        ...interestKeywords,
+        ...profileKeywords,
+        levelKeyword,
+      ])
+    : baseKeywords;
+
+  const keywordMode = aiKeywords.length > 0 ? 'ai' : 'base';
+  logger.info(
+    `[jobs] keyword-mode=${keywordMode} total=${keywords.length} location=${options.location || user.location || 'remote'}`
+  );
 
   const skillKeywords = Array.from(skillKeywordSet).filter(Boolean);
   const skillTitles = Array.from(skillTitleSet).filter(Boolean);
@@ -326,6 +522,7 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
     level: user.level,
     location: options.location || user.location || 'remote',
     keywords,
+    keywordMode,
     userSkillIds: Array.from(skillIdSet),
     skillKeywords,
     skillTitles,

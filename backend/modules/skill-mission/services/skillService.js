@@ -4,6 +4,7 @@ import User from "../../user-personalization/models/User.js";
 import UserMission from "../models/UserMission.js";
 import { MISSION_STATUS } from "../../../constants/index.js";
 import { NotFoundError, ConflictError } from "../../../utils/asyncHandler.js";
+import { mergeProfileKeywords } from "../utils/profileKeywords.js";
 
 /**
  * Skill Service
@@ -274,11 +275,18 @@ export async function updateSkillProgress(userId, skillId, progress) {
     );
 
     if (!alreadyCompleted) {
+      const skill = await Skill.findById(skillId)
+        .select('title description category aliases tags keywords searchTerms');
+
       user.completedSkills = user.completedSkills || [];
       user.completedSkills.push({
         skillId,
         completedAt: new Date(),
       });
+
+      if (skill) {
+        mergeProfileKeywords(user, skill);
+      }
       await user.save();
     }
   }

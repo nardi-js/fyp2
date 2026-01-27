@@ -2238,5 +2238,37 @@
       "https://www.comptia.org/certifications/a",
       "https://www.coursera.org/professional-certificates/google-it-support"
     ]
+  },
+  {
+    "title": "React Frontend Development",
+    "description": "Build modern frontend apps with React, component patterns, state management, and API integration.",
+    "category": "frontend",
+    "difficulty": "intermediate",
+    "duration": 210,
+    "xpReward": 220,
+    "icon": "⚛️",
+    "color": "#38bdf8",
+    "tags": ["react", "frontend", "javascript", "ui engineering"],
+    "keywords": ["react developer", "frontend engineer", "react js", "spa development"],
+    "sources": [
+      "https://react.dev/learn",
+      "https://developer.mozilla.org/en-US/docs/Learn"
+    ]
+  },
+  {
+    "title": "Node.js Backend API Development",
+    "description": "Design and ship backend APIs with Node.js, Express, databases, authentication, and production practices.",
+    "category": "backend",
+    "difficulty": "intermediate",
+    "duration": 240,
+    "xpReward": 240,
+    "icon": "🧩",
+    "color": "#22c55e",
+    "tags": ["node.js", "backend", "express", "api design"],
+    "keywords": ["node js developer", "backend engineer", "rest api", "express js"],
+    "sources": [
+      "https://nodejs.org/en/learn",
+      "https://expressjs.com/"
+    ]
   }
 ]
