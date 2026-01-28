@@ -14,6 +14,15 @@ const KEYWORD_STOPWORDS = new Set([
   'beginner', 'introduction', 'intro', 'overview', 'complete',
 ]);
 
+// Terms that are too generic to be used as standalone skill matches.
+const GENERIC_MATCH_TERMS = new Set([
+  'project', 'projects', 'management', 'manager', 'development', 'developer',
+  'engineering', 'engineer', 'strategy', 'strategic', 'system', 'systems',
+  'analysis', 'analyst', 'product', 'business', 'technology', 'tech',
+  'skills', 'skill', 'basics', 'fundamentals', 'advanced', 'intermediate',
+  'beginner', 'bootcamp',
+]);
+
 const SYNONYM_MAP = new Map([
   ['javascript', ['js', 'ecmascript']],
   ['typescript', ['ts']],
@@ -75,6 +84,14 @@ const normalizeText = (value) => {
 const escapeRegExp = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+const isGenericStandaloneTerm = (term) => {
+  const normalized = normalizeText(term || '');
+  if (!normalized) return true;
+  // Only filter single-word generic terms; keep multi-word phrases.
+  if (normalized.includes(' ')) return false;
+  return GENERIC_MATCH_TERMS.has(normalized);
+};
+
 const deriveKeywordsFromText = (text, { limit = 8 } = {}) => {
   const normalized = normalizeText(text || '');
   if (!normalized) return [];
@@ -131,11 +148,13 @@ export const loadSkillDictionary = async () => {
   }
 
   const skills = await Skill.find({ isActive: true })
-    .select('title aliases searchTerms description category')
+    .select('title aliases tags keywords searchTerms description category')
     .lean();
 
   const dictionary = skills.map((skill) => {
     const aliases = Array.isArray(skill.aliases) ? skill.aliases : [];
+    const tags = Array.isArray(skill.tags) ? skill.tags : [];
+    const keywords = Array.isArray(skill.keywords) ? skill.keywords : [];
     const searchTerms = Array.isArray(skill.searchTerms) ? skill.searchTerms : [];
     const derivedFromDescription = deriveKeywordsFromText(skill.description, {
       limit: 10,
@@ -148,12 +167,21 @@ export const loadSkillDictionary = async () => {
       skill.title,
       skill.category,
       ...aliases,
+      ...tags,
+      ...keywords,
       ...searchTerms,
       ...derivedFromDescription,
       ...derivedFromCategory,
     ];
-    const expandedTerms = terms.flatMap((term) => Array.from(expandTerm(term)));
-    const uniqueTerms = Array.from(new Set(expandedTerms));
+
+    // Remove overly generic single-word terms like "project" or "management".
+    const filteredTerms = terms.filter((term) => !isGenericStandaloneTerm(term));
+
+    const expandedTerms = filteredTerms.flatMap((term) => Array.from(expandTerm(term)));
+    const uniqueTerms = Array.from(new Set(expandedTerms)).filter(
+      (term) => !isGenericStandaloneTerm(term)
+    );
+
     const patterns = uniqueTerms.map(
       (term) => new RegExp(`(?:^|\\s)${escapeRegExp(term)}(?:$|\\s)`)
     );

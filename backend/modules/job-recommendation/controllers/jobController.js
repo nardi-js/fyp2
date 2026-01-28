@@ -66,7 +66,7 @@ export const searchJobs = asyncHandler(async (req, res) => {
 
   const result = await jobService.getJobsWithMatching(req.userId, {
     query: q,
-    location: location || 'us',
+    location: location || 'my',
     page: parseInt(page) || 1,
     resultsPerPage: parseInt(limit) || 20
   });

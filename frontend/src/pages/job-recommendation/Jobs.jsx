@@ -28,6 +28,10 @@ const transformRecommendations = (data) => {
       ? job.missingSkills
       : [];
     const totalSkills = matchedSkills.length + missingSkills.length;
+    const hybridScore =
+      typeof job.score === 'number' ? job.score : job.skillMatch || 0;
+    const embeddingScore =
+      typeof job.embeddingScore === 'number' ? job.embeddingScore : null;
 
     return {
       id: job.id,
@@ -37,7 +41,9 @@ const transformRecommendations = (data) => {
       type: "Full-time",
       category: job.category || "Technology",
       salary: job.salary,
-      matchPercentage: Math.round((job.skillMatch || 0) * 100),
+      matchPercentage: Math.round(hybridScore * 100),
+      hybridScore,
+      embeddingScore,
       matchedSkills,
       matchedCount: matchedSkills.length,
       missingSkills,
@@ -106,7 +112,7 @@ const Jobs = () => {
       const data = await jobService.getRecommendations({
         page: nextPage,
         limit: PAGE_SIZE,
-        force: false,
+        force: nextPage === 1,
       });
       
       // Transform data from backend to match expected format
@@ -207,6 +213,12 @@ const Jobs = () => {
                             <span>{new Date(job.postedDate).toLocaleDateString()}</span>
                           </div>
                         </div>
+
+                        {typeof job.embeddingScore === "number" && (
+                          <p className="text-[11px] text-slate-500 mb-2">
+                            AI match: {Math.round(job.embeddingScore * 100)}%
+                          </p>
+                        )}
 
                         {/* Matched Skills */}
                         <div className="flex flex-wrap items-center gap-2 mb-2">

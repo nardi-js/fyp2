@@ -25,6 +25,24 @@ const normalizeInterests = (interests) => {
     .filter(Boolean);
 };
 
+const normalizeList = (items) => {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+
+  const seen = new Set();
+  const result = [];
+  items.forEach((item) => {
+    const value = typeof item === 'string' ? item.trim() : '';
+    if (!value) return;
+    const key = value.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    result.push(value);
+  });
+  return result;
+};
+
 const buildUserProfileText = (answers) => {
   const goal = answers?.goal?.trim() || 'learn new skills';
   const interests = normalizeInterests(answers?.interests);
@@ -34,6 +52,7 @@ const buildUserProfileText = (answers) => {
     : 'unspecified';
   const hoursPerWeek = answers?.hours_per_week || 'unspecified';
   const note = answers?.note?.trim();
+  const profileKeywords = normalizeList(answers?.profileKeywords).slice(0, 40);
 
   const lines = [
     `Goal: ${goal}.`,
@@ -47,6 +66,10 @@ const buildUserProfileText = (answers) => {
     lines.push(`Additional notes: ${note}.`);
   }
 
+  if (profileKeywords.length > 0) {
+    lines.push(`Profile keywords: ${profileKeywords.join(', ')}.`);
+  }
+
   return lines.join(' ');
 };
 
@@ -55,12 +78,20 @@ const buildSkillText = (skill) => {
   const description = skill?.description || 'No description provided';
   const category = skill?.category || 'general';
   const difficulty = skill?.difficulty || 'beginner';
+  const tags = normalizeList(skill?.tags);
+  const keywords = normalizeList(skill?.keywords);
+  const aliases = normalizeList(skill?.aliases);
+  const searchTerms = normalizeList(skill?.searchTerms);
 
   return [
     `Skill: ${title}.`,
     `Description: ${description}.`,
     `Category: ${category}.`,
-    `Difficulty: ${difficulty}.`
+    `Difficulty: ${difficulty}.`,
+    `Tags: ${tags.join(', ') || 'none'}.`,
+    `Keywords: ${keywords.join(', ') || 'none'}.`,
+    `Aliases: ${aliases.join(', ') || 'none'}.`,
+    `Search terms: ${searchTerms.join(', ') || 'none'}.`,
   ].join(' ');
 };
 
@@ -80,6 +111,7 @@ const buildKeywordSet = (answers) => {
   const tokens = [];
   tokens.push(...tokenize(answers?.goal));
   tokens.push(...tokenize(answers?.note));
+  tokens.push(...tokenize((answers?.profileKeywords || []).join(' ')));
 
   const interests = normalizeInterests(answers?.interests);
   interests.forEach((interest) => tokens.push(...tokenize(interest)));
@@ -92,7 +124,19 @@ const scoreSkillByKeywords = (skill, keywordSet) => {
     return 0;
   }
 
-  const text = `${skill.title || ''} ${skill.description || ''} ${skill.category || ''}`;
+  const tags = normalizeList(skill?.tags).join(' ');
+  const keywords = normalizeList(skill?.keywords).join(' ');
+  const aliases = normalizeList(skill?.aliases).join(' ');
+  const searchTerms = normalizeList(skill?.searchTerms).join(' ');
+  const text = [
+    skill.title || '',
+    skill.description || '',
+    skill.category || '',
+    tags,
+    keywords,
+    aliases,
+    searchTerms,
+  ].join(' ');
   const tokens = new Set(tokenize(text));
   if (tokens.size === 0) {
     return 0;
@@ -113,7 +157,9 @@ const ensureSkillEmbeddings = async (skills) => {
     (skill) =>
       !Array.isArray(skill.embedding) ||
       skill.embedding.length === 0 ||
-      skill.embedding_model !== EMBEDDING_MODEL
+      skill.embedding_model !== EMBEDDING_MODEL ||
+      (skill.updatedAt && skill.embedding_updatedAt && new Date(skill.embedding_updatedAt) < new Date(skill.updatedAt)) ||
+      (skill.updatedAt && !skill.embedding_updatedAt)
   );
 
   if (toEmbed.length === 0) {
@@ -219,7 +265,15 @@ export const generateSkillRecommendations = async (userId, answers = {}, options
     return user.recommendations;
   }
 
-  const profileText = buildUserProfileText(answers);
+  const mergedAnswers = {
+    ...answers,
+    profileKeywords: normalizeList([
+      ...(answers?.profileKeywords || []),
+      ...(user.profileKeywords || []),
+    ]),
+  };
+
+  const profileText = buildUserProfileText(mergedAnswers);
   let demoMode = process.env.DEMO_MODE === 'true';
   let userEmbedding = [];
 
@@ -247,7 +301,7 @@ export const generateSkillRecommendations = async (userId, answers = {}, options
   }
 
   const scored = demoMode
-    ? scoreSkillsWithKeywords(skills, answers)
+    ? scoreSkillsWithKeywords(skills, mergedAnswers)
     : scoreSkillsWithEmbeddings(skills, userEmbedding);
 
   scored.sort((a, b) => b.score - a.score);
@@ -266,7 +320,7 @@ export const generateSkillRecommendations = async (userId, answers = {}, options
     title: skill.title,
     category: skill.category,
     score: skill.score,
-    reasons: buildSkillReasons(skill, answers)
+    reasons: buildSkillReasons(skill, mergedAnswers)
   }));
 
   const categories = aggregateCategories(scored.slice(0, MAX_SKILLS))
@@ -281,7 +335,7 @@ export const generateSkillRecommendations = async (userId, answers = {}, options
   };
 
   user.recommendations = recommendations;
-  user.personalizationAnswers = answers;
+  user.personalizationAnswers = mergedAnswers;
   await user.save();
 
   return recommendations;
@@ -293,7 +347,9 @@ export const getCachedRecommendations = async (userId) => {
 };
 
 export const ensureRecommendations = async (userId) => {
-  const user = await User.findById(userId).select('recommendations personalizationAnswers interests').lean();
+  const user = await User.findById(userId)
+    .select('recommendations personalizationAnswers interests profileKeywords')
+    .lean();
   if (!user) {
     return null;
   }
@@ -306,7 +362,15 @@ export const ensureRecommendations = async (userId) => {
     ? user.personalizationAnswers
     : { interests: user.interests || [] };
 
-  return generateSkillRecommendations(userId, answers, { force: true });
+  const enrichedAnswers = {
+    ...answers,
+    profileKeywords: normalizeList([
+      ...(answers?.profileKeywords || []),
+      ...(user.profileKeywords || []),
+    ]),
+  };
+
+  return generateSkillRecommendations(userId, enrichedAnswers, { force: true });
 };
 
 export default {

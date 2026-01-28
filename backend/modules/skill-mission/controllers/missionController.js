@@ -6,6 +6,7 @@ import Mission from '../models/Mission.js';
 import UserMission from '../models/UserMission.js';
 import User from '../../user-personalization/models/User.js';
 import Skill from '../models/Skill.js';
+import { mergeProfileKeywords } from '../utils/profileKeywords.js';
 import ivm from 'isolated-vm';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -135,7 +136,8 @@ export const getMissionsBySkill = asyncHandler(async (req, res) => {
 
   // Auto-check if skill should be completed
   const user = await User.findById(req.userId);
-  const skill = await Skill.findById(req.params.skillId);
+  const skill = await Skill.findById(req.params.skillId)
+    .select('title description category aliases tags keywords searchTerms xpReward');
   
   if (skill && user) {
     const allCompleted = userMissions.length === missions.length && 
@@ -149,6 +151,7 @@ export const getMissionsBySkill = asyncHandler(async (req, res) => {
       });
       
       user.activeSkills = user.activeSkills.filter(s => s.toString() !== skill._id.toString());
+      mergeProfileKeywords(user, skill);
       user.addXP(skill.xpReward);
       await user.save();
       
@@ -420,7 +423,8 @@ export const submitMission = asyncHandler(async (req, res) => {
       }
       
       // Check if ALL missions in this skill are completed
-      const skill = await Skill.findById(mission.skillId);
+      const skill = await Skill.findById(mission.skillId)
+        .select('title description category aliases tags keywords searchTerms xpReward');
       const userSkillMissions = await UserMission.find({
         userId: req.userId,
         missionId: { $in: allMissions.map(m => m._id) }
@@ -449,6 +453,7 @@ export const submitMission = asyncHandler(async (req, res) => {
         user.activeSkills = user.activeSkills.filter(s => s.toString() !== skill._id.toString());
         
         // Award skill completion XP
+        mergeProfileKeywords(user, skill);
         user.addXP(skill.xpReward);
         await user.save();
         

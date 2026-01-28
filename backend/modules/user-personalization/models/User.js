@@ -152,6 +152,14 @@ const userSchema = new mongoose.Schema(
         },
       },
     ],
+    // Accumulated job-matching keywords derived from completed skills
+    profileKeywords: [
+      {
+        type: String,
+        trim: true,
+        lowercase: true,
+      },
+    ],
     activeSkills: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -205,6 +213,7 @@ userSchema.index({ hasCompletedOnboarding: 1, totalXP: -1, _id: 1 });
 userSchema.index({ hasCompletedOnboarding: 1, level: -1, _id: 1 });
 userSchema.index({ hasCompletedOnboarding: 1, streak: -1, _id: 1 });
 userSchema.index({ hasCompletedOnboarding: 1, completedMissionsCount: -1, _id: 1 });
+userSchema.index({ profileKeywords: 1 });
 
 /**
  * Pre-save middleware
