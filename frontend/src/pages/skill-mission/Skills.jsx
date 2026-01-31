@@ -1,90 +1,49 @@
-import { useEffect, useState } from 'react';
-import { Search, Clock, Zap, Lock, CheckCircle, Play, Sword, Shield, Scroll, Star } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { skillService } from '../../services';
-import { cacheManager } from '../../lib/cache';
-import { preloadManager } from '../../lib/preload';
-import LoadingSpinner from '../../components/shared/LoadingSpinner';
-import toast from 'react-hot-toast';
+import { useEffect, useState } from "react";
+import {
+  Search,
+  Clock,
+  Zap,
+  Lock,
+  CheckCircle,
+  Play,
+  Sword,
+  Shield,
+  Scroll,
+  Star,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import { skillService } from "../../services";
+import { cacheManager } from "../../lib/cache";
+import { preloadManager } from "../../lib/preload";
+import LoadingSpinner from "../../components/shared/LoadingSpinner";
+import toast from "react-hot-toast";
 
 const normalizeText = (value) =>
-  String(value || '')
+  String(value || "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
 const truncateWords = (text, maxWords = 20) => {
-  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
-  if (words.length <= maxWords) return words.join(' ');
-  return `${words.slice(0, maxWords).join(' ')}...`;
-};
-
-const getMaxDistance = (tokenLength) => {
-  if (tokenLength <= 3) return 1;
-  if (tokenLength <= 6) return 2;
-  return 3;
-};
-
-const levenshteinDistance = (a, b) => {
-  if (a === b) return 0;
-  if (!a) return b.length;
-  if (!b) return a.length;
-
-  const matrix = Array.from({ length: a.length + 1 }, () =>
-    new Array(b.length + 1).fill(0)
-  );
-
-  for (let i = 0; i <= a.length; i += 1) matrix[i][0] = i;
-  for (let j = 0; j <= b.length; j += 1) matrix[0][j] = j;
-
-  for (let i = 1; i <= a.length; i += 1) {
-    for (let j = 1; j <= b.length; j += 1) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      matrix[i][j] = Math.min(
-        matrix[i - 1][j] + 1,
-        matrix[i][j - 1] + 1,
-        matrix[i - 1][j - 1] + cost
-      );
-    }
-  }
-
-  return matrix[a.length][b.length];
-};
-
-const isFuzzyMatch = (query, target) => {
-  if (!query) return true;
-  if (!target) return false;
-
-  if (target.includes(query)) return true;
-
-  const queryTokens = query.split(' ').filter(Boolean);
-  const targetTokens = target.split(' ').filter(Boolean);
-  const compactTarget = targetTokens.join('');
-
-  for (const token of queryTokens) {
-    const maxDistance = getMaxDistance(token.length);
-    if (targetTokens.some((word) => levenshteinDistance(token, word) <= maxDistance)) {
-      return true;
-    }
-    if (compactTarget && levenshteinDistance(token, compactTarget) <= maxDistance) {
-      return true;
-    }
-  }
-
-  return false;
+  const words = String(text || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length <= maxWords) return words.join(" ");
+  return `${words.slice(0, maxWords).join(" ")}...`;
 };
 
 const Skills = () => {
-  const [skills, setSkills] = useState(() => cacheManager.get('skills') || []);
+  const [skills, setSkills] = useState(() => cacheManager.get("skills") || []);
   const [loading, setLoading] = useState(() => {
-    const cached = cacheManager.get('skills');
+    const cached = cacheManager.get("skills");
     return !cached;
   });
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('all');
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("all");
 
   useEffect(() => {
-    const cached = cacheManager.get('skills');
+    const cached = cacheManager.get("skills");
     if (cached) {
       setSkills(cached);
       setLoading(false);
@@ -101,9 +60,9 @@ const Skills = () => {
 
       const data = await skillService.getAllSkills({});
       setSkills(data.skills);
-      cacheManager.set('skills', data.skills);
+      cacheManager.set("skills", data.skills);
     } catch (error) {
-      toast.error('Failed to load skills');
+      toast.error("Failed to load skills");
     } finally {
       if (showLoader) {
         setLoading(false);
@@ -112,34 +71,31 @@ const Skills = () => {
   };
 
   const normalizedSearch = normalizeText(search);
-  const filteredSkills = skills.filter(skill => {
-    if (category === 'recommended') return !skill.isCompleted && !skill.isActive;
-    if (category === 'active') return skill.isActive && !skill.isCompleted;
-    if (category === 'completed') return skill.isCompleted;
-    return true;
-  }).filter((skill) => {
-    if (!normalizedSearch) return true;
-    const haystack = normalizeText(
-      [
-        skill.title,
-        skill.description,
-        skill.category,
-        skill.difficulty,
-      ].filter(Boolean).join(' ')
-    );
-    return isFuzzyMatch(normalizedSearch, haystack);
-  });
+  const filteredSkills = skills
+    .filter((skill) => {
+      if (category === "recommended")
+        return !skill.isCompleted && !skill.isActive;
+      if (category === "active") return skill.isActive && !skill.isCompleted;
+      if (category === "completed") return skill.isCompleted;
+      return true;
+    })
+    .filter((skill) => {
+      if (!normalizedSearch) return true;
+      // Search based on title only
+      const titleNormalized = normalizeText(skill.title);
+      return titleNormalized.includes(normalizedSearch);
+    });
 
   const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
-      case 'beginner':
-        return 'text-emerald-700 bg-emerald-100';
-      case 'intermediate':
-        return 'text-amber-700 bg-amber-100';
-      case 'advanced':
-        return 'text-rose-700 bg-rose-100';
+      case "beginner":
+        return "text-emerald-700 bg-emerald-100";
+      case "intermediate":
+        return "text-amber-700 bg-amber-100";
+      case "advanced":
+        return "text-rose-700 bg-rose-100";
       default:
-        return 'text-slate-600 bg-slate-100';
+        return "text-slate-600 bg-slate-100";
     }
   };
 
@@ -172,18 +128,18 @@ const Skills = () => {
 
         <div className="flex flex-wrap gap-2 pb-2 md:pb-0">
           {[
-            { id: 'all', label: 'All Missions', icon: Scroll },
-            { id: 'recommended', label: 'Recommended', icon: Star },
-            { id: 'active', label: 'Active', icon: Sword },
-            { id: 'completed', label: 'Completed', icon: CheckCircle },
+            { id: "all", label: "All Missions", icon: Scroll },
+            { id: "recommended", label: "Recommended", icon: Star },
+            { id: "active", label: "Active", icon: Sword },
+            { id: "completed", label: "Completed", icon: CheckCircle },
           ].map((cat) => (
             <button
               key={cat.id}
               onClick={() => setCategory(cat.id)}
               className={`flex flex-1 min-w-[120px] flex-col items-center gap-1 px-3 md:px-4 py-2 rounded-lg whitespace-nowrap transition-all sm:flex-row sm:gap-2 ${
-                category === cat.id
-                  ? 'bg-gradient-to-r from-teal-500 to-sky-500 text-white shadow-lg shadow-teal-200'
-                  : 'bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-slate-200'
+                category === cat.id ?
+                  "bg-gradient-to-r from-teal-500 to-sky-500 text-white shadow-lg shadow-teal-200"
+                : "bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-slate-200"
               }`}
               title={cat.label}
             >
@@ -197,11 +153,26 @@ const Skills = () => {
         </div>
       </div>
 
+      {normalizedSearch && (
+        <div className="mb-4 text-sm">
+          <span className="text-slate-600">Found </span>
+          <span className="font-semibold text-teal-600">
+            {filteredSkills.length}
+          </span>
+          <span className="text-slate-600">
+            {" "}
+            skill{filteredSkills.length !== 1 ? "s" : ""} matching "
+          </span>
+          <span className="font-medium text-slate-800">{search}</span>
+          <span className="text-slate-600">"</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredSkills.map((skill) => (
           <div key={skill._id} className="h-full">
-            <Link 
-              to={`/skills/${skill._id}`} 
+            <Link
+              to={`/skills/${skill._id}`}
               className="block h-full"
               onMouseEnter={() => preloadManager.preloadMissions(skill._id)}
             >
@@ -209,16 +180,23 @@ const Skills = () => {
                 <div className="skill-card__glow" aria-hidden="true" />
                 <div className="flex items-start justify-between mb-4 md:min-h-[92px]">
                   <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <div 
+                    <div
                       className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl flex-shrink-0 shadow-lg shadow-black/20 skill-card__icon"
-                      style={{ backgroundColor: `${skill.color}20`, border: `1px solid ${skill.color}40` }}
+                      style={{
+                        backgroundColor: `${skill.color}20`,
+                        border: `1px solid ${skill.color}40`,
+                      }}
                     >
                       {skill.icon}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-bold text-lg leading-snug">{skill.title}</h3>
+                      <h3 className="font-bold text-lg leading-snug">
+                        {skill.title}
+                      </h3>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className={`text-xs px-2 py-0.5 rounded flex items-center gap-1 ${getDifficultyColor(skill.difficulty)}`}>
+                        <span
+                          className={`text-xs px-2 py-0.5 rounded flex items-center gap-1 ${getDifficultyColor(skill.difficulty)}`}
+                        >
                           <Shield className="w-3 h-3" />
                           {skill.difficulty}
                         </span>
@@ -243,7 +221,7 @@ const Skills = () => {
                 </p>
 
                 {/* Progress section - fixed height */}
-                {skill.progress > 0 ? (
+                {skill.progress > 0 ?
                   <div className="h-auto md:h-12 mb-2 md:mb-1">
                     <div className="flex justify-between text-xs text-slate-500 mb-1">
                       <span>Progress</span>
@@ -256,7 +234,7 @@ const Skills = () => {
                       ></div>
                     </div>
                   </div>
-                ) : null}
+                : null}
 
                 {/* Stats section - always at bottom */}
                 <div className="md:mt-auto">
@@ -280,7 +258,10 @@ const Skills = () => {
                       <div className="pt-2 border-t border-slate-200">
                         <div className="flex items-center gap-2 text-xs text-slate-500">
                           <Lock className="w-3 h-3 flex-shrink-0" />
-                          <span className="truncate">Requires: {skill.prerequisites.map(p => p.title).join(', ')}</span>
+                          <span className="truncate">
+                            Requires:{" "}
+                            {skill.prerequisites.map((p) => p.title).join(", ")}
+                          </span>
                         </div>
                       </div>
                     )}
