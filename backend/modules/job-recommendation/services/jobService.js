@@ -1,28 +1,65 @@
-import User from '../../user-personalization/models/User.js';
-import Skill from '../../skill-mission/models/Skill.js';
-import { JobRecommendationCache } from '../models/index.js';
-import { APIError, NotFoundError } from '../../../utils/asyncHandler.js';
-import logger from '../../../utils/logger.js';
-import crypto from 'crypto';
-import OpenAI from 'openai';
-import { fetchJobsFromJooble } from './joobleClient.js';
-import { extractJobSkills, loadSkillDictionary, normalizeForMatch } from './skillExtraction.js';
-import { computeKeywordBoost, computeLocationMatch, rankJobs, scoreJob } from './jobScoring.js';
-import { embedBatch } from '../../skill-mission/services/embeddingService.js';
-import { cosineSimilarity } from '../../skill-mission/utils/similarity.js';
+import User from "../../user-personalization/models/User.js";
+import Skill from "../../skill-mission/models/Skill.js";
+import { JobRecommendationCache } from "../models/index.js";
+import { APIError, NotFoundError } from "../../../utils/asyncHandler.js";
+import logger from "../../../utils/logger.js";
+import crypto from "crypto";
+import OpenAI from "openai";
+import {
+  fetchJobsFromJooble,
+  fetchMultiplePagesFromJooble,
+} from "./joobleClient.js";
+import {
+  extractJobSkills,
+  loadSkillDictionary,
+  normalizeForMatch,
+} from "./skillExtraction.js";
+import {
+  computeKeywordBoost,
+  computeLocationMatch,
+  rankJobs,
+  scoreJob,
+} from "./jobScoring.js";
 
 const COMMON_SKILLS_FALLBACK = [
-  'JavaScript', 'TypeScript', 'Python', 'Java', 'C++', 'C#', 'Go', 'Rust',
-  'React', 'Vue', 'Angular', 'Node.js', 'Express', 'Django', 'Flask',
-  'MongoDB', 'PostgreSQL', 'MySQL', 'Redis', 'Elasticsearch',
-  'AWS', 'Azure', 'GCP', 'Docker', 'Kubernetes', 'CI/CD',
-  'Git', 'REST API', 'GraphQL', 'Microservices', 'Agile', 'HTML', 'CSS'
+  "JavaScript",
+  "TypeScript",
+  "Python",
+  "Java",
+  "C++",
+  "C#",
+  "Go",
+  "Rust",
+  "React",
+  "Vue",
+  "Angular",
+  "Node.js",
+  "Express",
+  "Django",
+  "Flask",
+  "MongoDB",
+  "PostgreSQL",
+  "MySQL",
+  "Redis",
+  "Elasticsearch",
+  "AWS",
+  "Azure",
+  "GCP",
+  "Docker",
+  "Kubernetes",
+  "CI/CD",
+  "Git",
+  "REST API",
+  "GraphQL",
+  "Microservices",
+  "Agile",
+  "HTML",
+  "CSS",
 ];
 
-const escapeRegExp = (value) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const stripDigits = (value) => value.replace(/[0-9]/g, '');
+const stripDigits = (value) => value.replace(/[0-9]/g, "");
 
 const addTermVariants = (terms, term) => {
   const normalized = normalizeForMatch(term);
@@ -30,7 +67,7 @@ const addTermVariants = (terms, term) => {
   terms.add(normalized);
   const noDigits = stripDigits(normalized);
   if (noDigits && noDigits !== normalized) terms.add(noDigits);
-  normalized.split(' ').forEach((token) => {
+  normalized.split(" ").forEach((token) => {
     if (token.length > 1) {
       terms.add(token);
       const tokenNoDigits = stripDigits(token);
@@ -44,7 +81,9 @@ const extractFromTerms = (jobText, terms) => {
   return terms.filter((term) => {
     const normalizedTerm = normalizeForMatch(term);
     if (!normalizedTerm) return false;
-    const pattern = new RegExp(`(?:^|\\s)${escapeRegExp(normalizedTerm)}(?:$|\\s)`);
+    const pattern = new RegExp(
+      `(?:^|\\s)${escapeRegExp(normalizedTerm)}(?:$|\\s)`,
+    );
     return pattern.test(normalizedText);
   });
 };
@@ -52,7 +91,7 @@ const extractFromTerms = (jobText, terms) => {
 /**
  * Job Service
  * Handles job search and recommendations with skill matching
- * 
+ *
  * @module jobService
  */
 
@@ -65,77 +104,89 @@ const extractFromTerms = (jobText, terms) => {
  */
 export function calculateSkillMatch(userSkills, job) {
   if (!userSkills || userSkills.length === 0) {
-    return { 
-      percentage: 0, 
-      matchedSkills: [], 
-      totalUserSkills: 0, 
+    return {
+      percentage: 0,
+      matchedSkills: [],
+      totalUserSkills: 0,
       matchedCount: 0,
-      relevanceScore: 0
+      relevanceScore: 0,
     };
   }
 
   // Combine job text fields for searching
-  const jobTitle = (job.title || '').toLowerCase();
-  const jobDescription = (job.description || '').toLowerCase();
-  const jobCategory = (job.category?.label || job.category || '').toLowerCase();
-  const jobCompany = (job.company?.display_name || job.company || '').toLowerCase();
-  
+  const jobTitle = (job.title || "").toLowerCase();
+  const jobDescription = (job.description || "").toLowerCase();
+  const jobCategory = (job.category?.label || job.category || "").toLowerCase();
+  const jobCompany = (
+    job.company?.display_name ||
+    job.company ||
+    ""
+  ).toLowerCase();
+
   const jobText = `${jobTitle} ${jobDescription} ${jobCategory} ${jobCompany}`;
 
   // Find matched skills with frequency analysis
-  const skillMatches = userSkills.map(skill => {
-    const skillLower = skill.toLowerCase();
-    
-    // Check if skill is in job text
-    if (!jobText.includes(skillLower)) {
-      return null;
-    }
-    
-    // Calculate frequency (how many times skill appears)
-    const regex = new RegExp(skillLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-    const frequency = (jobText.match(regex) || []).length;
-    
-    // Calculate weight based on where skill appears
-    let weight = 1;
-    
-    // Higher weight if in title
-    if (jobTitle.includes(skillLower)) {
-      weight += 2;
-    }
-    
-    // Medium weight if in category
-    if (jobCategory.includes(skillLower)) {
-      weight += 1;
-    }
-    
-    // Bonus for frequency
-    weight += Math.min(frequency - 1, 3) * 0.5;
-    
-    return {
-      skill,
-      frequency,
-      weight
-    };
-  }).filter(Boolean);
+  const skillMatches = userSkills
+    .map((skill) => {
+      const skillLower = skill.toLowerCase();
 
-  const matchedSkills = skillMatches.map(m => m.skill);
+      // Check if skill is in job text
+      if (!jobText.includes(skillLower)) {
+        return null;
+      }
+
+      // Calculate frequency (how many times skill appears)
+      const regex = new RegExp(
+        skillLower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "gi",
+      );
+      const frequency = (jobText.match(regex) || []).length;
+
+      // Calculate weight based on where skill appears
+      let weight = 1;
+
+      // Higher weight if in title
+      if (jobTitle.includes(skillLower)) {
+        weight += 2;
+      }
+
+      // Medium weight if in category
+      if (jobCategory.includes(skillLower)) {
+        weight += 1;
+      }
+
+      // Bonus for frequency
+      weight += Math.min(frequency - 1, 3) * 0.5;
+
+      return {
+        skill,
+        frequency,
+        weight,
+      };
+    })
+    .filter(Boolean);
+
+  const matchedSkills = skillMatches.map((m) => m.skill);
   const matchedCount = matchedSkills.length;
-  
+
   // Calculate basic percentage
   const percentage = Math.round((matchedCount / userSkills.length) * 100);
-  
+
   // Calculate relevance score (0-100) based on weights
   const totalWeight = skillMatches.reduce((sum, m) => sum + m.weight, 0);
   const maxPossibleWeight = userSkills.length * 6; // Max weight per skill
-  const relevanceScore = Math.min(Math.round((totalWeight / maxPossibleWeight) * 100), 100);
-  
+  const relevanceScore = Math.min(
+    Math.round((totalWeight / maxPossibleWeight) * 100),
+    100,
+  );
+
   return {
     percentage,
     matchedSkills,
     totalUserSkills: userSkills.length,
     matchedCount,
     relevanceScore,
-    skillDetails: skillMatches
+    skillDetails: skillMatches,
   };
 }
 
@@ -146,115 +197,130 @@ export function calculateSkillMatch(userSkills, job) {
  */
 export async function getUserSkills(userId) {
   const user = await User.findById(userId)
-    .populate('completedSkills.skillId', 'title')
-    .populate('activeSkills', 'title')
+    .populate("completedSkills.skillId", "title")
+    .populate("activeSkills", "title")
     .lean();
 
   if (!user) {
-    throw new NotFoundError('User not found');
+    throw new NotFoundError("User not found");
   }
 
   // Combine all skills and remove duplicates
   const skills = new Set([
-    ...(user.completedSkills?.map(cs => cs.skillId?.title) || []),
-    ...(user.activeSkills?.map(s => s.title) || [])
+    ...(user.completedSkills?.map((cs) => cs.skillId?.title) || []),
+    ...(user.activeSkills?.map((s) => s.title) || []),
   ]);
 
   return Array.from(skills).filter(Boolean);
 }
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
-const EMBEDDING_CACHE_TTL_MS = 30 * 60 * 1000;
-const AI_KEYWORD_MODEL = process.env.OPENAI_KEYWORD_MODEL || 'gpt-4o-mini';
+const AI_KEYWORD_MODEL = process.env.OPENAI_KEYWORD_MODEL || "gpt-4o-mini";
 const AI_KEYWORD_MAX = 18;
-const embeddingCache = new Map();
 let openaiClient = null;
 
 const buildCacheKey = ({ location, level, keywords, skillIds, page }) => {
-  const normalizedLocation = normalizeForMatch(location || '');
+  const normalizedLocation = normalizeForMatch(location || "");
   const normalizedKeywords = (keywords || [])
-    .map((keyword) => normalizeForMatch(keyword || ''))
+    .map((keyword) => normalizeForMatch(keyword || ""))
     .filter(Boolean)
     .sort();
   const normalizedSkills = (skillIds || []).map(String).sort();
   const base = [
     "v12",
     normalizedLocation,
-    level || '',
-    normalizedKeywords.join(','),
-    normalizedSkills.join(','),
+    level || "",
+    normalizedKeywords.join(","),
+    normalizedSkills.join(","),
     page || 1,
-  ].join('|');
+  ].join("|");
 
-  return crypto.createHash('sha256').update(base).digest('hex');
+  return crypto.createHash("sha256").update(base).digest("hex");
 };
 
 const getLevelKeyword = (level) => {
-  if (!level) return '';
-  if (level <= 5) return 'junior';
-  if (level <= 12) return 'mid';
-  return 'senior';
+  if (!level) return "";
+  if (level <= 5) return "junior";
+  if (level <= 12) return "mid";
+  return "senior";
 };
 
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
 
-const toUnitIntervalFromCosine = (similarity) => {
-  if (!Number.isFinite(similarity)) return 0;
-  // Cosine similarity is usually [0,1] here, but clamp defensively.
-  return clamp01(similarity);
-};
-
-const hashEmbeddingText = (text) =>
-  crypto.createHash('sha1').update(normalizeForMatch(text || '')).digest('hex');
-
-const getCachedEmbedding = (text) => {
-  const key = hashEmbeddingText(text);
-  const entry = embeddingCache.get(key);
-  if (!entry) return null;
-  if (entry.expiresAt <= Date.now()) {
-    embeddingCache.delete(key);
-    return null;
+/**
+ * Generate required skills for a job using AI
+ * @param {string} jobTitle - Job title
+ * @param {string} jobSnippet - Job description snippet
+ * @param {Array} skillDictionary - Available skills from database
+ * @returns {Promise<Array<string>>} Array of skill IDs (max 25)
+ */
+const generateJobSkillsWithAI = async (jobTitle, jobSnippet, skillDictionary) => {
+  const client = getOpenAIClient();
+  if (!client) {
+    // Fallback to extraction if no API key
+    return extractJobSkills(`${jobTitle} ${jobSnippet}`, skillDictionary);
   }
-  return entry.embedding;
-};
 
-const setCachedEmbedding = (text, embedding) => {
-  if (!Array.isArray(embedding) || embedding.length === 0) return;
-  const key = hashEmbeddingText(text);
-  embeddingCache.set(key, {
-    embedding,
-    expiresAt: Date.now() + EMBEDDING_CACHE_TTL_MS,
-  });
-};
+  try {
+    // Get available skill titles from dictionary
+    const availableSkills = skillDictionary.map(s => s.title).slice(0, 100); // Limit to avoid token overflow
+    
+    const prompt = `You are a job requirements analyzer. Based on the job title and description, identify the required skills.
 
-const embedBatchWithCache = async (texts, options = {}) => {
-  const inputs = Array.isArray(texts) ? texts : [];
-  if (inputs.length === 0) return [];
+Job Title: ${jobTitle}
+Job Description: ${jobSnippet}
 
-  const cachedResults = new Array(inputs.length).fill(null);
-  const missing = [];
-  const missingIndexes = [];
+Available skills in our database:
+${availableSkills.join(', ')}
 
-  inputs.forEach((text, index) => {
-    const cached = getCachedEmbedding(text);
-    if (cached) {
-      cachedResults[index] = cached;
-    } else {
-      missing.push(text);
-      missingIndexes.push(index);
-    }
-  });
+Analyze this job posting and return ONLY the skills that are genuinely required for this position. 
+Focus on technical skills, tools, frameworks, and technologies mentioned or implied by the job.
+Return a maximum of 25 skills.
 
-  if (missing.length > 0) {
-    const embedded = await embedBatch(missing, options);
-    embedded.forEach((embedding, i) => {
-      const idx = missingIndexes[i];
-      cachedResults[idx] = embedding || [];
-      setCachedEmbedding(missing[i], embedding || []);
+Return STRICT JSON format: {"skills": ["skill1", "skill2", ...]}
+
+Rules:
+1. Only return skills from the available skills list above
+2. Match skills exactly as they appear in the list
+3. Prioritize skills explicitly mentioned in the job posting
+4. Include implied skills that are standard for this role
+5. Maximum 25 skills
+6. No explanations, only JSON`;
+
+    const response = await client.chat.completions.create({
+      model: AI_KEYWORD_MODEL,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.3,
+      max_tokens: 500,
     });
-  }
 
-  return cachedResults.map((item) => item || []);
+    const content = response.choices?.[0]?.message?.content || '';
+    const parsed = safeJsonParse(content);
+    
+    if (!parsed || !Array.isArray(parsed.skills)) {
+      logger.warn('[AI] Failed to parse AI response, falling back to extraction');
+      return extractJobSkills(`${jobTitle} ${jobSnippet}`, skillDictionary);
+    }
+
+    // Map skill titles to IDs
+    const skillTitleToId = new Map();
+    skillDictionary.forEach(skill => {
+      skillTitleToId.set(normalizeForMatch(skill.title), skill.id);
+    });
+
+    const skillIds = parsed.skills
+      .slice(0, 25) // Max 25 skills
+      .map(skillTitle => skillTitleToId.get(normalizeForMatch(skillTitle)))
+      .filter(Boolean);
+
+    logger.info(`[AI] Generated ${skillIds.length} skills for job: ${jobTitle}`);
+    return skillIds;
+
+  } catch (error) {
+    logger.warn('[AI] Error generating job skills with AI:', error.message);
+    // Fallback to extraction
+    return extractJobSkills(`${jobTitle} ${jobSnippet}`, skillDictionary);
+  }
 };
 
 const getOpenAIClient = () => {
@@ -270,7 +336,7 @@ const getOpenAIClient = () => {
 };
 
 const safeJsonParse = (value) => {
-  if (!value || typeof value !== 'string') {
+  if (!value || typeof value !== "string") {
     return null;
   }
 
@@ -291,7 +357,10 @@ const safeJsonParse = (value) => {
 };
 
 const extractResponseText = (response) => {
-  if (typeof response?.output_text === 'string' && response.output_text.trim()) {
+  if (
+    typeof response?.output_text === "string" &&
+    response.output_text.trim()
+  ) {
     return response.output_text;
   }
 
@@ -301,13 +370,13 @@ const extractResponseText = (response) => {
   outputItems.forEach((item) => {
     const contentItems = Array.isArray(item?.content) ? item.content : [];
     contentItems.forEach((content) => {
-      if (typeof content?.text === 'string') {
+      if (typeof content?.text === "string") {
         chunks.push(content.text);
       }
     });
   });
 
-  return chunks.join('\n');
+  return chunks.join("\n");
 };
 
 const normalizeKeywordList = (keywords, { max = AI_KEYWORD_MAX } = {}) => {
@@ -316,7 +385,7 @@ const normalizeKeywordList = (keywords, { max = AI_KEYWORD_MAX } = {}) => {
   const result = [];
 
   for (const raw of items) {
-    const value = typeof raw === 'string' ? raw.trim() : '';
+    const value = typeof raw === "string" ? raw.trim() : "";
     if (!value) continue;
 
     const normalized = normalizeForMatch(value);
@@ -340,13 +409,13 @@ const buildAiKeywordPrompt = ({
   levelLabel,
   location,
 }) => {
-  const explicit = explicitKeywords.slice(0, 10).join(', ') || 'none';
-  const interestList = interests.slice(0, 12).join(', ') || 'none';
-  const levelLine = levelLabel || 'unspecified';
-  const locationLine = location || 'remote';
+  const explicit = explicitKeywords.slice(0, 10).join(", ") || "none";
+  const interestList = interests.slice(0, 12).join(", ") || "none";
+  const levelLine = levelLabel || "unspecified";
+  const locationLine = location || "remote";
 
   return [
-    'You are helping generate job-search keywords.',
+    "You are helping generate job-search keywords.",
     'Return STRICT JSON only with shape: {"keywords": string[]}.',
     `Constraints:`,
     `- Use English.`,
@@ -361,7 +430,7 @@ const buildAiKeywordPrompt = ({
     `- User interests: ${interestList}.`,
     `- User profile summary: ${profileText}.`,
     `Output 10-18 keywords ordered by usefulness.`,
-  ].join('\n');
+  ].join("\n");
 };
 
 const generateAiKeywords = async ({
@@ -393,7 +462,7 @@ const generateAiKeywords = async ({
     });
 
     const responseText = extractResponseText(response);
-    const parsed = safeJsonParse(responseText || '');
+    const parsed = safeJsonParse(responseText || "");
     const keywords = normalizeKeywordList(parsed?.keywords || []);
 
     if (keywords.length > 0) {
@@ -414,29 +483,37 @@ const buildUserJobProfileText = ({
   skillKeywords = [],
   skillTitles = [],
 }) => {
-  const topKeywords = keywords.slice(0, 20).join(', ') || 'none';
-  const topSkillKeywords = skillKeywords.slice(0, 30).join(', ') || 'none';
-  const topSkillTitles = skillTitles.slice(0, 15).join(', ') || 'none';
-  const levelLabel = getLevelKeyword(level) || 'unspecified';
+  const topKeywords = keywords.slice(0, 20).join(", ") || "none";
+  const topSkillKeywords = skillKeywords.slice(0, 30).join(", ") || "none";
+  const topSkillTitles = skillTitles.slice(0, 15).join(", ") || "none";
+  const levelLabel = getLevelKeyword(level) || "unspecified";
 
   return [
     `Role level: ${levelLabel}.`,
-    `Preferred location: ${location || 'remote'}.`,
+    `Preferred location: ${location || "remote"}.`,
     `Interests and keywords: ${topKeywords}.`,
     `Completed or active courses: ${topSkillTitles}.`,
     `Skills and related terms: ${topSkillKeywords}.`,
-  ].join(' ');
+  ].join(" ");
 };
 
 const getUserRecommendationProfile = async (userId, options = {}) => {
   const user = await User.findById(userId)
-    .populate('completedSkills.skillId', 'title category aliases tags keywords searchTerms')
-    .populate('activeSkills', 'title category aliases tags keywords searchTerms')
-    .select('level location interests profileKeywords personalizationAnswers completedSkills activeSkills')
+    .populate(
+      "completedSkills.skillId",
+      "title category aliases tags keywords searchTerms",
+    )
+    .populate(
+      "activeSkills",
+      "title category aliases tags keywords searchTerms",
+    )
+    .select(
+      "level location interests profileKeywords personalizationAnswers completedSkills activeSkills",
+    )
     .lean();
 
   if (!user) {
-    throw new NotFoundError('User not found');
+    throw new NotFoundError("User not found");
   }
 
   const skillDocs = [
@@ -461,34 +538,40 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
     (Array.isArray(skill.keywords) ? skill.keywords : []).forEach((keyword) => {
       if (keyword) skillKeywordSet.add(keyword);
     });
-    (Array.isArray(skill.searchTerms) ? skill.searchTerms : []).forEach((term) => {
-      if (term) skillKeywordSet.add(term);
-    });
+    (Array.isArray(skill.searchTerms) ? skill.searchTerms : []).forEach(
+      (term) => {
+        if (term) skillKeywordSet.add(term);
+      },
+    );
   });
 
-  const interestKeywords = (user.interests || []).map((interest) => interest.skill);
-  const profileKeywords = Array.isArray(user.profileKeywords) ? user.profileKeywords : [];
+  const interestKeywords = (user.interests || []).map(
+    (interest) => interest.skill,
+  );
+  const profileKeywords =
+    Array.isArray(user.profileKeywords) ? user.profileKeywords : [];
   const levelKeyword = getLevelKeyword(user.level);
-  const explicitKeywords = Array.isArray(options.keywords) ? options.keywords : [];
+  const explicitKeywords =
+    Array.isArray(options.keywords) ? options.keywords : [];
   const profileText = [
     user.personalizationAnswers?.goal,
     user.personalizationAnswers?.note,
     ...(user.personalizationAnswers?.interests || []).map((item) =>
-      typeof item === 'string' ? item : item?.skill
+      typeof item === "string" ? item : item?.skill,
     ),
     ...interestKeywords,
     ...profileKeywords,
     ...Array.from(skillTitleSet),
   ]
     .filter(Boolean)
-    .join('. ');
+    .join(". ");
 
   const aiKeywords = await generateAiKeywords({
     profileText,
     explicitKeywords,
     interests: interestKeywords,
     levelLabel: levelKeyword,
-    location: options.location || user.location || 'remote',
+    location: options.location || user.location || "remote",
   });
 
   const baseKeywords = normalizeKeywordList([
@@ -499,8 +582,9 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
     levelKeyword,
   ]);
 
-  const keywords = aiKeywords.length > 0
-    ? normalizeKeywordList([
+  const keywords =
+    aiKeywords.length > 0 ?
+      normalizeKeywordList([
         ...explicitKeywords,
         ...aiKeywords,
         ...interestKeywords,
@@ -509,9 +593,9 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
       ])
     : baseKeywords;
 
-  const keywordMode = aiKeywords.length > 0 ? 'ai' : 'base';
+  const keywordMode = aiKeywords.length > 0 ? "ai" : "base";
   logger.info(
-    `[jobs] keyword-mode=${keywordMode} total=${keywords.length} location=${options.location || user.location || 'remote'}`
+    `[jobs] keyword-mode=${keywordMode} total=${keywords.length} location=${options.location || user.location || "remote"}`,
   );
 
   const skillKeywords = Array.from(skillKeywordSet).filter(Boolean);
@@ -520,7 +604,7 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
   return {
     user,
     level: user.level,
-    location: options.location || user.location || 'remote',
+    location: options.location || user.location || "remote",
     keywords,
     keywordMode,
     userSkillIds: Array.from(skillIdSet),
@@ -528,8 +612,6 @@ const getUserRecommendationProfile = async (userId, options = {}) => {
     skillTitles,
   };
 };
-
-
 
 /**
  * Get jobs with skill matching for user
@@ -541,38 +623,38 @@ export async function getJobsWithMatching(userId, options = {}) {
   const {
     page = 1,
     resultsPerPage = 20,
-    query = '',
-    location = 'us'
+    query = "",
+    location = "us",
   } = options;
 
   // Get user skills in parallel with jobs
   const [userSkills, jobsData] = await Promise.all([
     getUserSkills(userId),
-    fetchJobsFromJooble({ 
-      keywords: query || 'software developer', 
-      location, 
-      page 
-    })
+    fetchJobsFromJooble({
+      keywords: query || "software developer",
+      location,
+      page,
+    }),
   ]);
 
   // Add skill matching to each job
-  const jobsWithMatching = (jobsData.jobs || []).map(job => {
+  const jobsWithMatching = (jobsData.jobs || []).map((job) => {
     const matchData = calculateSkillMatch(userSkills, job);
-    
+
     return {
       id: job.id || crypto.randomUUID(),
       title: job.title,
-      company: job.company || 'Company Name',
+      company: job.company || "Company Name",
       location: job.location || location,
-      snippet: job.snippet || '',
-      description: job.snippet || '',
-      salary: job.salary || '',
-      source: job.source || 'jooble',
-      type: job.type || 'Full-time',
-      link: job.link || '',
+      snippet: job.snippet || "",
+      description: job.snippet || "",
+      salary: job.salary || "",
+      source: job.source || "jooble",
+      type: job.type || "Full-time",
+      link: job.link || "",
       updated: job.updated || new Date().toISOString(),
       redirect_url: job.link,
-      ...matchData
+      ...matchData,
     };
   });
 
@@ -589,7 +671,7 @@ export async function getJobsWithMatching(userId, options = {}) {
     total: jobsData.totalCount || 0,
     page,
     resultsPerPage,
-    userSkills
+    userSkills,
   };
 }
 
@@ -602,6 +684,32 @@ export async function getJobsWithMatching(userId, options = {}) {
 export async function getRecommendations(userId, options = {}) {
   const limit = options.limit || 20;
   const page = options.page || 1;
+
+  // Check minimum completed skills requirement
+  const user = await User.findById(userId).select("completedSkills").lean();
+  if (!user) {
+    throw new NotFoundError("User not found");
+  }
+
+  const completedSkillsCount = user.completedSkills?.length || 0;
+  const MIN_COMPLETED_SKILLS = 20;
+
+  // Return locked state if user has less than minimum required skills
+  if (completedSkillsCount < MIN_COMPLETED_SKILLS) {
+    return {
+      source: "locked",
+      cached: false,
+      locked: true,
+      completedSkillsCount,
+      requiredSkills: MIN_COMPLETED_SKILLS,
+      message: "Complete at least 20 skills to unlock job recommendations",
+      results: [],
+      total: 0,
+      page,
+      limit,
+      hasMore: false,
+    };
+  }
 
   const {
     userSkillIds,
@@ -629,194 +737,150 @@ export async function getRecommendations(userId, options = {}) {
       ...cached.payload,
       cached: true,
       warning: null,
+      completedSkillsCount,
     };
   }
 
   const skillDictionary = await loadSkillDictionary();
-  const queryKeywords = keywords.slice(0, 10).join(' ');
+  const queryKeywords = keywords.slice(0, 10).join(" ");
 
   let jobsData;
   try {
-    jobsData = await fetchJobsFromJooble({
-      keywords: queryKeywords || 'software developer',
+    // Fetch multiple pages to get ~50 jobs (3 pages × ~20 jobs each)
+    jobsData = await fetchMultiplePagesFromJooble({
+      keywords: queryKeywords || "software developer",
       location,
-      page,
-    });
+    }, 3); // Fetch 3 pages to get approximately 50-60 jobs
   } catch (error) {
     if (cached) {
       return {
         ...cached.payload,
         cached: true,
-        warning: 'stale_cache',
+        warning: "stale_cache",
       };
     }
 
-    throw new APIError('Job recommendations are unavailable right now', 503);
+    throw new APIError("Job recommendations are unavailable right now", 503);
   }
 
+  const jobsList = jobsData.jobs || [];
+
   const userSkillSet = new Set(userSkillIds);
-  
+
   // Create a map of skill IDs to skill titles for quick lookup
   const skillIdToTitle = new Map();
   skillDictionary.forEach((skill) => {
     skillIdToTitle.set(skill.id, skill.title);
   });
 
-  const jobsList = jobsData.jobs || [];
-  const jobTexts = jobsList.map((job) =>
-    [
-      job.title || '',
-      job.snippet || '',
-      job.description || '',
-      job.company || job.company_name || '',
-      job.location || '',
-    ].join(' ')
-  );
-
-  let userEmbedding = null;
-  let jobEmbeddings = [];
-  const canUseEmbeddings = Boolean(process.env.OPENAI_API_KEY) && jobTexts.length > 0;
-
-  if (canUseEmbeddings) {
-    const userProfileText = buildUserJobProfileText({
-      keywords,
-      location,
-      level,
-      skillKeywords,
-      skillTitles,
-    });
-
-    try {
-      const embeddings = await embedBatchWithCache([userProfileText, ...jobTexts], {
-        requestId: 'job-recommendations',
-        batchSize: 50,
-      });
-
-      userEmbedding = embeddings[0] || null;
-      jobEmbeddings = embeddings.slice(1);
-    } catch (error) {
-      logger.warn('[jobs] Embedding scoring failed, falling back to keyword scoring');
-      userEmbedding = null;
-      jobEmbeddings = [];
-    }
-  }
+  // Process jobs with AI-generated skill requirements
+  // Batch process to optimize AI calls (process 10 jobs at a time for ~50 total jobs)
+  const batchSize = 10;
+  const jobResults = [];
   
-  const jobResults = jobsList.map((job, index) => {
-    const jobText = [
-      job.title || '',
-      job.snippet || '',
-      job.description || '',
-    ].join(' ');
+  logger.info(`[AI] Processing ${jobsList.length} jobs with AI skill generation...`);
+  
+  for (let i = 0; i < jobsList.length; i += batchSize) {
+    const batch = jobsList.slice(i, i + batchSize);
+    logger.info(`[AI] Processing batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(jobsList.length / batchSize)} (${batch.length} jobs)`);
+    
+    const batchResults = await Promise.all(
+      batch.map(async (job) => {
+        // Use AI to generate required skills for this job (max 25)
+        const jobRequiredSkillIds = await generateJobSkillsWithAI(
+          job.title || '',
+          job.snippet || job.description || '',
+          skillDictionary
+        );
 
-    const jobSkillIds = extractJobSkills(jobText, skillDictionary);
-    
-    // Match user skills directly with job title/snippet using skill titles
-    const normalizedJobText = normalizeForMatch(jobText);
-    const titleMatchedSkillIds = userSkillIds.filter(skillId => {
-      const skillTitle = skillIdToTitle.get(skillId);
-      if (!skillTitle) return false;
-      
-      const normalizedSkillTitle = normalizeForMatch(skillTitle);
-      return normalizedJobText.includes(normalizedSkillTitle);
-    });
-    
-    // Combine both methods: skills extracted from job + skills matched from user
-    const allMatchedSkillIds = Array.from(new Set([
-      ...jobSkillIds.filter(id => userSkillSet.has(id)),
-      ...titleMatchedSkillIds
-    ]));
-    
-    // All job skills (extracted + any skills mentioned)
-    const allJobSkillIds = Array.from(new Set([...jobSkillIds, ...titleMatchedSkillIds]));
-    
-    const keywordBoost = computeKeywordBoost(
-      `${job.title || ''} ${job.snippet || ''}`,
-      keywords
+        // Skills yang user punya dan match dengan job requirements
+        const matchedSkillIds = jobRequiredSkillIds.filter((id) =>
+          userSkillSet.has(id),
+        );
+
+        // Skills yang job butuhkan tapi user belum punya
+        const missingSkillIds = jobRequiredSkillIds.filter(
+          (id) => !userSkillSet.has(id),
+        );
+
+        const keywordBoost = computeKeywordBoost(
+          `${job.title || ""} ${job.snippet || ""}`,
+          keywords,
+        );
+
+        // Calculate score: seberapa qualified user untuk job ini
+        const totalJobSkills = Math.max(jobRequiredSkillIds.length, 1);
+        const skillMatchRatio = matchedSkillIds.length / totalJobSkills;
+        const locationMatch = computeLocationMatch(job.location, location);
+
+        // Simple keyword-based scoring (no AI/embedding)
+        const calculatedScore =
+          0.7 * skillMatchRatio + 0.2 * locationMatch + 0.1 * keywordBoost;
+
+        // Convert to skill names
+        const matchedSkills = matchedSkillIds
+          .map((skillId) => skillIdToTitle.get(skillId))
+          .filter(Boolean);
+
+        const missingSkills = missingSkillIds
+          .map((skillId) => skillIdToTitle.get(skillId))
+          .filter(Boolean);
+
+        const postedAt = job.updated ? new Date(job.updated).getTime() : 0;
+
+        // Percentage = seberapa banyak job requirements yang user penuhi
+        const percentage =
+          jobRequiredSkillIds.length > 0 ?
+            Math.round((matchedSkillIds.length / jobRequiredSkillIds.length) * 100)
+          : 0;
+
+        return {
+          id: job.id?.toString() || job.link || job.url,
+          title: job.title || "Untitled Role",
+          company: job.company || job.company_name || "Company Name",
+          location: job.location || location,
+          applyUrl: job.link || job.url,
+          score: calculatedScore,
+          percentage,
+          skillMatch: skillMatchRatio,
+          locationMatch: locationMatch,
+          matchedSkills,
+          missingSkills,
+          postedAt,
+        };
+      })
     );
-
-    // Calculate score based on job skill requirements (matched vs missing)
-    const totalJobSkills = Math.max(allJobSkillIds.length, 1);
-    const skillMatchRatio = allMatchedSkillIds.length / totalJobSkills;
-    const locationMatch = computeLocationMatch(job.location, location);
     
-    // Score blends skills/location/keywords with optional embedding similarity.
-    let embeddingScore = 0;
-    if (userEmbedding && Array.isArray(jobEmbeddings[index]) && jobEmbeddings[index].length > 0) {
-      embeddingScore = toUnitIntervalFromCosine(
-        cosineSimilarity(userEmbedding, jobEmbeddings[index])
-      );
-    }
-
-    const hasExtractedSkills = allJobSkillIds.length > 0;
-    const calculatedScore = userEmbedding
-      ? hasExtractedSkills
-        ? (0.50 * skillMatchRatio) +
-          (0.15 * locationMatch) +
-          (0.10 * keywordBoost) +
-          (0.25 * embeddingScore)
-        : (0.25 * skillMatchRatio) +
-          (0.20 * locationMatch) +
-          (0.15 * keywordBoost) +
-          (0.40 * embeddingScore)
-      : (0.7 * skillMatchRatio) + (0.2 * locationMatch) + (0.1 * keywordBoost);
-    
-    const missingSkillIds = allJobSkillIds.filter(
-      (skillId) => !userSkillSet.has(skillId)
-    );
-    
-    // Convert matched skill IDs to skill names
-    const matchedSkills = allMatchedSkillIds
-      .map((skillId) => skillIdToTitle.get(skillId))
-      .filter(Boolean);
-    
-    // Convert missing skill IDs to skill names
-    const missingSkills = missingSkillIds
-      .map((skillId) => skillIdToTitle.get(skillId))
-      .filter(Boolean);
-
-    const postedAt = job.updated ? new Date(job.updated).getTime() : 0;
-
-    return {
-      id: job.id?.toString() || job.link || job.url,
-      title: job.title || 'Untitled Role',
-      company: job.company || job.company_name || 'Company Name',
-      location: job.location || location,
-      applyUrl: job.link || job.url,
-      score: calculatedScore,
-      skillMatch: skillMatchRatio,
-      locationMatch: locationMatch,
-      embeddingScore,
-      matchedSkills,
-      missingSkills,
-      postedAt,
-    };
-  });
+    jobResults.push(...batchResults);
+  }
 
   const ranked = rankJobs(jobResults).map((job) => ({
     id: job.id,
     title: job.title,
     company: job.company,
     location: job.location,
-      applyUrl: job.applyUrl,
-      score: job.score,
-      skillMatch: job.skillMatch,
-      matchedSkills: job.matchedSkills,
-      missingSkills: job.missingSkills,
-      embeddingScore: job.embeddingScore,
-    }));
+    applyUrl: job.applyUrl,
+    score: job.score,
+    percentage: job.percentage,
+    skillMatch: job.skillMatch,
+    matchedSkills: job.matchedSkills,
+    missingSkills: job.missingSkills,
+  }));
 
   const pageSize = jobsData.jobs?.length || limit;
   const total = jobsData.totalCount || ranked.length;
   const pagedResults = ranked.slice(0, pageSize);
   const payload = {
-    source: 'jooble',
+    source: "jooble",
     cached: false,
     warning: null,
+    locked: false,
+    completedSkillsCount,
     query: {
       location,
       level,
       keywords,
-      embedding: Boolean(userEmbedding),
+      embedding: false, // No more AI/embedding matching
     },
     results: pagedResults,
     total,
@@ -833,10 +897,10 @@ export async function getRecommendations(userId, options = {}) {
         payload,
         expiresAt: new Date(now + CACHE_TTL_MS),
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, new: true, setDefaultsOnInsert: true },
     );
   } catch (error) {
-    logger.warn('Failed to cache job recommendations');
+    logger.warn("Failed to cache job recommendations");
   }
 
   return payload;
@@ -850,12 +914,8 @@ export async function getRecommendations(userId, options = {}) {
  */
 export async function getJobById(userId, jobId) {
   // First, try to get from recommendations cache
-  const {
-    userSkillIds,
-    keywords,
-    location,
-    level,
-  } = await getUserRecommendationProfile(userId, {});
+  const { userSkillIds, keywords, location, level } =
+    await getUserRecommendationProfile(userId, {});
 
   const cacheKey = buildCacheKey({
     location,
@@ -866,38 +926,46 @@ export async function getJobById(userId, jobId) {
   });
 
   const cached = await JobRecommendationCache.findOne({ cacheKey }).lean();
-  
+
   // Try to find job in cache first
   if (cached && cached.payload && cached.payload.results) {
-    const cachedJob = cached.payload.results.find(j => j.id === jobId || j.id?.toString() === jobId);
+    const cachedJob = cached.payload.results.find(
+      (j) => j.id === jobId || j.id?.toString() === jobId,
+    );
     if (cachedJob) {
       // Get user skills for additional calculations
       const userSkills = await getUserSkills(userId);
       const missingSkills = await getMissingSkills(userSkills, cachedJob);
       const suggestedSkills = await getSuggestedSkills(missingSkills);
 
-      const applyUrl = cachedJob.applyUrl || cachedJob.link || cachedJob.url || cachedJob.redirect_url;
+      const applyUrl =
+        cachedJob.applyUrl ||
+        cachedJob.link ||
+        cachedJob.url ||
+        cachedJob.redirect_url;
 
       return {
         ...cachedJob,
-        snippet: cachedJob.snippet || '',
-        fullDescription: cachedJob.snippet || '',
+        snippet: cachedJob.snippet || "",
+        fullDescription: cachedJob.snippet || "",
         applyUrl,
         link: applyUrl,
         redirect_url: applyUrl,
-        suggestedSkills
+        suggestedSkills,
       };
     }
   }
 
   // If not in cache, fetch fresh recommendations
-  logger.info('Job not in cache, fetching fresh recommendations');
+  logger.info("Job not in cache, fetching fresh recommendations");
   const recommendations = await getRecommendations(userId, { force: true });
-  
-  const job = recommendations.results?.find(j => j.id === jobId || j.id?.toString() === jobId);
-  
+
+  const job = recommendations.results?.find(
+    (j) => j.id === jobId || j.id?.toString() === jobId,
+  );
+
   if (!job) {
-    throw new NotFoundError('Job not found');
+    throw new NotFoundError("Job not found");
   }
 
   // Get user skills for additional calculations
@@ -908,12 +976,12 @@ export async function getJobById(userId, jobId) {
 
   return {
     ...job,
-    snippet: job.snippet || '',
-    fullDescription: job.snippet || '',
+    snippet: job.snippet || "",
+    fullDescription: job.snippet || "",
     applyUrl,
     link: applyUrl,
     redirect_url: applyUrl,
-    suggestedSkills
+    suggestedSkills,
   };
 }
 
@@ -933,18 +1001,22 @@ export async function getMissingSkills(userSkills, job) {
   const commonSkills = COMMON_SKILLS_FALLBACK;
 
   const jobText = [
-    job.title || '',
-    job.description || '',
-    job.snippet || '',
-    job.category?.label || job.category || ''
-  ].join(' ').toLowerCase();
+    job.title || "",
+    job.description || "",
+    job.snippet || "",
+    job.category?.label || job.category || "",
+  ]
+    .join(" ")
+    .toLowerCase();
 
-  const userSkillsLower = userSkills.map(s => s.toLowerCase());
-  
+  const userSkillsLower = userSkills.map((s) => s.toLowerCase());
+
   // Find skills mentioned in job but not in user's skills
-  const missing = commonSkills.filter(skill => {
+  const missing = commonSkills.filter((skill) => {
     const skillLower = skill.toLowerCase();
-    return jobText.includes(skillLower) && !userSkillsLower.includes(skillLower);
+    return (
+      jobText.includes(skillLower) && !userSkillsLower.includes(skillLower)
+    );
   });
 
   return missing;
@@ -962,16 +1034,16 @@ export async function getSuggestedSkills(missingSkills) {
 
   // Find skills matching the missing skills
   const skills = await Skill.find({
-    $or: missingSkills.map(skill => ({
-      title: { $regex: skill, $options: 'i' }
+    $or: missingSkills.map((skill) => ({
+      title: { $regex: skill, $options: "i" },
     })),
-    isActive: true
+    isActive: true,
   })
-    .populate('missions', 'title type difficulty')
-    .select('title description duration xpReward difficulty category missions')
+    .populate("missions", "title type difficulty")
+    .select("title description duration xpReward difficulty category missions")
     .lean();
 
-  return skills.map(skill => ({
+  return skills.map((skill) => ({
     skillId: skill._id,
     skill: skill.title,
     description: skill.description,
@@ -979,7 +1051,7 @@ export async function getSuggestedSkills(missingSkills) {
     xpReward: skill.xpReward,
     missionsCount: skill.missions?.length || 0,
     difficulty: skill.difficulty,
-    category: skill.category
+    category: skill.category,
   }));
 }
 
@@ -997,8 +1069,10 @@ export async function generateRoadmap(missingSkills) {
 
   // Sort by difficulty (beginner first)
   const difficultyOrder = { beginner: 1, intermediate: 2, advanced: 3 };
-  roadmap.sort((a, b) => 
-    (difficultyOrder[a.difficulty] || 2) - (difficultyOrder[b.difficulty] || 2)
+  roadmap.sort(
+    (a, b) =>
+      (difficultyOrder[a.difficulty] || 2) -
+      (difficultyOrder[b.difficulty] || 2),
   );
 
   return roadmap;
