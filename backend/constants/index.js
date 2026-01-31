@@ -17,6 +17,7 @@ export const MISSION_TYPES = {
   WRITING: 'writing',
   MATCHING: 'matching',
   VIDEO: 'video',
+  PDF: 'pdf',
   FINAL_BOSS: 'final_boss',
 };
 

@@ -176,6 +176,7 @@ const MissionPreview = ({
             {mission.type === "writing" && "✍️"}
             {mission.type === "reading" && "📖"}
             {mission.type === "video" && "🎬"}
+            {mission.type === "pdf" && "📑"}
             {mission.type === "matching" && "🔗"}
             {mission.type === "final_boss" && "👹"}
             {!mission.type && "📚"}
