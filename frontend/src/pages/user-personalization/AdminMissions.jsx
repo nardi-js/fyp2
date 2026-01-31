@@ -310,6 +310,8 @@ const AdminMissions = () => {
         return { prompt: "", minWords: 50 };
       case "reading":
         return { readingMaterial: "" };
+      case "video":
+        return { youtubeUrl: "" };
       case "coding":
         return { prompt: "", starterCode: "", testCases: [] };
       case "matching":
@@ -847,6 +849,33 @@ const AdminMissions = () => {
           </div>
         );
 
+      case "video":
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-gray-700 text-sm font-medium mb-2">
+                YouTube URL
+              </label>
+              <input
+                type="url"
+                required
+                value={formData.content.youtubeUrl || ""}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    content: { ...formData.content, youtubeUrl: e.target.value },
+                  })
+                }
+                className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                placeholder="https://www.youtube.com/watch?v=VIDEO_ID"
+              />
+              <p className="text-xs text-gray-500 mt-2">
+                Gunakan link YouTube (watch, shorts, atau youtu.be).
+              </p>
+            </div>
+          </div>
+        );
+
       case "coding":
         return (
           <div className="space-y-4">
@@ -1276,6 +1305,7 @@ const AdminMissions = () => {
                       <option value="mcq">MCQ</option>
                       <option value="writing">Writing</option>
                       <option value="reading">Reading</option>
+                      <option value="video">Video (YouTube)</option>
                       <option value="coding">Coding</option>
                       <option value="matching">Matching</option>
                       <option value="final_boss">Final Boss</option>

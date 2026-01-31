@@ -246,8 +246,8 @@ export const submitMission = asyncHandler(async (req, res) => {
     let score = 0;
 
     // Handle different mission types
-    if (mission.type === 'reading' || mission.type === 'coding') {
-      // Reading and coding missions are auto-success
+    if (mission.type === 'reading' || mission.type === 'coding' || mission.type === 'video') {
+      // Reading, coding, and video missions are auto-success
       isCorrect = success !== false;
       score = 100;
     } else if (mission.type === 'mcq') {

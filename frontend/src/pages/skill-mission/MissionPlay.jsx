@@ -11,6 +11,7 @@ import BattleVisualization from "../../components/skill-mission/mission/BattleVi
 import QuestionProgress from "../../components/skill-mission/mission/QuestionProgress";
 import AnswerOption from "../../components/skill-mission/mission/AnswerOption";
 import ReadingContent from "../../components/skill-mission/mission/ReadingContent";
+import VideoContent from "../../components/skill-mission/mission/VideoContent";
 import CodingChallenge from "../../components/skill-mission/mission/CodingChallenge";
 import WritingPrompt from "../../components/skill-mission/mission/WritingPrompt";
 import MatchingQuestion from "../../components/skill-mission/mission/MatchingQuestion";
@@ -37,6 +38,7 @@ const MissionPlay = () => {
   const [isAttacking, setIsAttacking] = useState(false);
   const [monsterAttack, setMonsterAttack] = useState(false);
   const [readingComplete, setReadingComplete] = useState(false);
+  const [videoComplete, setVideoComplete] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
   const [isAnswering, setIsAnswering] = useState(false);
   const [bossStageIndex, setBossStageIndex] = useState(0);
@@ -66,6 +68,7 @@ const MissionPlay = () => {
     setCorrectAnswers(0);
     setMatchedOptions([]);
     setReadingComplete(false);
+    setVideoComplete(false);
     setSubmitting(false);
     setIsAttacking(false);
     setMonsterAttack(false);
@@ -284,6 +287,8 @@ const MissionPlay = () => {
         score = 100;
       } else if (activeType === "reading") {
         score = 100;
+      } else if (activeType === "video") {
+        score = 100;
       }
 
       await submitMissionResult({
@@ -302,6 +307,36 @@ const MissionPlay = () => {
         content={activeContent.readingMaterial}
         onComplete={() => {
           setReadingComplete(true);
+          setIsAttacking(true);
+          setTimeout(() => {
+            setMonsterHealth(0);
+            setIsAttacking(false);
+          }, 500);
+          if (isFinalBoss) {
+            setTimeout(() => {
+              handleFinalBossStageComplete({
+                success: true,
+                score: 100,
+                answer: { completed: true },
+              });
+            }, 900);
+          } else {
+            setTimeout(() => {
+              setShowVictory(true);
+              handleMissionComplete(true);
+            }, 1500);
+          }
+        }}
+      />
+    );
+  };
+
+  const renderVideoContent = () => {
+    return (
+      <VideoContent
+        content={activeContent}
+        onComplete={() => {
+          setVideoComplete(true);
           setIsAttacking(true);
           setTimeout(() => {
             setMonsterHealth(0);
@@ -814,6 +849,7 @@ const MissionPlay = () => {
           </h2>
         )}
         {activeType === "reading" && renderReadingContent()}
+        {activeType === "video" && renderVideoContent()}
         {activeType === "mcq" && renderMCQContent()}
         {activeType === "matching" && renderMatchingContent()}
         {activeType === "coding" && renderCodingContent()}
@@ -840,6 +876,20 @@ const MissionPlay = () => {
         </div>
       ) : (
         renderReadingContent()
+      );
+    }
+
+    if (activeType === "video") {
+      return videoComplete ? (
+        <div className="text-center py-12">
+          <CheckCircle className="w-16 h-16 text-green-400 mx-auto mb-4" />
+          <h3 className="text-2xl font-bold text-green-400 mb-2">
+            Video Complete!
+          </h3>
+          <p className="text-gray-400">Returning to missions...</p>
+        </div>
+      ) : (
+        renderVideoContent()
       );
     }
 

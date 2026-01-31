@@ -62,6 +62,9 @@ const stageContentSchema = new mongoose.Schema(
     // Reading fields
     readingMaterial: { type: String },
 
+    // Video fields (YouTube)
+    youtubeUrl: { type: String },
+
     // Coding fields
     starterCode: { type: String },
     solution: { type: String },
@@ -115,6 +118,9 @@ const contentSchema = new mongoose.Schema(
     // Reading fields
     readingMaterial: { type: String },
 
+    // Video fields (YouTube)
+    youtubeUrl: { type: String },
+
     // Coding fields
     starterCode: { type: String },
     solution: { type: String },
@@ -153,6 +159,7 @@ const missionSchema = new mongoose.Schema({
         'matching',
         'reading',
         'coding',
+        'video',
         'final_boss',
       ],
       message: '{VALUE} is not a valid mission type'
