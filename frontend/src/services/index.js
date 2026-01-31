@@ -22,3 +22,6 @@ export { missionService } from "./skill-mission/missionService";
 
 // Module 3: Job Recommendation
 export { jobService } from "./job-recommendation/jobService";
+
+// Module 4: Help Assistant
+export { helpService } from "./help-assistant/helpService";

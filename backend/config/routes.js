@@ -10,6 +10,7 @@ import missionRoutes from "../modules/skill-mission/routes/mission.js";
 
 // Module 3: Job Recommendation
 import jobRoutes from "../modules/job-recommendation/routes/job.js";
+import helpRoutes from "../modules/help-assistant/routes/help.js";
 
 // Configuration
 import { config } from "./environment.js";
@@ -33,6 +34,7 @@ export const setupRoutes = (app) => {
   app.use("/api/missions", missionRoutes);
   app.use("/api/jobs", jobRoutes);
   app.use("/api/admin", adminRoutes);
+  app.use("/api/help", helpRoutes);
 
   // Health check
   app.get("/api/health", (req, res) => {
