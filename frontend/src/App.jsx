@@ -11,6 +11,7 @@ import { useAuthStore } from "./store/user-personalization/authStore";
 import { MusicProvider, useMusic } from "./context/user-personalization/MusicContext";
 import { preloadManager } from "./lib/preload";
 import GlobalMusicPlayer from "./components/user-personalization/GlobalMusicPlayer";
+import HelpAssistant from "./components/user-personalization/HelpAssistant";
 import Layout from "./components/user-personalization/Layout";
 import Landing from "./pages/user-personalization/Landing";
 import Login from "./pages/user-personalization/Login";
@@ -92,6 +93,7 @@ function App() {
         />
         <MusicRouteGuard />
         <MusicPlayerGate />
+        <HelpAssistantGate />
         <Routes>
           {/* Public Routes */}
           <Route
@@ -190,6 +192,16 @@ function MusicPlayerGate() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
   return isAdminRoute ? null : <GlobalMusicPlayer />;
+}
+
+function HelpAssistantGate() {
+  const location = useLocation();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isAdminRoute = location.pathname.startsWith("/admin");
+  if (!isAuthenticated || isAdminRoute) {
+    return null;
+  }
+  return <HelpAssistant />;
 }
 
 function LegacyDashboardRedirect() {
