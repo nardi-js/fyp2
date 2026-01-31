@@ -214,7 +214,7 @@ const deriveKeywords = (skillLike) => {
 };
 
 // Derive keyword fields on documents to avoid default functions in upserts.
-skillSchema.pre('validate', function deriveKeywords(next) {
+skillSchema.pre('validate', function deriveKeywordsMiddleware(next) {
   const title = (this.title || '').toLowerCase();
   if (!title) return next();
 
