@@ -313,6 +313,8 @@ const SkillDetail = () => {
                             ? "bg-emerald-100 text-emerald-600"
                             : mission.type === "video"
                             ? "bg-cyan-100 text-cyan-600"
+                            : mission.type === "pdf"
+                            ? "bg-indigo-100 text-indigo-600"
                             : mission.type === "coding"
                             ? "bg-amber-100 text-amber-600"
                             : mission.type === "final_boss"
