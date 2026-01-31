@@ -36,7 +36,7 @@ export async function getAllSkills(filters = {}) {
 
   const skills = await Skill.find(query)
     .select(
-      "title description category difficulty prerequisites duration xpReward icon color missions isActive createdAt"
+      "title description category difficulty prerequisites duration xpReward icon color missions isActive aliases searchTerms tags keywords createdAt",
     )
     .populate("prerequisites", "title icon difficulty")
     .sort({ createdAt: -1 })
@@ -85,7 +85,7 @@ export async function getAllSkillsWithProgress(userId, filters = {}) {
 
   // Create set of completed mission IDs for O(1) lookup
   const completedMissionIds = new Set(
-    userMissions.map((um) => um.missionId.toString())
+    userMissions.map((um) => um.missionId.toString()),
   );
 
   // Group completed missions by skill
@@ -109,7 +109,7 @@ export async function getAllSkillsWithProgress(userId, filters = {}) {
       progress: Math.round(progress),
       isActive: user.activeSkills?.some((s) => s.toString() === skillId),
       isCompleted: user.completedSkills?.some(
-        (s) => s.skillId?.toString() === skillId
+        (s) => s.skillId?.toString() === skillId,
       ),
       totalMissions,
       completedMissions: completed,
@@ -168,14 +168,14 @@ export async function getSkillWithProgress(skillId, userId) {
 
   const completedMissions = userMissions.length;
   const progress =
-    skill.missions.length > 0
-      ? Math.round((completedMissions / skill.missions.length) * 100)
-      : 0;
+    skill.missions.length > 0 ?
+      Math.round((completedMissions / skill.missions.length) * 100)
+    : 0;
 
   const skillIdStr = skillId.toString();
   const isActive = user.activeSkills?.some((s) => s.toString() === skillIdStr);
   const isCompleted = user.completedSkills?.some(
-    (s) => s.skillId?.toString() === skillIdStr
+    (s) => s.skillId?.toString() === skillIdStr,
   );
 
   // Add completion status to prerequisites and related skills
@@ -183,7 +183,7 @@ export async function getSkillWithProgress(skillId, userId) {
     skill.prerequisites?.map((prereq) => ({
       ...prereq,
       isCompleted: user.completedSkills?.some(
-        (s) => s.skillId?.toString() === prereq._id.toString()
+        (s) => s.skillId?.toString() === prereq._id.toString(),
       ),
     })) || [];
 
@@ -191,7 +191,7 @@ export async function getSkillWithProgress(skillId, userId) {
     skill.relatedSkills?.map((related) => ({
       ...related,
       isCompleted: user.completedSkills?.some(
-        (s) => s.skillId?.toString() === related._id.toString()
+        (s) => s.skillId?.toString() === related._id.toString(),
       ),
     })) || [];
 
@@ -244,7 +244,7 @@ export async function takeSkill(userId, skillId) {
     await UserMission.findOneAndUpdate(
       { userId, missionId: firstMission._id },
       { status: MISSION_STATUS.AVAILABLE },
-      { upsert: true, new: true }
+      { upsert: true, new: true },
     );
   }
 
@@ -271,12 +271,13 @@ export async function updateSkillProgress(userId, skillId, progress) {
   // Check if skill is completed
   if (progress >= 100) {
     const alreadyCompleted = user.completedSkills?.some(
-      (s) => s.skillId?.toString() === skillId
+      (s) => s.skillId?.toString() === skillId,
     );
 
     if (!alreadyCompleted) {
-      const skill = await Skill.findById(skillId)
-        .select('title description category aliases tags keywords searchTerms');
+      const skill = await Skill.findById(skillId).select(
+        "title description category aliases tags keywords searchTerms",
+      );
 
       user.completedSkills = user.completedSkills || [];
       user.completedSkills.push({
