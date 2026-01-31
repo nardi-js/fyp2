@@ -38,12 +38,9 @@ const AdminSkills = () => {
   const fetchSkills = async () => {
     try {
       const token = localStorage.getItem("adminToken");
-      const response = await axios.get(
-        `${API_BASE_URL}/admin/skills`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      const response = await axios.get(`${API_BASE_URL}/admin/skills`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       // The response is wrapped in response.data.data due to successResponse helper
       setSkills(response.data.data.skills);
     } catch (error) {
@@ -77,7 +74,7 @@ const AdminSkills = () => {
         await axios.put(
           `${API_BASE_URL}/admin/skills/${editingSkill._id}`,
           payload,
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` } },
         );
       } else {
         await axios.post(`${API_BASE_URL}/admin/skills`, payload, {
@@ -118,7 +115,7 @@ const AdminSkills = () => {
   const handleDelete = async (id) => {
     if (
       !confirm(
-        "Are you sure you want to delete this skill? This will also delete all its missions."
+        "Are you sure you want to delete this skill? This will also delete all its missions.",
       )
     ) {
       return;
@@ -373,7 +370,7 @@ const AdminSkills = () => {
                       )}
                       {skills
                         .filter(
-                          (s) => !editingSkill || s._id !== editingSkill._id
+                          (s) => !editingSkill || s._id !== editingSkill._id,
                         )
                         .map((skill) => (
                           <label
@@ -383,16 +380,17 @@ const AdminSkills = () => {
                             <input
                               type="checkbox"
                               checked={formData.prerequisites?.includes(
-                                skill._id
+                                skill._id,
                               )}
                               onChange={(e) => {
-                                const newPrerequisites = e.target.checked
-                                  ? [
+                                const newPrerequisites =
+                                  e.target.checked ?
+                                    [
                                       ...(formData.prerequisites || []),
                                       skill._id,
                                     ]
                                   : (formData.prerequisites || []).filter(
-                                      (id) => id !== skill._id
+                                      (id) => id !== skill._id,
                                     );
                                 setFormData({
                                   ...formData,
@@ -424,7 +422,7 @@ const AdminSkills = () => {
                       )}
                       {skills
                         .filter(
-                          (s) => !editingSkill || s._id !== editingSkill._id
+                          (s) => !editingSkill || s._id !== editingSkill._id,
                         )
                         .map((skill) => (
                           <label
@@ -434,16 +432,17 @@ const AdminSkills = () => {
                             <input
                               type="checkbox"
                               checked={formData.relatedSkills?.includes(
-                                skill._id
+                                skill._id,
                               )}
                               onChange={(e) => {
-                                const newRelatedSkills = e.target.checked
-                                  ? [
+                                const newRelatedSkills =
+                                  e.target.checked ?
+                                    [
                                       ...(formData.relatedSkills || []),
                                       skill._id,
                                     ]
                                   : (formData.relatedSkills || []).filter(
-                                      (id) => id !== skill._id
+                                      (id) => id !== skill._id,
                                     );
                                 setFormData({
                                   ...formData,
@@ -505,10 +504,9 @@ const AdminSkills = () => {
         )}
 
         {/* Skills List */}
-        {loading ? (
+        {loading ?
           <div className="text-gray-900 text-center text-2xl">Loading...</div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {skills.map((skill) => (
               <div
                 key={skill._id}
@@ -535,6 +533,9 @@ const AdminSkills = () => {
                 <h3 className="text-xl font-bold text-gray-900 mb-2">
                   {skill.title}
                 </h3>
+                <p className="text-xs text-gray-500 font-mono mb-3">
+                  ID: {skill._id}
+                </p>
                 <p className="text-gray-600 text-sm mb-4">
                   {skill.description}
                 </p>
@@ -596,7 +597,7 @@ const AdminSkills = () => {
               </div>
             ))}
           </div>
-        )}
+        }
       </div>
     </div>
   );
