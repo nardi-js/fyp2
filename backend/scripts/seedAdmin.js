@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import Admin from './modules/user-personalization/models/Admin.js';
-import logger from './utils/logger.js';
+import Admin from '../modules/user-personalization/models/Admin.js';
+import logger from '../utils/logger.js';
 
 dotenv.config();
 
