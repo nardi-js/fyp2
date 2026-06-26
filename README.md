@@ -8,7 +8,8 @@ This project is developed as part of the **Final Year Project (FYP2)** at Albukh
 
 ## 🚀 Live Demo (Optional)
 > If deployed, add link here  
-Example: [https://your-demo-link.com](https://larvra.vercel.app/welcome)
+Example: [https://larvra.vercel.app/welcome](https://larvra.vercel.app/welcome)
+> note : we already off the vercel becasue currently we dont focusn on it again so this demo not really wotk. please copy from files above
 
 ---
 
